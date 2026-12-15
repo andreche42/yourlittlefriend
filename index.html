@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" id="meta-desc" content="YourLittleFriend è un piccolo amico animato che vive nel notch o in una bolla sul tuo schermo Windows: home con meteo e musica integrata, chat IA, calcolatrice e portafile con appunti.">
+<meta name="description" id="meta-desc" content="YourLittleFriend è un piccolo amico animato che vive nel notch o in una bolla sul tuo schermo Windows: home con meteo e musica integrata, chat IA, calcolatrice e portafile con appunti. Leggerissimo: circa 40–50 MB di RAM.">
 <link rel="icon" href="data:,">
 <title>YourLittleFriend — un piccolo amico nel tuo PC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -261,6 +261,40 @@
   .swatch[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:2px}
   .theme-name{font-weight:900;color:var(--dim);margin-top:10px;min-height:1.4em}
 
+  /* ---------- RAM: sezione tutta sua ---------- */
+  .ram-card{
+    background:var(--card);border:2px solid var(--line);border-radius:36px;
+    box-shadow:var(--shadow);padding:38px 40px;
+    display:flex;align-items:center;gap:40px;flex-wrap:wrap;
+  }
+  .ram-figure{flex:1 1 300px;text-align:center;min-width:min(300px,100%)}
+  .ram-icon{
+    width:84px;height:84px;border-radius:26px;margin:0 auto 18px;
+    background:#ffe0e8;color:#d6336c;display:grid;place-items:center;
+  }
+  .ram-icon svg{width:52px;height:52px}
+  .ram-big{
+    font-family:"Baloo 2",sans-serif;font-weight:800;line-height:.95;
+    font-size:clamp(3.4rem,9vw,5.2rem);color:#d6336c;letter-spacing:-.01em;
+  }
+  .ram-unit{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.35rem;color:var(--dim);margin-top:4px}
+  .ram-text{flex:1 1 320px;min-width:min(320px,100%)}
+  .ram-text p{margin:0;color:var(--dim);font-weight:700;line-height:1.65;font-size:1.08rem}
+  .ram-text p strong{color:var(--ink)}
+  .ram-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .ram-chips span{
+    background:#ffe0e8;color:#a61e4d;font-weight:900;font-size:.95rem;
+    padding:9px 18px;border-radius:999px;
+  }
+  @media (prefers-color-scheme: dark){
+    .ram-icon{background:#4a1b33;color:#ff9db0}
+    .ram-big{color:#ff9db0}
+    .ram-chips span{background:#4a1b33;color:#ffc4d6}
+  }
+  @media (max-width:560px){
+    .ram-card{padding:30px 24px;gap:26px}
+  }
+
   /* ---------- funzioni ---------- */
   .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
   .feature{
@@ -375,6 +409,7 @@
     100%{transform:scale(1) rotate(0deg)}
   }
   html.js-anim .feature.in .icon,
+  html.js-anim .ram-card.in .ram-icon,
   html.js-anim .step.in .num{
     animation:iconPop .6s cubic-bezier(.22,1.4,.36,1) calc(var(--d,0ms) + 220ms) backwards;
   }
@@ -411,7 +446,7 @@
     .cloud.c1,.cloud.c2{animation:none}
     html.js-anim .reveal{opacity:1;transform:none;transition:none}
     html.js-anim .reveal-move{transform:none;transition:none}
-    html.js-anim .feature.in .icon,html.js-anim .step.in .num,
+    html.js-anim .feature.in .icon,html.js-anim .ram-card.in .ram-icon,html.js-anim .step.in .num,
     html.js-anim .desktop.in .notch,html.js-anim .desktop.in .taskbar i{animation:none}
   }
 </style>
@@ -432,7 +467,7 @@
     <h1>YourLittle<span class="friend">Friend</span></h1>
     <p class="tagline" data-i18n="tagline">Un <strong>piccolo amico animato</strong> che vive nel notch, in alto sul tuo schermo Windows — o in una bolla volante. Ci passi sopra col mouse e si apre: <strong>home con meteo e musica integrata, chat IA, calcolatrice e portafile con appunti</strong>, tutto da lì.</p>
     <div class="cta-row">
-      <a class="btn-download" href="https://github.com/andreche42/yourlittlefriend/releases/latest">
+      <a class="btn-download" href="https://github.com/andreche42/yourlittlefriend/releases/download/1.1.8.2/YourLittleFriend-setup-1.1.8.2.exe">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19h16"/></svg>
         <span data-i18n="download">Scarica per Windows</span>
       </a>
@@ -441,7 +476,7 @@
         <span data-i18n="viewGithub">Vedi su GitHub</span>
       </a>
     </div>
-    <p class="microcopy"><span data-i18n="free">Gratuito</span><span class="dot">•</span><span data-i18n="noAdmin">niente permessi di amministratore</span><span class="dot">•</span><span data-i18n="windows">Windows 10 e 11</span></p>
+    <p class="microcopy"><span data-i18n="free">Gratuito</span><span class="dot">•</span><span data-i18n="noAdmin">niente permessi di amministratore</span><span class="dot">•</span><span data-i18n="windows">Windows 10 e 11</span><span class="dot">•</span><span data-i18n="ram">solo circa 40–50 MB di RAM</span></p>
   </header>
 
   <!-- demo interattiva -->
@@ -515,6 +550,29 @@
     </div>
   </section>
 
+  <!-- RAM: una parte tutta sua -->
+  <section aria-labelledby="ram-title">
+    <h2 id="ram-title" data-i18n="ramTitle">leggerissimo sulla RAM</h2>
+    <p class="section-sub" data-i18n="ramSub">Un piccolo amico deve pesare poco: YourLittleFriend è fatto per stare sempre con te, senza farsi notare dal tuo PC.</p>
+    <div class="ram-card">
+      <div class="ram-figure">
+        <div class="ram-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="10" rx="2"/><path d="M6 16v3M10 16v3M14 16v3M18 16v3"/><path d="M6.5 11h.01M10.5 11h.01M14.5 11h.01M18.5 11h.01" stroke-width="2.6"/></svg>
+        </div>
+        <div class="ram-big">40–50 MB</div>
+        <div class="ram-unit" data-i18n="ramUnit">di RAM, non di più</div>
+      </div>
+      <div class="ram-text">
+        <p data-i18n="ramP">Pesa pochissimo: usa <strong>solo circa 40–50 MB di RAM</strong>, quindi resta sempre lì con te <strong>senza rallentare il PC</strong>, anche mentre giochi o lavori. Lo lasci aperto tutto il giorno e quasi ti dimentichi che c'è — finché non ti serve.</p>
+        <div class="ram-chips">
+          <span data-i18n="ramChip1">sempre con te</span>
+          <span data-i18n="ramChip2">non rallenta il PC</span>
+          <span data-i18n="ramChip3">anche mentre giochi o lavori</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- funzioni -->
   <section aria-labelledby="features-title">
     <h2 id="features-title" data-i18n="featuresTitle">cosa sa fare</h2>
@@ -570,7 +628,7 @@
       <div class="step">
         <div class="num">1</div>
         <h3 data-i18n="s1t">scarica e avvia</h3>
-        <p data-i18n="s1p">Prendi <b>YourLittleFriend-setup</b> dall'ultima release su GitHub e avvialo. Scegli lingua, cartella e se farlo partire all'avvio del PC.</p>
+        <p data-i18n="s1p">Premi <b>Scarica per Windows</b> qui sopra: il download di <b>YourLittleFriend-setup</b> parte subito, senza passare da GitHub. Poi avvialo e scegli lingua, cartella e se farlo partire all'avvio del PC.</p>
       </div>
       <div class="step">
         <div class="num">2</div>
@@ -613,12 +671,12 @@
     <div class="final" data-state="musica">
       <div class="mascot-box" data-mascot></div>
       <h2 data-i18n="finalTitle">pronto a farti un piccolo amico?</h2>
-      <p data-i18n="finalP">È gratuito, è open source e vive in alto sul tuo schermo senza dare fastidio — finché non parte la musica, allora balla.</p>
-      <a class="btn-download" href="https://github.com/andreche42/yourlittlefriend/releases/latest">
+      <p data-i18n="finalP">È gratuito, è open source, usa solo circa 40–50 MB di RAM e vive in alto sul tuo schermo senza dare fastidio — finché non parte la musica, allora balla.</p>
+      <a class="btn-download" href="https://github.com/andreche42/yourlittlefriend/releases/download/1.1.8.2/YourLittleFriend-setup-1.1.8.2.exe">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19h16"/></svg>
         <span data-i18n="download">Scarica per Windows</span>
       </a>
-      <p class="microcopy" style="color:#8fa5b3"><span data-i18n="free">Gratuito</span><span class="dot">•</span><span data-i18n="noAdmin">niente permessi di amministratore</span></p>
+      <p class="microcopy" style="color:#8fa5b3"><span data-i18n="free">Gratuito</span><span class="dot">•</span><span data-i18n="noAdmin">niente permessi di amministratore</span><span class="dot">•</span><span data-i18n="ram">solo circa 40–50 MB di RAM</span></p>
     </div>
   </section>
 
@@ -673,7 +731,7 @@
   var STR = {
     it: {
       pageTitle: "YourLittleFriend — un piccolo amico nel tuo PC",
-      metaDesc: "YourLittleFriend è un piccolo amico animato che vive nel notch o in una bolla sul tuo schermo Windows: home con meteo e musica integrata, chat IA, calcolatrice e portafile con appunti.",
+      metaDesc: "YourLittleFriend è un piccolo amico animato che vive nel notch o in una bolla sul tuo schermo Windows: home con meteo e musica integrata, chat IA, calcolatrice e portafile con appunti. Leggerissimo: circa 40–50 MB di RAM.",
       mascotLabel: "L'omino di YourLittleFriend",
       tagline: "Un <strong>piccolo amico animato</strong> che vive nel notch, in alto sul tuo schermo Windows — o in una bolla volante. Ci passi sopra col mouse e si apre: <strong>home con meteo e musica integrata, chat IA, calcolatrice e portafile con appunti</strong>, tutto da lì.",
       download: "Scarica per Windows",
@@ -681,6 +739,7 @@
       free: "Gratuito",
       noAdmin: "niente permessi di amministratore",
       windows: "Windows 10 e 11",
+      ram: "solo circa 40–50 MB di RAM",
       demoTitle: "provalo qui, in piccolo",
       demoSub: "Questo è il notch come si vede sul desktop, con le icone del programma vero. Toccale per cambiare scheda: nella home, premi l'iconcina in alto a destra per cambiare tra meteo e musica — nota musicale in vista meteo, nuvoletta in vista musica.",
       hello: "ciao! sono il tuo piccolo amico",
@@ -698,10 +757,17 @@
       f4p: "Trascini sul notch file, testo o quello che hai copiato e restano lì, ordinati in caselle, anche dopo aver riavviato il PC — e ci scrivi anche i tuoi appunti. Li ritrascini dove vuoi; i file non vengono copiati, ricorda solo dove stanno.",
       f5t: "notch o bolla, come vuoi tu",
       f5p: "Lo sposti dove vuoi e si ricorda dov'era, oppure lo trasformi in una bolla volante che si gonfia quando ci passi sopra. Temi, colore dell'omino, trasparenza e contorno: cambia tutto al volo dalle impostazioni.",
+      ramTitle: "leggerissimo sulla RAM",
+      ramSub: "Un piccolo amico deve pesare poco: YourLittleFriend è fatto per stare sempre con te, senza farsi notare dal tuo PC.",
+      ramUnit: "di RAM, non di più",
+      ramP: "Pesa pochissimo: usa <strong>solo circa 40–50 MB di RAM</strong>, quindi resta sempre lì con te <strong>senza rallentare il PC</strong>, anche mentre giochi o lavori. Lo lasci aperto tutto il giorno e quasi ti dimentichi che c'è — finché non ti serve.",
+      ramChip1: "sempre con te",
+      ramChip2: "non rallenta il PC",
+      ramChip3: "anche mentre giochi o lavori",
       installTitle: "in due minuti è tuo",
       installSub: "L'installer fa tutto da solo: non servono permessi di amministratore e non devi installare .NET.",
       s1t: "scarica e avvia",
-      s1p: "Prendi <b>YourLittleFriend-setup</b> dall'ultima release su GitHub e avvialo. Scegli lingua, cartella e se farlo partire all'avvio del PC.",
+      s1p: "Premi <b>Scarica per Windows</b> qui sopra: il download di <b>YourLittleFriend-setup</b> parte subito, senza passare da GitHub. Poi avvialo e scegli lingua, cartella e se farlo partire all'avvio del PC.",
       s2t: "presentati",
       s2p: "Al primo avvio ti chiede il nome e la città per il meteo. Per l'IA ti guida lui: se Ollama c'è già lo usa al volo, altrimenti lo scarica da solo — oppure salti e lo fai dopo.",
       s3t: "e poi si aggiorna da solo",
@@ -712,7 +778,7 @@
       l2: "i video · @yourlittlefriendapp",
       l3: "i video corti · @yourlittlefriendapp",
       finalTitle: "pronto a farti un piccolo amico?",
-      finalP: "È gratuito, è open source e vive in alto sul tuo schermo senza dare fastidio — finché non parte la musica, allora balla.",
+      finalP: "È gratuito, è open source, usa solo circa 40–50 MB di RAM e vive in alto sul tuo schermo senza dare fastidio — finché non parte la musica, allora balla.",
       footer: "YourLittleFriend è un progetto open source di Andre, con licenza AGPL-3.0.",
       tabsLabel: "Schede del notch",
       tabLabels: { home: "Home", chat: "Chat IA", calcolatrice: "Calcolatrice", portafile: "Portafile e appunti" },
@@ -742,7 +808,7 @@
     },
     en: {
       pageTitle: "YourLittleFriend — a little friend in your PC",
-      metaDesc: "YourLittleFriend is a little animated friend that lives in the notch or in a bubble on your Windows screen: home with weather and built-in music, AI chat, calculator and a file shelf with notes.",
+      metaDesc: "YourLittleFriend is a little animated friend that lives in the notch or in a bubble on your Windows screen: home with weather and built-in music, AI chat, calculator and a file shelf with notes. Super light: about 40–50 MB of RAM.",
       mascotLabel: "The YourLittleFriend mascot",
       tagline: "A <strong>little animated friend</strong> that lives in the notch at the top of your Windows screen — or in a floating bubble. Hover over it and it opens up: <strong>home with weather and built-in music, AI chat, calculator and a file shelf with notes</strong>, all right there.",
       download: "Download for Windows",
@@ -750,6 +816,7 @@
       free: "Free",
       noAdmin: "no admin rights needed",
       windows: "Windows 10 and 11",
+      ram: "only about 40–50 MB of RAM",
       demoTitle: "try it here, in miniature",
       demoSub: "This is the notch as it looks on your desktop, with the real program's icons. Tap them to switch tabs: on the home tab, press the icon at the top right to switch between weather and music — a music note in the weather view, a little cloud in the music view.",
       hello: "hi! I'm your little friend",
@@ -767,10 +834,17 @@
       f4p: "Drag files, text or whatever you've copied onto the notch and they stay there, neatly sorted in slots, even after restarting your PC — and you can write your own notes too. Drag them back out wherever you want; files aren't copied, it just remembers where they are.",
       f5t: "notch or bubble, your choice",
       f5p: "Move it wherever you like and it remembers where it was, or turn it into a floating bubble that puffs up when you hover over it. Themes, the little guy's color, transparency and outline: change everything on the fly from the settings.",
+      ramTitle: "super light on RAM",
+      ramSub: "A little friend should weigh next to nothing: YourLittleFriend is made to stay with you all the time, without your PC even noticing.",
+      ramUnit: "of RAM, no more",
+      ramP: "It barely weighs anything: it uses <strong>only about 40–50 MB of RAM</strong>, so it can stay with you all the time <strong>without slowing your PC down</strong>, even while you game or work. Leave it open all day and you almost forget it's there — until you need it.",
+      ramChip1: "always with you",
+      ramChip2: "won't slow your PC down",
+      ramChip3: "even while you game or work",
       installTitle: "yours in two minutes",
       installSub: "The installer does everything by itself: no admin rights needed and no need to install .NET.",
       s1t: "download and run",
-      s1p: "Grab <b>YourLittleFriend-setup</b> from the latest release on GitHub and run it. Pick your language, folder, and whether it should start with your PC.",
+      s1p: "Press <b>Download for Windows</b> above: the <b>YourLittleFriend-setup</b> download starts right away, no trip through GitHub. Then run it and pick your language, folder, and whether it should start with your PC.",
       s2t: "introduce yourself",
       s2p: "On first launch it asks your name and your city for the weather. For the AI it guides you: if Ollama is already there it uses it right away, otherwise it downloads it by itself — or skip it and do it later.",
       s3t: "then it updates itself",
@@ -781,7 +855,7 @@
       l2: "the videos · @yourlittlefriendapp",
       l3: "the short videos · @yourlittlefriendapp",
       finalTitle: "ready to make a little friend?",
-      finalP: "It's free, it's open source and it lives at the top of your screen without bothering you — until the music starts, then it dances.",
+      finalP: "It's free, it's open source, it uses only about 40–50 MB of RAM and it lives at the top of your screen without bothering you — until the music starts, then it dances.",
       footer: "YourLittleFriend is an open source project by Andre, licensed under AGPL-3.0.",
       tabsLabel: "Notch tabs",
       tabLabels: { home: "Home", chat: "AI chat", calcolatrice: "Calculator", portafile: "File shelf and notes" },
@@ -1031,6 +1105,7 @@
     document.querySelectorAll('.demo-controls').forEach(function (el) { tag(el, 'rise-soft', 100, true); });
     /* le schede "cosa sa fare": salgono inclinate un po' a sinistra e
        un po' a destra, una dopo l'altra */
+    document.querySelectorAll('.ram-card').forEach(function (el) { tag(el, 'zoom', 80); });
     document.querySelectorAll('.feature').forEach(function (el, i) {
       tag(el, i % 2 ? 'rise-r' : 'rise-l', i * 90);
     });
