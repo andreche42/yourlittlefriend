@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" id="meta-desc" content="YourLittleFriend è un piccolo amico animato che vive nel notch o in una bolla sul tuo schermo Windows: home con meteo e musica integrata, chat IA, calcolatrice e portafile con appunti.">
+<link rel="icon" href="data:,">
+<title>YourLittleFriend — un piccolo amico nel tuo PC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#d8e7f0; --bg2:#c9dfee; --card:#f7fbfd; --card2:#ffffff;
+    --ink:#10222e; --dim:#476273; --line:#b9d2e0;
+    --accent:#3a6bff; --accent-ink:#ffffff;
+    --notch:#000000; --notch-fg:#ffffff; --notch-panel:#2b2b2b; --notch-dim:#a8a8a8;
+    --mascot:#f4f4f4; --mascot-eye:#222222;
+    --pink:#ff9db0; --red:#e5484d; --sun:#f5c542;
+    --shadow:0 10px 30px rgba(16,52,74,.14);
+    --radius:26px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1c28; --bg2:#081521; --card:#122b3d; --card2:#16334a;
+      --ink:#eaf4fa; --dim:#a9c3d4; --line:#23465e;
+      --shadow:0 10px 30px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+    color:var(--ink); font-family:"Nunito",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  button,a{min-height:2.25rem}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px 72px;position:relative}
+
+  /* ---------- tastino lingua IT/EN ---------- */
+  .lang-toggle{
+    position:absolute;top:18px;right:20px;z-index:5;
+    display:flex;gap:4px;padding:4px;
+    background:var(--card);border:2px solid var(--line);border-radius:999px;
+    box-shadow:var(--shadow);
+  }
+  .lang-toggle button{
+    border:0;cursor:pointer;font-family:inherit;font-weight:900;font-size:.95rem;
+    background:transparent;color:var(--dim);
+    padding:7px 16px;border-radius:999px;min-height:2.25rem;
+    transition:background .15s,color .15s;
+  }
+  .lang-toggle button:hover{color:var(--ink)}
+  .lang-toggle button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  @media (max-width:700px){
+    .lang-toggle{position:static;width:max-content;margin:18px auto 0}
+  }
+
+  /* ---------- hero ---------- */
+  .hero-notch{
+    margin:0 auto; width:min(340px,72vw); background:var(--notch);
+    border-radius:0 0 44px 44px; padding:14px 20px 10px;
+    display:flex; justify-content:center;
+    box-shadow:0 14px 34px rgba(0,0,0,.28);
+  }
+  .hero-notch .mascot{width:150px}
+  .hero{text-align:center;padding:34px 0 8px}
+  h1{
+    font-family:"Baloo 2",sans-serif; font-weight:800; line-height:.98;
+    font-size:clamp(2.7rem,9vw,5.4rem); margin:0; letter-spacing:-.01em;
+  }
+  h1 .friend{color:var(--accent)}
+  .tagline{
+    font-size:clamp(1.08rem,2.6vw,1.35rem); font-weight:700; color:var(--dim);
+    max-width:640px; margin:18px auto 0; line-height:1.5;
+  }
+  .tagline strong{color:var(--ink)}
+  .cta-row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:32px}
+  .btn-download{
+    display:inline-flex;align-items:center;gap:12px;text-decoration:none;
+    background:var(--accent);color:var(--accent-ink);
+    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.3rem;
+    padding:16px 34px;border-radius:999px;box-shadow:0 12px 28px rgba(58,107,255,.4);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-download:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(58,107,255,.45)}
+  .btn-download svg{width:24px;height:24px;flex:none}
+  .btn-ghost{
+    display:inline-flex;align-items:center;gap:10px;text-decoration:none;
+    background:var(--card);color:var(--ink);border:2px solid var(--line);
+    font-weight:900;font-size:1.05rem;padding:14px 28px;border-radius:999px;
+    transition:transform .15s ease;
+  }
+  .btn-ghost:hover{transform:translateY(-2px)}
+  .btn-ghost svg{width:22px;height:22px;flex:none}
+  .microcopy{margin-top:16px;font-weight:800;color:var(--dim);font-size:.98rem}
+  .microcopy span{white-space:nowrap}
+  .microcopy .dot{color:var(--accent);margin:0 6px}
+
+  /* ---------- mascot (geometria vera da Mascot.xaml) ---------- */
+  .mascot{display:block;width:100%;height:auto;overflow:visible}
+  .mascot .body-shape{fill:var(--mascot)}
+  .mascot .eye{fill:var(--mascot-eye)}
+  .mascot .happy-eye{fill:none;stroke:var(--mascot-eye);stroke-width:3;stroke-linecap:round}
+  .mascot .cheek{fill:var(--pink);opacity:0;transition:opacity .3s}
+  .mascot .shades,.mascot .umbrella,.mascot .scarf,.mascot .notes,.mascot .zzz,.mascot .dots{opacity:0;transition:opacity .25s}
+  .mascot .whole{transform-origin:50px 80px;animation:bob 3.2s ease-in-out infinite}
+  .mascot .eyes{transform-origin:50px 49px;animation:blink 4.6s infinite}
+  .mascot .arm{transform-origin:86px 29px;animation:wave 3.2s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.4px)}}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+  @keyframes wave{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-14deg)}}
+  /* stati */
+  [data-state="felice"] .mascot .eyes{opacity:0}
+  [data-state="felice"] .mascot .happy-eyes{opacity:1}
+  [data-state="felice"] .mascot .cheek{opacity:1}
+  .mascot .happy-eyes{opacity:0;transition:opacity .2s}
+  [data-state="musica"] .mascot .whole{animation:dance .5s ease-in-out infinite alternate}
+  [data-state="musica"] .mascot .notes{opacity:1}
+  [data-state="musica"] .mascot .cheek{opacity:1}
+  @keyframes dance{from{transform:rotate(-5deg) translateY(0)}to{transform:rotate(5deg) translateY(-4px)}}
+  .mascot .note{fill:var(--accent);font-family:"Nunito",sans-serif;font-weight:900}
+  [data-state="musica"] .mascot .note1{animation:floatUp 1.1s ease-in infinite}
+  [data-state="musica"] .mascot .note2{animation:floatUp 1.1s .55s ease-in infinite}
+  @keyframes floatUp{0%{opacity:0;transform:translateY(4px)}35%{opacity:1}100%{opacity:0;transform:translateY(-9px)}}
+  [data-state="sole"] .mascot .shades{opacity:1}
+  [data-state="sole"] .mascot .eyes{opacity:0}
+  [data-state="pioggia"] .mascot .umbrella{opacity:1}
+  [data-state="freddo"] .mascot .scarf{opacity:1}
+  [data-state="sonno"] .mascot .zzz{opacity:1}
+  [data-state="sonno"] .mascot .eyes{animation:none;transform:scaleY(.12)}
+  [data-state="sonno"] .mascot .whole{animation:bob 5s ease-in-out infinite}
+  .mascot .z{fill:var(--notch-fg);font-family:"Nunito",sans-serif;font-weight:900}
+  [data-state="sonno"] .mascot .z1{animation:floatUp 2.2s ease-in infinite}
+  [data-state="sonno"] .mascot .z2{animation:floatUp 2.2s 1.1s ease-in infinite}
+  [data-state="pensa"] .mascot .dots{opacity:1}
+  .mascot .dotp{fill:var(--notch-fg)}
+  [data-state="pensa"] .mascot .dotp{animation:pulse 1s ease-in-out infinite}
+  [data-state="pensa"] .mascot .dotp:nth-child(2){animation-delay:.18s}
+  [data-state="pensa"] .mascot .dotp:nth-child(3){animation-delay:.36s}
+  @keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+  @media (prefers-reduced-motion: reduce){
+    .mascot .whole,.mascot .eyes,.mascot .arm{animation:none}
+    html{scroll-behavior:auto}
+  }
+
+  /* ---------- sezioni ---------- */
+  section{margin-top:76px}
+  h2{
+    font-family:"Baloo 2",sans-serif;font-weight:800;text-align:center;
+    font-size:clamp(1.9rem,5vw,2.7rem);margin:0 0 10px;line-height:1.1;
+  }
+  .section-sub{text-align:center;color:var(--dim);font-weight:700;font-size:1.05rem;max-width:600px;margin:0 auto 34px;line-height:1.55}
+
+  /* ---------- demo desktop ---------- */
+  .desktop{
+    position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);
+    background:
+      radial-gradient(ellipse 90% 55% at 18% 108%, #7fc48f 0 55%, transparent 56%),
+      radial-gradient(ellipse 80% 50% at 88% 112%, #5da873 0 55%, transparent 56%),
+      linear-gradient(180deg,#8ec9ee 0%,#c4e4f7 62%,#e8f5fd 100%);
+    min-height:460px; border:2px solid var(--line);
+  }
+  .desktop .sun{
+    position:absolute;top:34px;right:44px;width:58px;height:58px;border-radius:50%;
+    background:var(--sun);box-shadow:0 0 0 14px rgba(245,197,66,.25),0 0 44px rgba(245,197,66,.65);
+  }
+  .desktop .cloud{position:absolute;background:rgba(255,255,255,.92);border-radius:999px}
+  .cloud.c1{top:56px;left:7%;width:120px;height:34px}
+  .cloud.c1::after{content:"";position:absolute;top:-20px;left:24px;width:56px;height:56px;border-radius:50%;background:inherit}
+  .cloud.c2{top:128px;right:16%;width:92px;height:27px;opacity:.8}
+  .cloud.c2::after{content:"";position:absolute;top:-15px;left:18px;width:42px;height:42px;border-radius:50%;background:inherit}
+  .taskbar{
+    position:absolute;left:0;right:0;bottom:0;height:52px;
+    background:rgba(16,34,46,.55);backdrop-filter:blur(8px);
+    display:flex;align-items:center;justify-content:center;gap:14px;
+  }
+  .taskbar i{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.85);display:block}
+  .taskbar i:nth-child(2){background:#8ec9ee}.taskbar i:nth-child(3){background:#ffd9a8}
+  .taskbar i:nth-child(4){background:#ffc4e3}.taskbar i:nth-child(5){background:#bdf0c8}
+  .taskbar .clock{position:absolute;right:18px;color:#fff;font-weight:800;font-size:.9rem}
+
+  .notch{
+    position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:min(430px,92%);background:var(--notch);color:var(--notch-fg);
+    border-radius:0 0 34px 34px;padding:10px 18px 16px;
+    box-shadow:0 18px 40px rgba(0,0,0,.35);
+    transition:background .35s,color .35s;
+  }
+  .notch-head{display:flex;align-items:center;gap:12px}
+  .notch-head .mascot-box{width:64px;flex:none}
+  .notch-head .hello{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.15rem;line-height:1.15}
+  .notch-head .hello small{display:block;font-family:"Nunito",sans-serif;font-weight:700;font-size:.85rem;color:var(--notch-dim)}
+  .notch-tabs{display:flex;gap:8px;margin-top:12px;align-items:center}
+  .notch-tabs .tab-group{display:flex;gap:6px}
+  .notch-tabs .tab-group.right{margin-left:auto}
+  .notch-tabs button,.notch-tabs .tab-ico{
+    border:0;cursor:pointer;font-family:inherit;
+    background:transparent;color:var(--notch-fg);
+    padding:9px 11px;border-radius:13px;transition:background .2s,color .2s;
+    display:grid;place-items:center;line-height:0;
+  }
+  .notch-tabs svg{width:21px;height:21px}
+  .notch-tabs button:hover{background:var(--notch-panel)}
+  .notch-tabs button[aria-selected="true"]{background:var(--notch-panel)}
+  .notch-tabs .tab-ico{cursor:default;opacity:.9}
+  /* il tastino meteo/musica in alto a destra, come nel programma vero:
+     icona nota in vista meteo, icona nuvola in vista musica */
+  .notch-tabs .music-note-btn{
+    animation:notePulse 2.2s ease-in-out infinite;
+  }
+  .notch-tabs button[hidden]{display:none}
+  @keyframes notePulse{0%,100%{box-shadow:0 0 0 0 rgba(127,180,255,.55)}50%{box-shadow:0 0 0 7px rgba(127,180,255,0)}}
+  @media (prefers-reduced-motion: reduce){.notch-tabs .music-note-btn{animation:none}}
+  .notch-panel{
+    margin-top:12px;background:var(--notch-panel);border-radius:20px;
+    padding:16px 18px;min-height:118px;font-weight:700;line-height:1.55;font-size:.98rem;
+    transition:background .35s;
+  }
+  .notch-panel .big{font-family:"Baloo 2",sans-serif;font-size:1.7rem;font-weight:800;line-height:1.1}
+  .notch-panel .dim{color:var(--notch-dim)}
+  .chat-bubble{background:var(--accent);color:#fff;border-radius:16px 16px 16px 5px;padding:10px 14px;max-width:88%}
+  .chat-me{background:rgba(127,127,127,.28);border-radius:16px 16px 5px 16px;padding:10px 14px;max-width:88%;margin:0 0 10px auto;text-align:left}
+  .music-cover{width:56px;height:56px;border-radius:14px;flex:none;background:linear-gradient(135deg,#ff5fa8,#3a6bff);display:grid;place-items:center;color:#fff;font-size:1.5rem}
+  .home-weather{display:flex;align-items:center;gap:16px}
+  .home-weather .sun-ico{width:56px;height:56px;flex:none;color:var(--sun)}
+  .home-music{display:flex;align-items:center;gap:14px}
+  .home-music .music-controls{font-size:1.15rem;letter-spacing:.35em;margin-top:4px}
+  .home-toggle-hint{text-align:center;color:var(--notch-dim);font-size:.88rem;font-weight:800;margin-top:14px}
+  .calc-display{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .calc-display .result{font-family:"Baloo 2",sans-serif;font-size:2.1rem;font-weight:800;line-height:1}
+  .calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+  .calc-keys span{background:rgba(127,127,127,.22);border-radius:11px;text-align:center;padding:7px 0;font-weight:900}
+  .calc-keys .op{color:var(--accent)}
+  .calc-keys .eq{background:var(--accent);color:#fff}
+  .shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .slot{background:rgba(127,127,127,.18);border:2px dashed rgba(127,127,127,.4);border-radius:14px;padding:12px 8px;text-align:center;font-size:.86rem;overflow-wrap:anywhere}
+  .slot .ico{font-size:1.4rem;display:block;margin-bottom:4px;line-height:1.2}
+  .slot small{color:var(--notch-dim);font-weight:800;display:block;margin-top:2px}
+  .shelf-note{margin-top:12px}
+
+  .demo-controls{margin-top:22px;text-align:center}
+  .demo-controls p{font-weight:900;color:var(--dim);margin:0 0 12px}
+  .chip-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .chip{
+    border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;
+    font-family:inherit;font-weight:900;font-size:.98rem;padding:10px 20px;border-radius:999px;
+    transition:transform .12s,border-color .12s,background .12s,color .12s;
+  }
+  .chip:hover{transform:translateY(-1px)}
+  .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .theme-row{margin-top:26px}
+  .swatch{
+    width:46px;height:46px;min-height:46px;border-radius:50%;cursor:pointer;padding:0;
+    border:3px solid var(--card2);box-shadow:0 4px 14px rgba(16,52,74,.25);
+    transition:transform .12s;
+  }
+  .swatch:hover{transform:scale(1.1)}
+  .swatch[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:2px}
+  .theme-name{font-weight:900;color:var(--dim);margin-top:10px;min-height:1.4em}
+
+  /* ---------- funzioni ---------- */
+  .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+  .feature{
+    background:var(--card);border:2px solid var(--line);border-radius:var(--radius);
+    padding:26px 26px 24px;box-shadow:var(--shadow);
+  }
+  .feature .icon{
+    width:56px;height:56px;border-radius:18px;display:grid;place-items:center;margin-bottom:16px;
+  }
+  .feature .icon svg{width:30px;height:30px}
+  .feature h3{font-family:"Baloo 2",sans-serif;font-size:1.35rem;margin:0 0 8px;line-height:1.15}
+  .feature p{margin:0;color:var(--dim);font-weight:700;line-height:1.6}
+
+  /* ---------- passi ---------- */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;counter-reset:step}
+  .step{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+  .step .num{
+    width:46px;height:46px;border-radius:50%;background:var(--accent);color:#fff;
+    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.35rem;
+    display:grid;place-items:center;margin-bottom:14px;
+  }
+  .step h3{font-family:"Baloo 2",sans-serif;font-size:1.3rem;margin:0 0 8px}
+  .step p{margin:0;color:var(--dim);font-weight:700;line-height:1.6}
+
+  /* ---------- link ---------- */
+  .links{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  .link-card{
+    display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--ink);
+    background:var(--card);border:2px solid var(--line);border-radius:999px;
+    padding:14px 26px 14px 16px;box-shadow:var(--shadow);
+    transition:transform .15s ease;
+  }
+  .link-card:hover{transform:translateY(-2px)}
+  .link-card .badge{width:56px;height:56px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff}
+  .link-card .badge svg{width:28px;height:28px}
+  .link-card .badge .mascot{width:40px}
+  .link-card b{font-family:"Baloo 2",sans-serif;font-size:1.25rem;display:block;line-height:1.15}
+  .link-card small{color:var(--dim);font-weight:800}
+  .link-card .arrow{margin-left:auto;font-size:1.4rem;color:var(--dim);font-weight:900}
+
+  /* ---------- finale ---------- */
+  .final{
+    text-align:center;background:var(--notch);color:#fff;border-radius:36px;
+    padding:52px 26px 46px;box-shadow:0 20px 44px rgba(0,0,0,.3);
+  }
+  .final .mascot-box{width:130px;margin:0 auto}
+  .final h2{color:#fff;margin-top:8px}
+  .final p{color:#b9c6cf;font-weight:700;max-width:520px;margin:0 auto 28px;line-height:1.6}
+  footer{text-align:center;margin-top:56px;color:var(--dim);font-weight:800;line-height:1.7}
+  footer a{color:var(--accent);text-decoration:none}
+  @media (max-width:560px){
+    .notch{padding:10px 12px 14px}
+    .notch-tabs button,.notch-tabs .tab-ico{padding:8px}
+    .notch-tabs svg{width:20px;height:20px}
+    .desktop{min-height:520px}
+    .desktop .sun{right:20px;top:120px;width:44px;height:44px}
+    .btn-download{font-size:1.15rem;padding:15px 26px}
+  }
+
+  /* ---------- animazioni: ingresso e comparsa allo scroll ----------
+     Le schede "cosa sa fare" (e il resto della pagina) non stanno ferme:
+     quando scorri e arrivano in vista salgono da sotto con un effetto
+     a molla, una dopo l'altra. Senza JavaScript, o con le animazioni
+     ridotte, tutto resta semplicemente visibile. */
+
+  /* ingresso in cima: il notch scende, titolo e pulsanti salgono */
+  @keyframes heroDrop{
+    from{transform:translateY(-110%)}
+    to{transform:translateY(0)}
+  }
+  @keyframes riseIn{
+    from{opacity:0;transform:translateY(28px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  .hero-notch{animation:heroDrop .85s cubic-bezier(.22,1.35,.36,1) both}
+  .hero h1{animation:riseIn .7s cubic-bezier(.22,1.2,.36,1) .15s both}
+  .hero .tagline{animation:riseIn .7s cubic-bezier(.22,1.2,.36,1) .28s both}
+  .hero .cta-row{animation:riseIn .7s cubic-bezier(.22,1.2,.36,1) .41s both}
+  .hero .microcopy{animation:riseIn .7s cubic-bezier(.22,1.2,.36,1) .54s both}
+
+  /* comparsa allo scroll (attivata da JavaScript con .js-anim) */
+  html.js-anim .reveal{
+    opacity:0;
+    will-change:opacity,transform;
+    transition:
+      opacity .6s ease var(--d,0ms),
+      transform .8s cubic-bezier(.22,1.4,.36,1) var(--d,0ms);
+  }
+  html.js-anim .reveal[data-anim="rise-l"]{transform:translateY(64px) scale(.95) rotate(-2deg)}
+  html.js-anim .reveal[data-anim="rise-r"]{transform:translateY(64px) scale(.95) rotate(2deg)}
+  html.js-anim .reveal[data-anim="rise-soft"]{transform:translateY(36px)}
+  html.js-anim .reveal[data-anim="zoom"]{transform:translateY(52px) scale(.93)}
+  html.js-anim .reveal.in{opacity:1;transform:none}
+  /* la demo e i suoi pulsanti si muovono soltanto, senza sparire:
+     i controlli restano sempre visibili e toccabili */
+  html.js-anim .reveal-move{
+    transform:translateY(44px) scale(.97);
+    transition:transform .8s cubic-bezier(.22,1.4,.36,1) var(--d,0ms);
+  }
+  html.js-anim .reveal-move.in{transform:none}
+  html.js-anim .reveal-move.in-done{transition:transform .25s ease}
+  /* a comparsa finita, transizione corta per l'effetto al passaggio del mouse */
+  html.js-anim .reveal.in-done{
+    transition:transform .25s ease,box-shadow .3s ease,border-color .3s ease;
+    will-change:auto;
+  }
+
+  /* le icone delle schede fanno "pop" appena la scheda è arrivata */
+  @keyframes iconPop{
+    0%{transform:scale(.4) rotate(-14deg)}
+    60%{transform:scale(1.18) rotate(5deg)}
+    100%{transform:scale(1) rotate(0deg)}
+  }
+  html.js-anim .feature.in .icon,
+  html.js-anim .step.in .num{
+    animation:iconPop .6s cubic-bezier(.22,1.4,.36,1) calc(var(--d,0ms) + 220ms) backwards;
+  }
+
+  /* passando sopra le schede si sollevano un po' */
+  .feature .icon{transition:transform .3s cubic-bezier(.22,1.4,.36,1)}
+  .feature.in:hover{transform:translateY(-7px) rotate(-.5deg);box-shadow:0 20px 42px rgba(16,52,74,.22)}
+  .feature.in:hover .icon{transform:scale(1.14) rotate(-7deg)}
+  .step.in:hover{transform:translateY(-5px)}
+  .link-card .arrow{transition:transform .25s ease}
+  .link-card:hover .arrow{transform:translateX(5px)}
+
+  /* nella demo il notch scende dall'alto, come sul desktop vero,
+     le nuvolette derivano piano e le icone della barra fanno pop */
+  @keyframes notchDrop{
+    from{transform:translate(-50%,-115%)}
+    to{transform:translate(-50%,0)}
+  }
+  html.js-anim .desktop.in .notch{
+    animation:notchDrop .95s cubic-bezier(.22,1.3,.36,1) .18s backwards;
+  }
+  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(26px)}}
+  .cloud.c1{animation:drift 9s ease-in-out infinite alternate}
+  .cloud.c2{animation:drift 12s ease-in-out infinite alternate-reverse}
+  html.js-anim .desktop.in .taskbar i{animation:iconPop .55s cubic-bezier(.22,1.4,.36,1) backwards}
+  html.js-anim .desktop.in .taskbar i:nth-child(1){animation-delay:.55s}
+  html.js-anim .desktop.in .taskbar i:nth-child(2){animation-delay:.65s}
+  html.js-anim .desktop.in .taskbar i:nth-child(3){animation-delay:.75s}
+  html.js-anim .desktop.in .taskbar i:nth-child(4){animation-delay:.85s}
+  html.js-anim .desktop.in .taskbar i:nth-child(5){animation-delay:.95s}
+
+  @media (prefers-reduced-motion: reduce){
+    .hero-notch,.hero h1,.hero .tagline,.hero .cta-row,.hero .microcopy,
+    .cloud.c1,.cloud.c2{animation:none}
+    html.js-anim .reveal{opacity:1;transform:none;transition:none}
+    html.js-anim .reveal-move{transform:none;transition:none}
+    html.js-anim .feature.in .icon,html.js-anim .step.in .num,
+    html.js-anim .desktop.in .notch,html.js-anim .desktop.in .taskbar i{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- hero: il notch con l'omino, come in cima alle vecchie pagine -->
+  <div class="hero-notch" data-state="felice"><div data-mascot></div></div>
+
+  <!-- tastino per cambiare tra italiano e inglese -->
+  <div class="lang-toggle" role="group" aria-label="Lingua / Language">
+    <button type="button" data-lang="it" aria-pressed="true">IT</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header class="hero">
+    <h1>YourLittle<span class="friend">Friend</span></h1>
+    <p class="tagline" data-i18n="tagline">Un <strong>piccolo amico animato</strong> che vive nel notch, in alto sul tuo schermo Windows — o in una bolla volante. Ci passi sopra col mouse e si apre: <strong>home con meteo e musica integrata, chat IA, calcolatrice e portafile con appunti</strong>, tutto da lì.</p>
+    <div class="cta-row">
+      <a class="btn-download" href="https://github.com/andreche42/yourlittlefriend/releases/latest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19h16"/></svg>
+        <span data-i18n="download">Scarica per Windows</span>
+      </a>
+      <a class="btn-ghost" href="https://github.com/andreche42/yourlittlefriend">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>
+        <span data-i18n="viewGithub">Vedi su GitHub</span>
+      </a>
+    </div>
+    <p class="microcopy"><span data-i18n="free">Gratuito</span><span class="dot">•</span><span data-i18n="noAdmin">niente permessi di amministratore</span><span class="dot">•</span><span data-i18n="windows">Windows 10 e 11</span></p>
+  </header>
+
+  <!-- demo interattiva -->
+  <section aria-labelledby="demo-title">
+    <h2 id="demo-title" data-i18n="demoTitle">provalo qui, in piccolo</h2>
+    <p class="section-sub" data-i18n="demoSub">Questo è il notch come si vede sul desktop, con le icone del programma vero. Toccale per cambiare scheda: nella home, premi l'iconcina in alto a destra per cambiare tra meteo e musica — nota musicale in vista meteo, nuvoletta in vista musica.</p>
+
+    <div class="desktop" id="desktop">
+      <div class="sun" aria-hidden="true"></div>
+      <div class="cloud c1" aria-hidden="true"></div>
+      <div class="cloud c2" aria-hidden="true"></div>
+
+      <div class="notch" id="notch" data-state="felice">
+        <div class="notch-head">
+          <div class="mascot-box" data-mascot></div>
+          <div class="hello"><span data-i18n="hello">ciao! sono il tuo piccolo amico</span>
+            <small id="notch-sub">passami sopra col mouse e mi apro</small>
+          </div>
+        </div>
+        <div class="notch-tabs" role="tablist" id="notch-tabs" aria-label="Schede del notch">
+          <div class="tab-group">
+            <button role="tab" aria-selected="true" data-tab="home" aria-label="Home" title="Home">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 10.5 8.5-7.5 8.5 7.5"/><path d="M5.5 9v11h13V9"/></svg>
+            </button>
+            <button role="tab" aria-selected="false" data-tab="chat" aria-label="Chat IA" title="Chat IA">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+            </button>
+            <button role="tab" aria-selected="false" data-tab="calcolatrice" aria-label="Calcolatrice" title="Calcolatrice">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01" stroke-width="3"/></svg>
+            </button>
+            <button role="tab" aria-selected="false" data-tab="portafile" aria-label="Portafile e appunti" title="Portafile e appunti">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>
+            </button>
+          </div>
+          <div class="tab-group right">
+            <button type="button" class="music-note-btn" id="music-note-btn" aria-pressed="false" aria-label="Passa alla musica" title="Passa alla musica">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </button>
+            <span class="tab-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
+            </span>
+            <span class="tab-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><polygon points="18.8,9.7 19.1,10.9 21.9,10.7 21.9,13.3 19.1,13.1 18.8,14.3 18.4,15.2 17.8,16.2 19.9,18.1 18.1,19.9 16.2,17.8 15.2,18.4 14.3,18.8 13.1,19.1 13.3,21.9 10.7,21.9 10.9,19.1 9.7,18.8 8.8,18.4 7.8,17.8 5.9,19.9 4.1,18.1 6.2,16.2 5.6,15.2 5.2,14.3 4.9,13.1 2.1,13.3 2.1,10.7 4.9,10.9 5.2,9.7 5.6,8.8 6.2,7.8 4.1,5.9 5.9,4.1 7.8,6.2 8.8,5.6 9.7,5.2 10.9,4.9 10.7,2.1 13.3,2.1 13.1,4.9 14.3,5.2 15.2,5.6 16.2,6.2 18.1,4.1 19.9,5.9 17.8,7.8 18.4,8.8"/><circle cx="12" cy="12" r="3.1"/></svg>
+            </span>
+          </div>
+        </div>
+        <div class="notch-panel" id="notch-panel"></div>
+      </div>
+
+      <div class="taskbar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><span class="clock" id="clock"></span></div>
+    </div>
+
+    <div class="demo-controls">
+      <p data-i18n="howFeels">come si sente l'omino?</p>
+      <div class="chip-row" id="state-row">
+        <button class="chip" data-set-state="normale" aria-pressed="false">normale</button>
+        <button class="chip" data-set-state="felice" aria-pressed="true">felice</button>
+        <button class="chip" data-set-state="musica" aria-pressed="false">balla con la musica</button>
+        <button class="chip" data-set-state="sole" aria-pressed="false">c'è il sole</button>
+        <button class="chip" data-set-state="pioggia" aria-pressed="false">piove</button>
+        <button class="chip" data-set-state="freddo" aria-pressed="false">fa freddo</button>
+        <button class="chip" data-set-state="sonno" aria-pressed="false">è notte</button>
+        <button class="chip" data-set-state="pensa" aria-pressed="false">sta pensando</button>
+      </div>
+
+      <div class="theme-row">
+        <p data-i18n="themeQ">e il tema del notch? nel programma ce ne sono sei</p>
+        <div class="chip-row" id="theme-row"></div>
+        <div class="theme-name" id="theme-name"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- funzioni -->
+  <section aria-labelledby="features-title">
+    <h2 id="features-title" data-i18n="featuresTitle">cosa sa fare</h2>
+    <p class="section-sub" data-i18n="featuresSub">Le funzioni principali stanno tutte in quel piccolo notch: home con la musica integrata, chat IA, calcolatrice e portafile con appunti.</p>
+    <div class="features">
+      <article class="feature">
+        <div class="icon" style="background:#fff3d6;color:#d9930d">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+        </div>
+        <h3 data-i18n="f1t">la home, con la musica dentro</h3>
+        <p data-i18n="f1p">La prima cosa che vedi: saluto, meteo con icona animata e l'omino che reagisce al tempo — occhiali da sole, ombrello, sciarpa, e di notte dorme. La musica non ha una scheda sua: è integrata qui e ci arrivi con l'iconcina in alto a destra — nota musicale in vista meteo, nuvoletta in vista musica — che premendola cambia tra meteo e musica, con copertina, titolo e controlli di quello che sta suonando, i colori che seguono la copertina e l'omino che balla a tempo.</p>
+      </article>
+
+      <article class="feature">
+        <div class="icon" style="background:#e3ebff;color:#3a6bff">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="3"/></svg>
+        </div>
+        <h3 data-i18n="f2t">chat con l'IA</h3>
+        <p data-i18n="f2p">Parli con un modello che gira sul tuo PC con Ollama, oppure con il servizio che vuoi usando la tua chiave API: OpenAI, Gemini, Claude, Groq e tanti altri. Le risposte arrivano parola per parola: dalla chat può crearti promemoria (“ricordami alle 18 di chiamare mamma”) e darti una mano sul PC — volume, app, Wi-Fi, screenshot — chiedendoti conferma prima.</p>
+      </article>
+
+      <article class="feature">
+        <div class="icon" style="background:#d9f5e3;color:#1e9e57">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01" stroke-width="3"/></svg>
+        </div>
+        <h3 data-i18n="f3t">la calcolatrice</h3>
+        <p data-i18n="f3p">Conti veloci senza aprire altre app, con la cronologia salvata. Se il risultato è 67 o 69, l'omino mette gli occhiali da sole e fa il pollice in su.</p>
+      </article>
+
+      <article class="feature">
+        <div class="icon" style="background:#e9e2ff;color:#7a4fe0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18l-1.8 10.2a2 2 0 0 1-2 1.8H6.8a2 2 0 0 1-2-1.8L3 8Z"/><path d="M3 8l2.5-4h13L21 8"/></svg>
+        </div>
+        <h3 data-i18n="f4t">portafile e appunti</h3>
+        <p data-i18n="f4p">Trascini sul notch file, testo o quello che hai copiato e restano lì, ordinati in caselle, anche dopo aver riavviato il PC — e ci scrivi anche i tuoi appunti. Li ritrascini dove vuoi; i file non vengono copiati, ricorda solo dove stanno.</p>
+      </article>
+
+      <article class="feature">
+        <div class="icon" style="background:#d6f2fb;color:#0d86b8">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c.8 1.2 2 1.8 3.5 1.8s2.7-.6 3.5-1.8"/><path d="M9 9.8h.01M15 9.8h.01" stroke-width="3"/></svg>
+        </div>
+        <h3 data-i18n="f5t">notch o bolla, come vuoi tu</h3>
+        <p data-i18n="f5p">Lo sposti dove vuoi e si ricorda dov'era, oppure lo trasformi in una bolla volante che si gonfia quando ci passi sopra. Temi, colore dell'omino, trasparenza e contorno: cambia tutto al volo dalle impostazioni.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- installazione -->
+  <section aria-labelledby="install-title">
+    <h2 id="install-title" data-i18n="installTitle">in due minuti è tuo</h2>
+    <p class="section-sub" data-i18n="installSub">L'installer fa tutto da solo: non servono permessi di amministratore e non devi installare .NET.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h3 data-i18n="s1t">scarica e avvia</h3>
+        <p data-i18n="s1p">Prendi <b>YourLittleFriend-setup</b> dall'ultima release su GitHub e avvialo. Scegli lingua, cartella e se farlo partire all'avvio del PC.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3 data-i18n="s2t">presentati</h3>
+        <p data-i18n="s2p">Al primo avvio ti chiede il nome e la città per il meteo. Per l'IA ti guida lui: se Ollama c'è già lo usa al volo, altrimenti lo scarica da solo — oppure salti e lo fai dopo.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3 data-i18n="s3t">e poi si aggiorna da solo</h3>
+        <p data-i18n="s3p">Quando esce una versione nuova compare un pallino rosso sull'omino: apri il notch, dici sì, e si aggiorna in silenzio tenendo impostazioni e portafile.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- link -->
+  <section aria-labelledby="links-title">
+    <h2 id="links-title" data-i18n="linksTitle">dove vuoi andare?</h2>
+    <p class="section-sub" data-i18n="linksSub">Il codice, i video e i video corti: tutto qui.</p>
+    <div class="links">
+      <a class="link-card" href="https://github.com/andreche42/yourlittlefriend">
+        <span class="badge" style="background:#1d3fae"><span data-mascot style="display:block;width:40px"></span></span>
+        <span><b>github</b><small data-i18n="l1">il codice dell'app · andreche42/yourlittlefriend</small></span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="link-card" href="https://www.youtube.com/@yourlittlefriendapp">
+        <span class="badge" style="background:#e62117"><span data-mascot style="display:block;width:40px"></span></span>
+        <span><b>youtube</b><small data-i18n="l2">i video · @yourlittlefriendapp</small></span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="link-card" href="https://www.tiktok.com/@yourlittlefriendapp">
+        <span class="badge" style="background:#fe2c55"><span data-mascot style="display:block;width:40px"></span></span>
+        <span><b>tiktok</b><small data-i18n="l3">i video corti · @yourlittlefriendapp</small></span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- finale -->
+  <section>
+    <div class="final" data-state="musica">
+      <div class="mascot-box" data-mascot></div>
+      <h2 data-i18n="finalTitle">pronto a farti un piccolo amico?</h2>
+      <p data-i18n="finalP">È gratuito, è open source e vive in alto sul tuo schermo senza dare fastidio — finché non parte la musica, allora balla.</p>
+      <a class="btn-download" href="https://github.com/andreche42/yourlittlefriend/releases/latest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19h16"/></svg>
+        <span data-i18n="download">Scarica per Windows</span>
+      </a>
+      <p class="microcopy" style="color:#8fa5b3"><span data-i18n="free">Gratuito</span><span class="dot">•</span><span data-i18n="noAdmin">niente permessi di amministratore</span></p>
+    </div>
+  </section>
+
+  <footer>
+    <span data-i18n="footer">YourLittleFriend è un progetto open source di Andre, con licenza AGPL-3.0.</span><br>
+    <a href="https://github.com/andreche42/yourlittlefriend">github.com/andreche42/yourlittlefriend</a>
+  </footer>
+</div>
+
+<script>
+  /* L'omino, disegnato con le stesse misure di Mascot.xaml nella repo:
+     corpo 56x42 arrotondato, pallino a sinistra, capsula inclinata a destra,
+     occhi 5x8, guance rosa, occhiali, sciarpa, ombrello, note e zzz. */
+  var MASCOT_SVG =
+  '<svg class="mascot" viewBox="0 0 100 100" role="img" aria-label="L\'omino di YourLittleFriend">' +
+    '<g class="whole">' +
+      '<g class="umbrella">' +
+        '<path d="M50 20 L50 34" stroke="var(--notch-fg)" stroke-width="2" stroke-linecap="round"/>' +
+        '<path fill="var(--accent)" d="M16 22 A34 17 0 0 1 84 22 Q75 17.5 67 22 Q58.5 17.5 50 22 Q41.5 17.5 33 22 Q24.5 17.5 16 22 Z"/>' +
+        '<ellipse cx="50" cy="4.7" rx="1.2" ry="1.75" fill="var(--notch-fg)"/>' +
+      '</g>' +
+      '<rect class="body-shape" x="22" y="28" width="56" height="42" rx="16"/>' +
+      '<circle class="body-shape" cx="13" cy="67" r="5"/>' +
+      '<g class="arm"><rect class="body-shape" x="79" y="26" width="14" height="6" rx="3" transform="rotate(-35 86 29)"/></g>' +
+      '<g class="eyes"><ellipse class="eye" cx="40" cy="49" rx="2.5" ry="4"/><ellipse class="eye" cx="60" cy="49" rx="2.5" ry="4"/></g>' +
+      '<g class="happy-eyes"><path class="happy-eye" d="M36 52 Q40 43 44 52"/><path class="happy-eye" d="M56 52 Q60 43 64 52"/></g>' +
+      '<ellipse class="cheek" cx="31.5" cy="57.5" rx="4.5" ry="2.5"/>' +
+      '<ellipse class="cheek" cx="68.5" cy="57.5" rx="4.5" ry="2.5"/>' +
+      '<g class="shades">' +
+        '<rect x="25" y="45" width="8" height="2" fill="#14161b"/><rect x="67" y="45" width="8" height="2" fill="#14161b"/>' +
+        '<rect x="47" y="45.5" width="6" height="2.4" fill="#14161b"/>' +
+        '<rect x="31" y="43" width="18" height="12" rx="4" fill="#14161b"/>' +
+        '<rect x="51" y="43" width="18" height="12" rx="4" fill="#14161b"/>' +
+        '<rect x="34" y="45" width="6" height="1.6" rx="0.8" fill="#fff" opacity="0.35"/>' +
+        '<rect x="54" y="45" width="6" height="1.6" rx="0.8" fill="#fff" opacity="0.35"/>' +
+      '</g>' +
+      '<g class="scarf">' +
+        '<rect x="62" y="63" width="9" height="21" rx="4" fill="#c93b40" transform="rotate(6 66 63)"/>' +
+        '<rect x="21" y="59" width="58" height="9" rx="4.5" fill="#e5484d"/>' +
+        '<rect x="32" y="59" width="4" height="9" fill="#f5a3a6" opacity="0.7"/>' +
+        '<rect x="50" y="59" width="4" height="9" fill="#f5a3a6" opacity="0.7"/>' +
+      '</g>' +
+      '<g class="notes"><text class="note note1" x="66" y="34" font-size="14">♪</text><text class="note note2" x="77" y="24" font-size="18">♫</text></g>' +
+      '<g class="zzz"><text class="z z1" x="68" y="32" font-size="12">z</text><text class="z z2" x="76" y="22" font-size="15">Z</text></g>' +
+      '<g class="dots"><circle class="dotp" cx="41" cy="17" r="3"/><circle class="dotp" cx="50" cy="17" r="3"/><circle class="dotp" cx="59" cy="17" r="3"/></g>' +
+    '</g>' +
+  '</svg>';
+
+  document.querySelectorAll('[data-mascot]').forEach(function (el) { el.innerHTML = MASCOT_SVG; });
+
+  /* ----- testi in italiano e inglese ----- */
+  var STR = {
+    it: {
+      pageTitle: "YourLittleFriend — un piccolo amico nel tuo PC",
+      metaDesc: "YourLittleFriend è un piccolo amico animato che vive nel notch o in una bolla sul tuo schermo Windows: home con meteo e musica integrata, chat IA, calcolatrice e portafile con appunti.",
+      mascotLabel: "L'omino di YourLittleFriend",
+      tagline: "Un <strong>piccolo amico animato</strong> che vive nel notch, in alto sul tuo schermo Windows — o in una bolla volante. Ci passi sopra col mouse e si apre: <strong>home con meteo e musica integrata, chat IA, calcolatrice e portafile con appunti</strong>, tutto da lì.",
+      download: "Scarica per Windows",
+      viewGithub: "Vedi su GitHub",
+      free: "Gratuito",
+      noAdmin: "niente permessi di amministratore",
+      windows: "Windows 10 e 11",
+      demoTitle: "provalo qui, in piccolo",
+      demoSub: "Questo è il notch come si vede sul desktop, con le icone del programma vero. Toccale per cambiare scheda: nella home, premi l'iconcina in alto a destra per cambiare tra meteo e musica — nota musicale in vista meteo, nuvoletta in vista musica.",
+      hello: "ciao! sono il tuo piccolo amico",
+      howFeels: "come si sente l'omino?",
+      themeQ: "e il tema del notch? nel programma ce ne sono sei",
+      featuresTitle: "cosa sa fare",
+      featuresSub: "Le funzioni principali stanno tutte in quel piccolo notch: home con la musica integrata, chat IA, calcolatrice e portafile con appunti.",
+      f1t: "la home, con la musica dentro",
+      f1p: "La prima cosa che vedi: saluto, meteo con icona animata e l'omino che reagisce al tempo — occhiali da sole, ombrello, sciarpa, e di notte dorme. La musica non ha una scheda sua: è integrata qui e ci arrivi con l'iconcina in alto a destra — nota musicale in vista meteo, nuvoletta in vista musica — che premendola cambia tra meteo e musica, con copertina, titolo e controlli di quello che sta suonando, i colori che seguono la copertina e l'omino che balla a tempo.",
+      f2t: "chat con l'IA",
+      f2p: "Parli con un modello che gira sul tuo PC con Ollama, oppure con il servizio che vuoi usando la tua chiave API: OpenAI, Gemini, Claude, Groq e tanti altri. Le risposte arrivano parola per parola: dalla chat può crearti promemoria (“ricordami alle 18 di chiamare mamma”) e darti una mano sul PC — volume, app, Wi-Fi, screenshot — chiedendoti conferma prima.",
+      f3t: "la calcolatrice",
+      f3p: "Conti veloci senza aprire altre app, con la cronologia salvata. Se il risultato è 67 o 69, l'omino mette gli occhiali da sole e fa il pollice in su.",
+      f4t: "portafile e appunti",
+      f4p: "Trascini sul notch file, testo o quello che hai copiato e restano lì, ordinati in caselle, anche dopo aver riavviato il PC — e ci scrivi anche i tuoi appunti. Li ritrascini dove vuoi; i file non vengono copiati, ricorda solo dove stanno.",
+      f5t: "notch o bolla, come vuoi tu",
+      f5p: "Lo sposti dove vuoi e si ricorda dov'era, oppure lo trasformi in una bolla volante che si gonfia quando ci passi sopra. Temi, colore dell'omino, trasparenza e contorno: cambia tutto al volo dalle impostazioni.",
+      installTitle: "in due minuti è tuo",
+      installSub: "L'installer fa tutto da solo: non servono permessi di amministratore e non devi installare .NET.",
+      s1t: "scarica e avvia",
+      s1p: "Prendi <b>YourLittleFriend-setup</b> dall'ultima release su GitHub e avvialo. Scegli lingua, cartella e se farlo partire all'avvio del PC.",
+      s2t: "presentati",
+      s2p: "Al primo avvio ti chiede il nome e la città per il meteo. Per l'IA ti guida lui: se Ollama c'è già lo usa al volo, altrimenti lo scarica da solo — oppure salti e lo fai dopo.",
+      s3t: "e poi si aggiorna da solo",
+      s3p: "Quando esce una versione nuova compare un pallino rosso sull'omino: apri il notch, dici sì, e si aggiorna in silenzio tenendo impostazioni e portafile.",
+      linksTitle: "dove vuoi andare?",
+      linksSub: "Il codice, i video e i video corti: tutto qui.",
+      l1: "il codice dell'app · andreche42/yourlittlefriend",
+      l2: "i video · @yourlittlefriendapp",
+      l3: "i video corti · @yourlittlefriendapp",
+      finalTitle: "pronto a farti un piccolo amico?",
+      finalP: "È gratuito, è open source e vive in alto sul tuo schermo senza dare fastidio — finché non parte la musica, allora balla.",
+      footer: "YourLittleFriend è un progetto open source di Andre, con licenza AGPL-3.0.",
+      tabsLabel: "Schede del notch",
+      tabLabels: { home: "Home", chat: "Chat IA", calcolatrice: "Calcolatrice", portafile: "Portafile e appunti" },
+      stateLabels: { normale: "normale", felice: "felice", musica: "balla con la musica", sole: "c'è il sole", pioggia: "piove", freddo: "fa freddo", sonno: "è notte", pensa: "sta pensando" },
+      themeWord: "Tema",
+      themePrefix: "tema: ",
+      themeNames: ["Notte", "Giorno", "Oceano", "Tramonto", "Foresta", "Caramella"],
+      toMusic: "Passa alla musica",
+      toWeather: "Passa al meteo",
+      homeHintToMusic: "premi l'iconcina ♪ in alto a destra per passare alla musica",
+      homeHintToWeather: "premi l'iconcina ☁ in alto a destra per tornare al meteo",
+      homeSub: "home · l'iconcina in alto a destra cambia tra meteo e musica",
+      sunny: "Soleggiato",
+      weatherNote: "↓17° ↑26° — giornata perfetta, metto gli occhiali da sole.",
+      songTitle: "la tua canzone preferita",
+      songNote: "sta suonando ora",
+      chatSub: "chat · IA locale o con la tua chiave",
+      chatMe: "ricordami alle 18 di chiamare mamma",
+      chatReply: "fatto! te lo ricordo alle 18:00 🔔",
+      calcSub: "calcolatrice · conti veloci",
+      calcNote: "risultato 67? occhiali da sole obbligatori 😎",
+      shelfSub: "portafile · file e appunti",
+      slot1: "compito.pdf", slot1small: "file",
+      slot2: "testo copiato", slot2small: "dagli appunti",
+      slot3: "comprare il latte", slot3small: "appunto",
+      shelfNote: "trascina qui file e testo: restano in ordine anche dopo il riavvio."
+    },
+    en: {
+      pageTitle: "YourLittleFriend — a little friend in your PC",
+      metaDesc: "YourLittleFriend is a little animated friend that lives in the notch or in a bubble on your Windows screen: home with weather and built-in music, AI chat, calculator and a file shelf with notes.",
+      mascotLabel: "The YourLittleFriend mascot",
+      tagline: "A <strong>little animated friend</strong> that lives in the notch at the top of your Windows screen — or in a floating bubble. Hover over it and it opens up: <strong>home with weather and built-in music, AI chat, calculator and a file shelf with notes</strong>, all right there.",
+      download: "Download for Windows",
+      viewGithub: "View on GitHub",
+      free: "Free",
+      noAdmin: "no admin rights needed",
+      windows: "Windows 10 and 11",
+      demoTitle: "try it here, in miniature",
+      demoSub: "This is the notch as it looks on your desktop, with the real program's icons. Tap them to switch tabs: on the home tab, press the icon at the top right to switch between weather and music — a music note in the weather view, a little cloud in the music view.",
+      hello: "hi! I'm your little friend",
+      howFeels: "how is the little guy feeling?",
+      themeQ: "and the notch theme? the program has six",
+      featuresTitle: "what it can do",
+      featuresSub: "The main features all live in that little notch: home with built-in music, AI chat, calculator and a file shelf with notes.",
+      f1t: "the home, with music inside",
+      f1p: "The first thing you see: a greeting, the weather with an animated icon, and the little guy reacting to it — sunglasses, umbrella, scarf, and at night he sleeps. Music doesn't have its own tab: it's built in here, and you reach it with the icon at the top right — a music note in the weather view, a little cloud in the music view — which switches between weather and music when you press it, with cover art, title and controls for what's playing, colors that follow the cover, and the little guy dancing along.",
+      f2t: "chat with AI",
+      f2p: "Chat with a model running on your PC with Ollama, or with any service you like using your own API key: OpenAI, Gemini, Claude, Groq and many more. Replies arrive word by word: from the chat it can set reminders for you (“remind me at 6pm to call mom”) and lend a hand on your PC — volume, apps, Wi-Fi, screenshots — asking for your confirmation first.",
+      f3t: "the calculator",
+      f3p: "Quick maths without opening other apps, with your history saved. If the result is 67 or 69, the little guy puts on his sunglasses and gives a thumbs up.",
+      f4t: "file shelf and notes",
+      f4p: "Drag files, text or whatever you've copied onto the notch and they stay there, neatly sorted in slots, even after restarting your PC — and you can write your own notes too. Drag them back out wherever you want; files aren't copied, it just remembers where they are.",
+      f5t: "notch or bubble, your choice",
+      f5p: "Move it wherever you like and it remembers where it was, or turn it into a floating bubble that puffs up when you hover over it. Themes, the little guy's color, transparency and outline: change everything on the fly from the settings.",
+      installTitle: "yours in two minutes",
+      installSub: "The installer does everything by itself: no admin rights needed and no need to install .NET.",
+      s1t: "download and run",
+      s1p: "Grab <b>YourLittleFriend-setup</b> from the latest release on GitHub and run it. Pick your language, folder, and whether it should start with your PC.",
+      s2t: "introduce yourself",
+      s2p: "On first launch it asks your name and your city for the weather. For the AI it guides you: if Ollama is already there it uses it right away, otherwise it downloads it by itself — or skip it and do it later.",
+      s3t: "then it updates itself",
+      s3p: "When a new version comes out, a red dot appears on the little guy: open the notch, say yes, and it updates silently, keeping your settings and file shelf.",
+      linksTitle: "where do you want to go?",
+      linksSub: "The code, the videos and the short videos: all here.",
+      l1: "the app's code · andreche42/yourlittlefriend",
+      l2: "the videos · @yourlittlefriendapp",
+      l3: "the short videos · @yourlittlefriendapp",
+      finalTitle: "ready to make a little friend?",
+      finalP: "It's free, it's open source and it lives at the top of your screen without bothering you — until the music starts, then it dances.",
+      footer: "YourLittleFriend is an open source project by Andre, licensed under AGPL-3.0.",
+      tabsLabel: "Notch tabs",
+      tabLabels: { home: "Home", chat: "AI chat", calcolatrice: "Calculator", portafile: "File shelf and notes" },
+      stateLabels: { normale: "normal", felice: "happy", musica: "dancing to the music", sole: "it's sunny", pioggia: "it's raining", freddo: "it's cold", sonno: "it's night", pensa: "thinking" },
+      themeWord: "Theme",
+      themePrefix: "theme: ",
+      themeNames: ["Night", "Day", "Ocean", "Sunset", "Forest", "Candy"],
+      toMusic: "Switch to music",
+      toWeather: "Switch to weather",
+      homeHintToMusic: "press the ♪ icon at the top right to switch to music",
+      homeHintToWeather: "press the ☁ icon at the top right to go back to the weather",
+      homeSub: "home · the icon at the top right switches between weather and music",
+      sunny: "Sunny",
+      weatherNote: "↓17° ↑26° — a perfect day, I'm putting my sunglasses on.",
+      songTitle: "your favorite song",
+      songNote: "playing now",
+      chatSub: "chat · local AI or with your own key",
+      chatMe: "remind me at 6pm to call mom",
+      chatReply: "done! I'll remind you at 6:00 PM 🔔",
+      calcSub: "calculator · quick maths",
+      calcNote: "result 67? sunglasses are mandatory 😎",
+      shelfSub: "file shelf · files and notes",
+      slot1: "homework.pdf", slot1small: "file",
+      slot2: "copied text", slot2small: "from your notes",
+      slot3: "buy milk", slot3small: "note",
+      shelfNote: "drag files and text here: they stay in order even after a restart."
+    }
+  };
+
+  var lang = 'it';
+  function t() { return STR[lang]; }
+
+  /* ----- demo: schede del notch ----- */
+  var notch = document.getElementById('notch');
+  var panel = document.getElementById('notch-panel');
+  var sub = document.getElementById('notch-sub');
+  var musicBtn = document.getElementById('music-note-btn');
+
+  /* home: meteo e musica si alternano con il tastino in alto a destra,
+     come nel programma vero: icona nota in vista meteo, icona nuvola
+     in vista musica, prima di espandi e ingranaggio */
+  var NOTE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+  var CLOUD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>';
+  var homeView = 'meteo'; /* 'meteo' oppure 'musica' */
+  var currentTab = 'home';
+
+  function homeHtml() {
+    var hint = '<div class="home-toggle-hint">' +
+      (homeView === 'musica' ? t().homeHintToWeather : t().homeHintToMusic) + '</div>';
+    if (homeView === 'musica') {
+      return '<div class="home-music"><div class="music-cover">♪</div><div><b>' + t().songTitle + '</b>' +
+             '<div class="dim">' + t().songNote + '</div><div class="music-controls">⏮ ⏸ ⏭</div></div></div>' + hint;
+    }
+    return '<div class="home-weather">' +
+             '<svg class="sun-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>' +
+             '<div><div class="big">24°</div><b>' + t().sunny + '</b><div class="dim">' + t().weatherNote + '</div></div>' +
+           '</div>' + hint;
+  }
+
+  function panelData(name) {
+    if (name === 'chat') return {
+      state: 'pensa', sub: t().chatSub,
+      html: '<div class="chat-me">' + t().chatMe + '</div><div class="chat-bubble">' + t().chatReply + '</div>'
+    };
+    if (name === 'calcolatrice') return {
+      state: 'sole', sub: t().calcSub,
+      html: '<div class="calc-display"><span class="dim">58 + 9 =</span><span class="result">67</span></div>' +
+            '<div class="dim">' + t().calcNote + '</div>' +
+            '<div class="calc-keys"><span>7</span><span>8</span><span>9</span><span class="op">÷</span><span>4</span><span>5</span><span>6</span><span class="op">×</span><span>1</span><span>2</span><span>3</span><span class="op">−</span><span>0</span><span>.</span><span class="eq">=</span><span class="op">+</span></div>'
+    };
+    if (name === 'portafile') return {
+      state: 'felice', sub: t().shelfSub,
+      html: '<div class="shelf">' +
+              '<div class="slot"><span class="ico">📄</span>' + t().slot1 + '<small>' + t().slot1small + '</small></div>' +
+              '<div class="slot"><span class="ico">📋</span>' + t().slot2 + '<small>' + t().slot2small + '</small></div>' +
+              '<div class="slot"><span class="ico">📝</span>' + t().slot3 + '<small>' + t().slot3small + '</small></div>' +
+            '</div><div class="dim shelf-note">' + t().shelfNote + '</div>'
+    };
+    return { state: 'sole', sub: t().homeSub };
+  }
+
+  function setState(state) {
+    notch.setAttribute('data-state', state);
+    document.querySelectorAll('#state-row .chip').forEach(function (chip) {
+      chip.setAttribute('aria-pressed', chip.getAttribute('data-set-state') === state ? 'true' : 'false');
+    });
+  }
+
+  function updateMusicBtn() {
+    /* il tastino meteo/musica appare solo sulla home,
+       come nel programma vero */
+    musicBtn.hidden = currentTab !== 'home';
+    var label = homeView === 'musica' ? t().toWeather : t().toMusic;
+    musicBtn.setAttribute('aria-label', label);
+    musicBtn.title = label;
+    musicBtn.setAttribute('aria-pressed',
+      (currentTab === 'home' && homeView === 'musica') ? 'true' : 'false');
+    /* come nel programma vero, l'icona cambia con la vista:
+       nota col meteo (premendola passa alla musica),
+       nuvoletta con la musica (premendola torna al meteo) */
+    musicBtn.innerHTML = homeView === 'musica' ? CLOUD_ICON : NOTE_ICON;
+  }
+
+  function showTab(name) {
+    currentTab = name;
+    var p = panelData(name);
+    if (name === 'home') {
+      panel.innerHTML = homeHtml();
+      setState(homeView === 'musica' ? 'musica' : 'sole');
+    } else {
+      panel.innerHTML = p.html;
+      setState(p.state);
+    }
+    sub.textContent = p.sub;
+    document.querySelectorAll('.notch-tabs button[data-tab]').forEach(function (btn) {
+      btn.setAttribute('aria-selected', btn.getAttribute('data-tab') === name ? 'true' : 'false');
+    });
+    updateMusicBtn();
+  }
+
+  document.querySelectorAll('.notch-tabs button[data-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () { showTab(btn.getAttribute('data-tab')); });
+  });
+  document.querySelectorAll('#state-row .chip').forEach(function (chip) {
+    chip.addEventListener('click', function () { setState(chip.getAttribute('data-set-state')); });
+  });
+  /* il tastino in alto a destra, solo sulla home: nota col meteo,
+     nuvoletta con la musica; premendolo cambia tra meteo e musica */
+  musicBtn.addEventListener('click', function () {
+    if (currentTab !== 'home') return;
+    homeView = homeView === 'meteo' ? 'musica' : 'meteo';
+    showTab('home');
+  });
+  showTab('home');
+
+  /* ----- demo: i sei temi veri dell'app (da Theme.cs) ----- */
+  var THEMES = [
+    { id:'dark',   bg:'#000000', fg:'#ffffff', panel:'#2b2b2b', accent:'#3a6bff', mascot:'#f4f4f4' },
+    { id:'light',  bg:'#f5f5f7', fg:'#1d1d1f', panel:'#e2e2e7', accent:'#3a6bff', mascot:'#3a3a3c' },
+    { id:'ocean',  bg:'#06202e', fg:'#e6f6ff', panel:'#0f3a52', accent:'#2ec4b6', mascot:'#bdf0ff' },
+    { id:'sunset', bg:'#2b0f1e', fg:'#ffefe8', panel:'#4a1b33', accent:'#ff8a4c', mascot:'#ffd2a8' },
+    { id:'forest', bg:'#0e1f14', fg:'#eaf7ec', panel:'#1c3a26', accent:'#6fcf7f', mascot:'#d9f5c8' },
+    { id:'candy',  bg:'#2a1030', fg:'#fff0fa', panel:'#4b2352', accent:'#ff5fa8', mascot:'#ffc4e3' }
+  ];
+  var themeRow = document.getElementById('theme-row');
+  var themeName = document.getElementById('theme-name');
+  var currentTheme = 0;
+
+  function luminance(hex) {
+    var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+    return 0.299*r + 0.587*g + 0.114*b;
+  }
+
+  function refreshThemeLabels() {
+    themeRow.querySelectorAll('.swatch').forEach(function (s, i) {
+      var label = t().themeWord + ' ' + t().themeNames[i];
+      s.title = label;
+      s.setAttribute('aria-label', label);
+    });
+    themeName.textContent = t().themePrefix + t().themeNames[currentTheme].toLowerCase();
+  }
+
+  function applyTheme(i) {
+    currentTheme = i;
+    var th = THEMES[i];
+    var root = document.documentElement.style;
+    root.setProperty('--notch', th.bg);
+    root.setProperty('--notch-fg', th.fg);
+    root.setProperty('--notch-panel', th.panel);
+    root.setProperty('--notch-dim', luminance(th.bg) > 150 ? '#6b6b70' : '#a8a8a8');
+    root.setProperty('--accent', th.accent);
+    root.setProperty('--mascot', th.mascot);
+    root.setProperty('--mascot-eye', luminance(th.mascot) > 150 ? '#222222' : '#f4f4f4');
+    themeRow.querySelectorAll('.swatch').forEach(function (s, j) {
+      s.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+    });
+    refreshThemeLabels();
+  }
+
+  THEMES.forEach(function (th, i) {
+    var btn = document.createElement('button');
+    btn.className = 'swatch';
+    btn.type = 'button';
+    btn.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+    btn.style.background = 'linear-gradient(135deg,' + th.bg + ' 55%,' + th.accent + ' 56%)';
+    btn.addEventListener('click', function () { applyTheme(i); });
+    themeRow.appendChild(btn);
+  });
+  refreshThemeLabels();
+
+  /* ----- tastino lingua IT/EN ----- */
+  function applyLang(newLang) {
+    lang = newLang;
+    document.documentElement.lang = lang;
+    document.title = t().pageTitle;
+    document.getElementById('meta-desc').setAttribute('content', t().metaDesc);
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      if (t()[key] !== undefined) el.innerHTML = t()[key];
+    });
+    document.querySelectorAll('.mascot').forEach(function (el) {
+      el.setAttribute('aria-label', t().mascotLabel);
+    });
+    document.getElementById('notch-tabs').setAttribute('aria-label', t().tabsLabel);
+    document.querySelectorAll('.notch-tabs button[data-tab]').forEach(function (btn) {
+      var label = t().tabLabels[btn.getAttribute('data-tab')];
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+    });
+    document.querySelectorAll('#state-row .chip').forEach(function (chip) {
+      chip.textContent = t().stateLabels[chip.getAttribute('data-set-state')];
+    });
+    document.querySelectorAll('.lang-toggle button').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-lang') === lang ? 'true' : 'false');
+    });
+    refreshThemeLabels();
+    var prevState = notch.getAttribute('data-state');
+    showTab(currentTab);
+    setState(prevState);
+  }
+
+  document.querySelectorAll('.lang-toggle button').forEach(function (btn) {
+    btn.addEventListener('click', function () { applyLang(btn.getAttribute('data-lang')); });
+  });
+
+  /* ----- animazioni allo scroll: le robe salgono quando le raggiungi -----
+     Ogni elemento segnato parte nascosto e spostato (vedi .reveal nel CSS);
+     appena entra in vista mentre scorri, gli aggiungiamo .in e sale con
+     l'effetto a molla. Nelle griglie il ritardo cresce di scheda in scheda,
+     così arrivano una dopo l'altra invece che tutte insieme. */
+  (function () {
+    if (!('IntersectionObserver' in window)) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.documentElement.classList.add('js-anim');
+
+    var items = [];
+    function tag(el, anim, delay, moveOnly) {
+      /* moveOnly: si sposta soltanto, senza sparire (demo e pulsanti) */
+      el.classList.add(moveOnly ? 'reveal-move' : 'reveal');
+      el.setAttribute('data-anim', anim);
+      el.style.setProperty('--d', delay + 'ms');
+      items.push(el);
+    }
+    document.querySelectorAll('section > h2').forEach(function (el) { tag(el, 'rise-soft', 0); });
+    document.querySelectorAll('section > .section-sub').forEach(function (el) { tag(el, 'rise-soft', 90); });
+    tag(document.getElementById('desktop'), 'zoom', 0, true);
+    document.querySelectorAll('.demo-controls').forEach(function (el) { tag(el, 'rise-soft', 100, true); });
+    /* le schede "cosa sa fare": salgono inclinate un po' a sinistra e
+       un po' a destra, una dopo l'altra */
+    document.querySelectorAll('.feature').forEach(function (el, i) {
+      tag(el, i % 2 ? 'rise-r' : 'rise-l', i * 90);
+    });
+    document.querySelectorAll('.step').forEach(function (el, i) {
+      tag(el, i % 2 ? 'rise-r' : 'rise-l', i * 110);
+    });
+    document.querySelectorAll('.link-card').forEach(function (el, i) {
+      tag(el, i % 2 ? 'rise-r' : 'rise-l', i * 110);
+    });
+    document.querySelectorAll('.final').forEach(function (el) { tag(el, 'zoom', 0); });
+    document.querySelectorAll('footer').forEach(function (el) { tag(el, 'rise-soft', 0); });
+
+    /* forza il browser a registrare lo stato di partenza,
+       così la transizione parte davvero invece di saltare */
+    void document.body.offsetHeight;
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var el = entry.target;
+        el.classList.add('in');
+        io.unobserve(el); /* una volta apparso, resta */
+        var delay = parseInt(el.style.getPropertyValue('--d'), 10) || 0;
+        setTimeout(function () { el.classList.add('in-done'); }, delay + 900);
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+
+    requestAnimationFrame(function () {
+      items.forEach(function (el) { io.observe(el); });
+    });
+  })();
+
+  /* orologio della barra delle applicazioni */
+  function tickClock() {
+    var d = new Date();
+    var hh = String(d.getHours()).padStart(2,'0'), mm = String(d.getMinutes()).padStart(2,'0');
+    document.getElementById('clock').textContent = hh + ':' + mm;
+  }
+  tickClock();
+  setInterval(tickClock, 30000);
+</script>
+</body>
+</html>
