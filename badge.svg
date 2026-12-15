@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="178" height="20" viewBox="0 0 178 20" role="img" aria-label="YourLittleFriend: website">
+  <title>YourLittleFriend: website</title>
+  <linearGradient id="s" x2="0" y2="100%">
+    <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
+    <stop offset="1" stop-opacity=".1"/>
+  </linearGradient>
+  <clipPath id="r"><rect width="178" height="20" rx="3" fill="#fff"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="124" height="20" fill="#555"/>
+    <rect x="124" width="54" height="20" fill="#3a6bff"/>
+    <rect width="178" height="20" fill="url(#s)"/>
+  </g>
+  <!-- l'omino vero dell'app, da Mascot.xaml: corpo bianco, pallino, braccino, occhi, guance -->
+  <svg x="4" y="3" width="24" height="14" viewBox="5 24 90 50">
+    <rect x="22" y="28" width="56" height="42" rx="16" fill="#ffffff"/>
+    <circle cx="13" cy="67" r="5" fill="#ffffff"/>
+    <rect x="79" y="26" width="14" height="6" rx="3" fill="#ffffff" transform="rotate(-35 86 29)"/>
+    <ellipse cx="40" cy="49" rx="2.5" ry="4" fill="#14161b"/>
+    <ellipse cx="60" cy="49" rx="2.5" ry="4" fill="#14161b"/>
+    <ellipse cx="31.5" cy="57.5" rx="4.5" ry="2.5" fill="#ff9db0"/>
+    <ellipse cx="68.5" cy="57.5" rx="4.5" ry="2.5" fill="#ff9db0"/>
+  </svg>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
+    <text aria-hidden="true" x="765" y="150" fill="#010101" fill-opacity=".3" transform="scale(.1)" textLength="820">YourLittleFriend</text>
+    <text x="765" y="140" transform="scale(.1)" textLength="820">YourLittleFriend</text>
+    <text aria-hidden="true" x="1505" y="150" fill="#010101" fill-opacity=".3" transform="scale(.1)" textLength="430">website</text>
+    <text x="1505" y="140" transform="scale(.1)" textLength="430">website</text>
+  </g>
+</svg>
