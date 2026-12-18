@@ -58,6 +58,65 @@ public partial class MainWindow : Window
     readonly Beat beat = new();   // ascolta il battito della musica (per ballare a tempo)
     readonly DispatcherTimer watch = new() { Interval = TimeSpan.FromSeconds(60) };   // batteria e cpu: si guardano ogni tanto (i sensori costano, un minuto basta)
     MascotReaction pendingReaction;   // reazione trovata col notch chiuso: si mostra appena lo apri
+    CalcPanel? calcBox;
+    TranslatePanel? translateBox;
+    WikiPanel? wikiBox;
+    HolderPanel? holder;
+
+    CalcPanel CalcBox
+    {
+        get
+        {
+            if (calcBox == null)
+            {
+                calcBox = new CalcPanel();
+                calcBox.Easter += () => { MiniMascot.Cool(); BigMascot.Cool(); };
+                PageCalc.Children.Add(calcBox);
+            }
+            return calcBox;
+        }
+    }
+
+    TranslatePanel TranslateBox
+    {
+        get
+        {
+            if (translateBox == null)
+            {
+                translateBox = new TranslatePanel();
+                PageTranslate.Children.Add(translateBox);
+            }
+            return translateBox;
+        }
+    }
+
+    WikiPanel WikiBox
+    {
+        get
+        {
+            if (wikiBox == null)
+            {
+                wikiBox = new WikiPanel();
+                wikiBox.SearchStarted += () => { wikiSearched = true; expandOverride = null; UpdateExpand(); };
+                PageWiki.Children.Add(wikiBox);
+            }
+            return wikiBox;
+        }
+    }
+
+    HolderPanel Holder
+    {
+        get
+        {
+            if (holder == null)
+            {
+                holder = new HolderPanel();
+                holder.InternalDrag += on => { internalDrag = on; dragSeen = Environment.TickCount64; };
+                PageHolder.Children.Add(holder);
+            }
+            return holder;
+        }
+    }
 
     public MainWindow()
     {
@@ -66,8 +125,6 @@ public partial class MainWindow : Window
         {
             if (e.PropertyName is nameof(SystemParameters.PrimaryScreenWidth) or nameof(SystemParameters.WorkArea) or nameof(SystemParameters.VirtualScreenWidth) or nameof(SystemParameters.VirtualScreenHeight)) { LayoutRects(); RenderSpring(); }
         };
-        CalcBox.Easter += () => { MiniMascot.Cool(); BigMascot.Cool(); };
-        WikiBox.SearchStarted += () => { wikiSearched = true; expandOverride = null; UpdateExpand(); };   // la ricerca allarga il pannello
         pendingOpen.Tick += (_, _) => { pendingOpen.Stop(); SetOpen(true); };
         // sull'omino: doppio clic = lente, un clic = saltella e arrossisce (o ripropone l'aggiornamento, se ce n'è uno)
         BigMascot.MouseLeftButtonDown += (_, e) =>
@@ -115,7 +172,10 @@ public partial class MainWindow : Window
         remind.Start();
         Reminders.Due += r => Dispatcher.BeginInvoke(new Action(() => ShowReminder(r)));
         Reminders.Changed += () => Dispatcher.BeginInvoke(new Action(UpdateRemindIcon));
-        Actions.ToHolder = paths => Holder.AddFiles(paths);   // lo screenshot lo mette nel portafile
+        Actions.ToHolder = paths =>
+        {
+            if (Settings.Current.HolderOn) Holder.AddFiles(paths);   // lo screenshot lo mette nel portafile
+        };
         UpdateRemindIcon();
         Width = WinW;    // la misura della finestra deve sempre essere quella delle costanti: tutte le posizioni sono calcolate su di lei
         Height = WinH;
@@ -132,7 +192,6 @@ public partial class MainWindow : Window
         ChatOut.Show(Loc.L("Chiedimi qualcosa", "Ask me something"));
         Bubble.Show(Loc.L("Cosa faccio con questo?", "What shall I do with this?"));
         GreetTitle.Text = Loc.L($"Ciao {Settings.Current.Name}!", $"Hi {Settings.Current.Name}!");
-        Holder.InternalDrag += on => { internalDrag = on; dragSeen = Environment.TickCount64; };
         // microfonino: ogni casella di scrittura detta nel proprio campo
         ChatMic.Target = ChatIn;
         FileMic.Target = FileIn;
@@ -382,6 +441,7 @@ public partial class MainWindow : Window
             // le copie che i gestori di password chiedono di non registrare restano fuori
             if (Clipboard.ContainsData("Clipboard Viewer Ignore") ||
                 Clipboard.ContainsData("ExcludeClipboardContentFromMonitorProcessing")) return;
+            if (!Settings.Current.HolderOn) return;
             if (Clipboard.ContainsImage())
             {
                 if (Clipboard.GetImage() is { } img) Holder.AddClipImage(img);
@@ -770,11 +830,48 @@ public partial class MainWindow : Window
     {
         var tabs = new[] { T0, T1, T2, T3, T4, T5, T6 };
         for (int i = 0; i < tabs.Length; i++) tabs[i].Visibility = On(i) ? Visibility.Visible : Visibility.Collapsed;
+
+        if (!Settings.Current.HolderOn && holder != null)
+        {
+            PageHolder.Children.Clear();
+            holder = null;
+        }
+        if (!Settings.Current.CalcOn && calcBox != null)
+        {
+            PageCalc.Children.Clear();
+            calcBox = null;
+        }
+        if (!Settings.Current.TranslateOn && translateBox != null)
+        {
+            PageTranslate.Children.Clear();
+            translateBox = null;
+        }
+        if (!Settings.Current.WikiOn && wikiBox != null)
+        {
+            PageWiki.Children.Clear();
+            wikiBox = null;
+        }
+        EnsureSelectedPanels();
         if (!On(tab)) ShowTab(0);
+    }
+
+    void EnsureSelectedPanels()
+    {
+        var st = Settings.Current;
+        if (st.HolderOn) _ = Holder;
+        if (st.CalcOn) _ = CalcBox;
+        if (st.TranslateOn) _ = TranslateBox;
+        if (st.WikiOn) _ = WikiBox;
     }
 
     void ShowTab(int i)
     {
+        var st = Settings.Current;
+        if (i == 3 && st.HolderOn) _ = Holder;
+        if (i == 4 && st.CalcOn) _ = CalcBox;
+        if (i == 5 && st.TranslateOn) _ = TranslateBox;
+        if (i == 6 && st.WikiOn) _ = WikiBox;
+
         var pages = new UIElement[] { PageHome, PageChat, PageFile, PageHolder, PageCalc, PageTranslate, PageWiki };
         var tabs = new[] { T0, T1, T2, T3, T4, T5, T6 };
         tab = i;
@@ -837,7 +934,7 @@ public partial class MainWindow : Window
             GreetTitle.Text = Loc.L($"Ciao {Settings.Current.Name}!", $"Hi {Settings.Current.Name}!");
             local.Clear();   // il prompt di sistema contiene il nome
             ApplyFeatures();
-            Holder.PurgeNow();   // se hai cambiato la scadenza del portafile, quello che è scaduto sparisce subito
+            if (Settings.Current.HolderOn) Holder.PurgeNow();   // se hai cambiato la scadenza del portafile, quello che è scaduto sparisce subito
             Theme.Apply();   // il contorno dipende dalla forma (la bolla ha sempre il suo)
             MiniMascot.RefreshLook(); BigMascot.RefreshLook();   // cappellino di Natale
             ApplyStyle();    // notch o bolla, e dimensione della bolla
