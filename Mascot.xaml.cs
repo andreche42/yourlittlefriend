@@ -25,6 +25,9 @@ public partial class Mascot : UserControl
         set { wander = value; if (value <= 0) GoHome(); }   // se non può più passeggiare torna al centro (altrimenti resta dov'era, magari fuori dalla bolla)
     }
 
+    // dopo aver cambiato tema dalle impostazioni: il cappellino di Natale compare o sparisce subito
+    public void RefreshLook() => XmasHat.Visibility = Theme.HatOn && !quiet ? Visibility.Visible : Visibility.Collapsed;
+
     // riporta l'omino al centro, subito
     public void Home()
     {
@@ -354,6 +357,9 @@ public partial class Mascot : UserControl
         foreach (var r in drops) { r.BeginAnimation(Canvas.TopProperty, null); r.Opacity = 0; }
         foreach (var z in new[] { Z1, Z2 }) { z.BeginAnimation(OpacityProperty, null); z.BeginAnimation(Canvas.TopProperty, null); }
         if (!notesFlying) foreach (var n in new[] { N1, N2 }) { n.BeginAnimation(OpacityProperty, null); n.BeginAnimation(Canvas.TopProperty, null); }
+
+        // il cappellino di Natale è un costume fisso del tema, non dipende dal meteo (è un'immagine sola, non pesa)
+        RefreshLook();
 
         // non disturbare: niente costumi né emozioni del meteo
         if (quiet)

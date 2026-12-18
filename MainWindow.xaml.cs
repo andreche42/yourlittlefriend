@@ -839,6 +839,7 @@ public partial class MainWindow : Window
             ApplyFeatures();
             Holder.PurgeNow();   // se hai cambiato la scadenza del portafile, quello che è scaduto sparisce subito
             Theme.Apply();   // il contorno dipende dalla forma (la bolla ha sempre il suo)
+            MiniMascot.RefreshLook(); BigMascot.RefreshLook();   // cappellino di Natale
             ApplyStyle();    // notch o bolla, e dimensione della bolla
             _ = LoadWeather();
             ApplyBeat();     // se hai appena spento il ballo a tempo, smette subito di ascoltare

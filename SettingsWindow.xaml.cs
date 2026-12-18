@@ -178,21 +178,22 @@ public partial class SettingsWindow : Window
     void BuildLook()
     {
         var st = Settings.Current;
-        foreach (var p in Theme.Presets)
+        foreach (var p in Theme.Available())
         {
             var bg = Theme.TryParse(p.Bg)!.Value;
             var fg = Theme.TryParse(p.Fg)!.Value;
             var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4) };
             row.Children.Add(new Border { Width = 12, Height = 12, CornerRadius = new CornerRadius(6), Background = new SolidColorBrush(Theme.TryParse(p.Mascot)!.Value), Margin = new Thickness(0, 0, 4, 0) });
             row.Children.Add(new Border { Width = 12, Height = 12, CornerRadius = new CornerRadius(6), Background = new SolidColorBrush(Theme.TryParse(p.Accent)!.Value) });
+            var label = new StackPanel();
+            label.Children.Add(row);
+            label.Children.Add(new TextBlock { Text = Loc.L(p.It, p.En), Foreground = new SolidColorBrush(fg), FontSize = 12, FontWeight = FontWeights.SemiBold });
+            if (p.Seasonal) label.Children.Add(new TextBlock { Text = Loc.L("edizione limitata natalizia", "Christmas limited edition"), Foreground = new SolidColorBrush(fg), Opacity = .7, FontSize = 8.5, TextWrapping = TextWrapping.Wrap });
             var tile = new Border
             {
-                Width = 96, Height = 56, CornerRadius = new CornerRadius(10), Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(10, 8, 6, 6), Cursor = Cursors.Hand,
+                Width = 96, Height = p.Seasonal ? 72 : 56, CornerRadius = new CornerRadius(10), Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(10, 8, 6, 6), Cursor = Cursors.Hand,
                 Background = new SolidColorBrush(bg),
-                Child = new StackPanel
-                {
-                    Children = { row, new TextBlock { Text = Loc.L(p.It, p.En), Foreground = new SolidColorBrush(fg), FontSize = 12, FontWeight = FontWeights.SemiBold } }
-                }
+                Child = label
             };
             tile.MouseLeftButtonUp += (_, _) =>
             {

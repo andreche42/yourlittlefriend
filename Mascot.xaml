@@ -120,6 +120,14 @@
           <Ellipse Canvas.Left="48.8" Canvas.Top="3" Width="2.4" Height="3.5" Fill="{DynamicResource FgBrush}"/>
         </Canvas>
 
+        <!-- tema di Natale: cappellino da babbo natale (solo se il tema è attivo, vedi Mascot.xaml.cs) -->
+        <Canvas x:Name="XmasHat" Width="100" Height="100" Visibility="Collapsed">
+          <Path Fill="#E5484D" Data="M27,31 C27,14 46,6 66,10 C74,12 78,18 80,25 C82,30 80,33 78,34 L27,34 Z"/>
+          <Path Fill="#B8323A" Opacity="0.55" Data="M58,10 C70,11 78,18 80,25 C82,30 80,33 78,34 L68,34 C70,24 66,14 58,10 Z"/>
+          <Border Canvas.Left="23" Canvas.Top="29" Width="60" Height="9" CornerRadius="4.5" Background="#FFFFFF"/>
+          <Ellipse Canvas.Left="74" Canvas.Top="3" Width="11" Height="11" Fill="#FFFFFF"/>
+        </Canvas>
+
         <!-- pallino rosso: c'è un aggiornamento da fare -->
         <Ellipse x:Name="AlertDot" Canvas.Left="70" Canvas.Top="24" Width="14" Height="14" Fill="#FF3B30"
                  Stroke="{DynamicResource BgSolidBrush}" StrokeThickness="1.5" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">

@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>YourLittleFriend</RootNamespace>
     <AssemblyName>YourLittleFriend</AssemblyName>
-    <Version>1.1.8.2</Version>
+    <Version>1.1.9</Version>
     <ApplicationIcon>icon.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>

@@ -3,7 +3,7 @@ using System.Windows.Media;
 
 namespace YourLittleFriend;
 
-public record Preset(string Id, string It, string En, string Bg, string Fg, string Panel, string Accent, string Mascot);
+public record Preset(string Id, string It, string En, string Bg, string Fg, string Panel, string Accent, string Mascot, bool Seasonal = false);
 
 // aspetto dell'app: i colori sono risorse dinamiche (BgBrush, FgBrush, ...) che qui si ricalcolano, così tutto cambia al volo
 public static class Theme
@@ -16,7 +16,27 @@ public static class Theme
         new("sunset", "Tramonto",  "Sunset",   "#2B0F1E", "#FFEFE8", "#4A1B33", "#FF8A4C", "#FFD2A8"),
         new("forest", "Foresta",   "Forest",   "#0E1F14", "#EAF7EC", "#1C3A26", "#6FCF7F", "#D9F5C8"),
         new("candy",  "Caramella", "Candy",    "#2A1030", "#FFF0FA", "#4B2352", "#FF5FA8", "#FFC4E3"),
+        // edizione limitata: compare da sola in un periodo dell'anno e poi sparisce (vedi XmasActive)
+        new("xmas",   "Natale",    "Christmas", "#0F2A1A", "#FFF6F0", "#1F4A2E", "#E5484D", "#FFFFFF", true),
     };
+
+    // il tema di Natale c'è dal 1 dicembre al 6 gennaio (epifania compresa), poi sparisce da solo
+    public static bool XmasActive(DateTime d) => d.Month == 12 || (d.Month == 1 && d.Day <= 6);
+    public static bool XmasActive() => XmasActive(DateTime.Now);
+
+    // i temi che si possono scegliere adesso: quelli di stagione solo nel loro periodo
+    public static IEnumerable<Preset> Available() => Presets.Where(p => !p.Seasonal || XmasActive());
+
+    // il tema salvato: se era quello di Natale e il periodo è finito si torna a quello normale
+    static Preset Current(Settings s)
+    {
+        var p = Array.Find(Presets, x => x.Id == s.Theme) ?? Presets[0];
+        if (p.Seasonal && !XmasActive()) { s.Theme = "dark"; s.Accent = s.MascotColor = ""; p = Presets[0]; }
+        return p;
+    }
+
+    // il cappellino si vede solo con il tema di Natale attivo
+    public static bool HatOn => Settings.Current.Theme == "xmas" && XmasActive();
 
     public static readonly string[] AccentColors = { "#3A6BFF", "#2EC4B6", "#6FCF7F", "#F5C542", "#FF8A4C", "#FF5C5C", "#FF5FA8", "#B07CFF", "#FFFFFF" };
     public static readonly string[] MascotColors = { "#F4F4F4", "#FFD2A8", "#FFC4E3", "#BDF0FF", "#D9F5C8", "#FFF3B0", "#C9B6FF", "#8A8A8A", "#3A3A3C" };
@@ -39,7 +59,7 @@ public static class Theme
 
     static Color AccentOf(Settings s)
     {
-        var p = Array.Find(Presets, x => x.Id == s.Theme) ?? Presets[0];
+        var p = Current(s);
         return TryParse(s.Accent) ?? TryParse(p.Accent)!.Value;
     }
 
@@ -58,7 +78,7 @@ public static class Theme
     public static void Apply()
     {
         var s = Settings.Current;
-        var p = Array.Find(Presets, x => x.Id == s.Theme) ?? Presets[0];
+        var p = Current(s);
         var bg = TryParse(p.Bg)!.Value;
         var fg = TryParse(p.Fg)!.Value;
         var panel = TryParse(p.Panel)!.Value;
