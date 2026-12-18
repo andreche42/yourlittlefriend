@@ -86,6 +86,12 @@ every pull request produces the installer as an artifact to try it out. to publi
 
 the tag may or may not have the "v" in front. if you create the release by hand from github, the build attaches the installer by itself (with the right version) without touching the title and notes. a tag with a hyphen (`-beta`) created by the build comes out as a **pre-release**. the version appears at the bottom of the settings.
 
+### reminder: Christmas stuff
+- the **Christmas** theme (`xmas` in `Theme.cs`) shows up among the themes only from December 1 to January 6 (`XmasActive`); on January 7, if it is still selected, the app goes back to Night by itself
+- the Santa hat (`XmasHat` in `Mascot.xaml`) shows only with the Christmas theme (`Theme.HatOn`) and hides with "do not disturb"
+- the theme box in settings shows the "Christmas limited edition" label and the theme shows up only when `Theme.Available()` is true
+- after the season there is nothing to change: the theme hides by itself and goes back to Night. to remove it completely, look for `xmas`/`Xmas` in `Theme.cs`, `Mascot.xaml`, `Mascot.xaml.cs`, `SettingsWindow.xaml.cs` and `MainWindow.xaml.cs`
+
 ## ❤️‍🩹 Help us
 have any suggestions or tips? go wild! open an issue on this repo and tell us everything. we'll do our best to bring your ideas to life. if you can code (even using ai agents) open a pull request (PR)
 
