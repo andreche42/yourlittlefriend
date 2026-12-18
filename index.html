@@ -105,7 +105,8 @@
   .mascot .eye{fill:var(--mascot-eye)}
   .mascot .happy-eye{fill:none;stroke:var(--mascot-eye);stroke-width:3;stroke-linecap:round}
   .mascot .cheek{fill:var(--pink);opacity:0;transition:opacity .3s}
-  .mascot .shades,.mascot .umbrella,.mascot .scarf,.mascot .notes,.mascot .zzz,.mascot .dots{opacity:0;transition:opacity .25s}
+  .mascot .shades,.mascot .umbrella,.mascot .scarf,.mascot .notes,.mascot .zzz,.mascot .dots,.mascot .santa-hat{opacity:0;transition:opacity .25s}
+  html[data-theme="christmas"] .mascot .santa-hat,.xmas-card .mascot .santa-hat{opacity:1}
   .mascot .whole{transform-origin:50px 80px;animation:bob 3.2s ease-in-out infinite}
   .mascot .eyes{transform-origin:50px 49px;animation:blink 4.6s infinite}
   .mascot .arm{transform-origin:86px 29px;animation:wave 3.2s ease-in-out infinite}
@@ -261,6 +262,21 @@
   .swatch[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:2px}
   .theme-name{font-weight:900;color:var(--dim);margin-top:10px;min-height:1.4em}
 
+  /* ---------- Natale: sezione dell'aggiornamento v1.1.9 ---------- */
+  .xmas-badge{font-family:"Nunito",system-ui,sans-serif;display:block;width:max-content;margin:0 auto 14px;background:#e5484d;color:#fff;font-weight:900;font-size:.92rem;padding:7px 18px;border-radius:999px;box-shadow:0 8px 20px rgba(229,72,77,.35)}
+  .xmas-card{font-family:"Nunito",system-ui,sans-serif;background:#0b2e1f;color:#fff6e8;border:2px solid #175c3a;border-radius:36px;box-shadow:var(--shadow);padding:38px 40px;display:flex;align-items:center;gap:40px;flex-wrap:wrap}
+  .xmas-figure{flex:1 1 260px;text-align:center;min-width:min(260px,100%)}
+  .xmas-figure .mascot-box{width:190px;margin:0 auto}
+  .xmas-text{flex:1 1 340px;min-width:min(340px,100%)}
+  .xmas-text p{margin:0 0 18px;color:#d9ecdd;font-weight:700;line-height:1.65;font-size:1.08rem}
+  .xmas-text p strong{color:#fff6e8}
+  .xmas-points{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:10px;font-weight:800;line-height:1.5}
+  .xmas-points li{background:rgba(255,246,232,.09);border:1px solid rgba(255,246,232,.16);border-radius:16px;padding:11px 16px}
+  .xmas-btn{border:0;cursor:pointer;font-family:"Nunito",system-ui,sans-serif;font-weight:900;font-size:1.02rem;background:#e5484d;color:#fff;padding:13px 26px;border-radius:999px;box-shadow:0 10px 24px rgba(229,72,77,.4);transition:transform .15s ease}
+  .xmas-btn:hover{transform:translateY(-2px)}
+  .xmas-btn[aria-pressed="true"]{background:#fff6e8;color:#0b2e1f}
+  @media (max-width:560px){.xmas-card{padding:30px 24px;gap:26px}}
+
   /* ---------- RAM: sezione tutta sua ---------- */
   .ram-card{
     background:var(--card);border:2px solid var(--line);border-radius:36px;
@@ -409,7 +425,7 @@
     100%{transform:scale(1) rotate(0deg)}
   }
   html.js-anim .feature.in .icon,
-  html.js-anim .ram-card.in .ram-icon,
+  html.js-anim .ram-card.in .ram-icon,html.js-anim .xmas-card.in .mascot-box,
   html.js-anim .step.in .num{
     animation:iconPop .6s cubic-bezier(.22,1.4,.36,1) calc(var(--d,0ms) + 220ms) backwards;
   }
@@ -543,9 +559,31 @@
       </div>
 
       <div class="theme-row">
-        <p data-i18n="themeQ">e il tema del notch? nel programma ce ne sono sei</p>
+        <p data-i18n="themeQ">e il tema del notch? nel programma ce ne sono sei, più il Natale a edizione limitata</p>
         <div class="chip-row" id="theme-row"></div>
         <div class="theme-name" id="theme-name"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Natale: sezione dell'aggiornamento, solo cose vere dalla release v1.1.9 -->
+  <section aria-labelledby="xmas-title">
+    <span class="xmas-badge" data-i18n="xmasBadge">Novità · v1.1.9</span>
+    <h2 id="xmas-title" data-i18n="xmasTitle">è arrivato il tema Natale 🎄</h2>
+    <p class="section-sub" data-i18n="xmasSub">Un tema a edizione limitata per le feste, con il cappellino da Babbo Natale per l'omino.</p>
+    <div class="xmas-card">
+      <div class="xmas-figure">
+        <div class="mascot-box" data-mascot data-state="felice"></div>
+      </div>
+      <div class="xmas-text">
+        <p data-i18n="xmasP">Il nuovo tema <strong>Natale</strong> ha sfondo <strong>verde scuro</strong>, colore acceso <strong>rosso</strong> e testo <strong>bianco caldo</strong>. Con questo tema l'omino indossa il cappellino da Babbo Natale.</p>
+        <ul class="xmas-points">
+          <li data-i18n="xmasPoint1">🎅 Cappello rosso con bordo bianco e pon-pon, sopra la testa dell'omino</li>
+          <li data-i18n="xmasPoint2">📅 Compare tra i temi solo dal 1 dicembre al 6 gennaio</li>
+          <li data-i18n="xmasPoint3">🌙 Il 7 gennaio, se è ancora selezionato, l'app torna da sola al tema Notte</li>
+          <li data-i18n="xmasPoint4">🔕 Il cappellino sparisce quando c'è “non disturbare” e compare o sparisce subito quando cambi tema dalle impostazioni</li>
+        </ul>
+        <button type="button" class="xmas-btn" id="xmas-theme-btn" aria-pressed="false" data-i18n="xmasBtn">Prova il tema Natale qui sul sito</button>
       </div>
     </div>
   </section>
@@ -701,6 +739,12 @@
       '<rect class="body-shape" x="22" y="28" width="56" height="42" rx="16"/>' +
       '<circle class="body-shape" cx="13" cy="67" r="5"/>' +
       '<g class="arm"><rect class="body-shape" x="79" y="26" width="14" height="6" rx="3" transform="rotate(-35 86 29)"/></g>' +
+      '<g class="santa-hat">' +
+        '<path d="M24 34 Q28 12 52 10 Q74 9 82 24 Q88 34 76 36 Q50 29 24 34 Z" fill="#e5484d"/>' +
+        '<path d="M74 18 Q88 16 90 27" fill="none" stroke="#e5484d" stroke-width="7" stroke-linecap="round"/>' +
+        '<circle cx="91" cy="29" r="6" fill="#fff6e8"/>' +
+        '<rect x="21" y="29" width="59" height="10" rx="5" fill="#fff6e8" transform="rotate(-4 50 34)"/>' +
+      '</g>' +
       '<g class="eyes"><ellipse class="eye" cx="40" cy="49" rx="2.5" ry="4"/><ellipse class="eye" cx="60" cy="49" rx="2.5" ry="4"/></g>' +
       '<g class="happy-eyes"><path class="happy-eye" d="M36 52 Q40 43 44 52"/><path class="happy-eye" d="M56 52 Q60 43 64 52"/></g>' +
       '<ellipse class="cheek" cx="31.5" cy="57.5" rx="4.5" ry="2.5"/>' +
@@ -744,7 +788,17 @@
       demoSub: "Questo è il notch come si vede sul desktop, con le icone del programma vero. Toccale per cambiare scheda: nella home, premi l'iconcina in alto a destra per cambiare tra meteo e musica — nota musicale in vista meteo, nuvoletta in vista musica.",
       hello: "ciao! sono il tuo piccolo amico",
       howFeels: "come si sente l'omino?",
-      themeQ: "e il tema del notch? nel programma ce ne sono sei",
+      themeQ: "e il tema del notch? nel programma ce ne sono sei, più il Natale a edizione limitata",
+      xmasBadge: "Novità · v1.1.9",
+      xmasTitle: "è arrivato il tema Natale 🎄",
+      xmasSub: "Un tema a edizione limitata per le feste, con il cappellino da Babbo Natale per l'omino.",
+      xmasP: "Il nuovo tema <strong>Natale</strong> ha sfondo <strong>verde scuro</strong>, colore acceso <strong>rosso</strong> e testo <strong>bianco caldo</strong>. Con questo tema l'omino indossa il cappellino da Babbo Natale.",
+      xmasPoint1: "🎅 Cappello rosso con bordo bianco e pon-pon, sopra la testa dell'omino",
+      xmasPoint2: "📅 Compare tra i temi solo dal 1 dicembre al 6 gennaio",
+      xmasPoint3: "🌙 Il 7 gennaio, se è ancora selezionato, l'app torna da sola al tema Notte",
+      xmasPoint4: "🔕 Il cappellino sparisce quando c'è “non disturbare” e compare o sparisce subito quando cambi tema dalle impostazioni",
+      xmasBtn: "Prova il tema Natale qui sul sito",
+      xmasBtnOn: "Tema Natale attivo 🎄",
       featuresTitle: "cosa sa fare",
       featuresSub: "Le funzioni principali stanno tutte in quel piccolo notch: home con la musica integrata, chat IA, calcolatrice e portafile con appunti.",
       f1t: "la home, con la musica dentro",
@@ -785,7 +839,7 @@
       stateLabels: { normale: "normale", felice: "felice", musica: "balla con la musica", sole: "c'è il sole", pioggia: "piove", freddo: "fa freddo", sonno: "è notte", pensa: "sta pensando" },
       themeWord: "Tema",
       themePrefix: "tema: ",
-      themeNames: ["Notte", "Giorno", "Oceano", "Tramonto", "Foresta", "Caramella"],
+      themeNames: ["Notte", "Giorno", "Oceano", "Tramonto", "Foresta", "Caramella", "Natale"],
       toMusic: "Passa alla musica",
       toWeather: "Passa al meteo",
       homeHintToMusic: "premi l'iconcina ♪ in alto a destra per passare alla musica",
@@ -821,7 +875,17 @@
       demoSub: "This is the notch as it looks on your desktop, with the real program's icons. Tap them to switch tabs: on the home tab, press the icon at the top right to switch between weather and music — a music note in the weather view, a little cloud in the music view.",
       hello: "hi! I'm your little friend",
       howFeels: "how is the little guy feeling?",
-      themeQ: "and the notch theme? the program has six",
+      themeQ: "and the notch theme? the program has six, plus the limited-edition Christmas one",
+      xmasBadge: "New · v1.1.9",
+      xmasTitle: "the Christmas theme is here 🎄",
+      xmasSub: "A limited-edition theme for the holidays, with a Santa hat for the little guy.",
+      xmasP: "The new <strong>Christmas</strong> theme has a <strong>dark green</strong> background, a <strong>red</strong> accent and <strong>warm white</strong> text. With this theme the little guy wears a Santa hat.",
+      xmasPoint1: "🎅 Red hat with a white band and pom-pom, over the mascot's head",
+      xmasPoint2: "📅 It shows up among the themes only from December 1 to January 6",
+      xmasPoint3: "🌙 On January 7, if it is still selected, the app goes back to Night by itself",
+      xmasPoint4: "🔕 The hat hides when “do not disturb” is on, and appears or disappears at once when you change theme in Settings",
+      xmasBtn: "Try the Christmas theme on this site",
+      xmasBtnOn: "Christmas theme on 🎄",
       featuresTitle: "what it can do",
       featuresSub: "The main features all live in that little notch: home with built-in music, AI chat, calculator and a file shelf with notes.",
       f1t: "the home, with music inside",
@@ -862,7 +926,7 @@
       stateLabels: { normale: "normal", felice: "happy", musica: "dancing to the music", sole: "it's sunny", pioggia: "it's raining", freddo: "it's cold", sonno: "it's night", pensa: "thinking" },
       themeWord: "Theme",
       themePrefix: "theme: ",
-      themeNames: ["Night", "Day", "Ocean", "Sunset", "Forest", "Candy"],
+      themeNames: ["Night", "Day", "Ocean", "Sunset", "Forest", "Candy", "Christmas"],
       toMusic: "Switch to music",
       toWeather: "Switch to weather",
       homeHintToMusic: "press the ♪ icon at the top right to switch to music",
@@ -998,8 +1062,15 @@
     { id:'ocean',  bg:'#06202e', fg:'#e6f6ff', panel:'#0f3a52', accent:'#2ec4b6', mascot:'#bdf0ff' },
     { id:'sunset', bg:'#2b0f1e', fg:'#ffefe8', panel:'#4a1b33', accent:'#ff8a4c', mascot:'#ffd2a8' },
     { id:'forest', bg:'#0e1f14', fg:'#eaf7ec', panel:'#1c3a26', accent:'#6fcf7f', mascot:'#d9f5c8' },
-    { id:'candy',  bg:'#2a1030', fg:'#fff0fa', panel:'#4b2352', accent:'#ff5fa8', mascot:'#ffc4e3' }
+    { id:'candy',  bg:'#2a1030', fg:'#fff0fa', panel:'#4b2352', accent:'#ff5fa8', mascot:'#ffc4e3' },
+    { id:'christmas', bg:'#0b2e1f', fg:'#fff6e8', panel:'#175c3a', accent:'#e5484d', mascot:'#f4f4f4' }
   ];
+  /* come nel programma vero: il tema Natale compare solo dal 1 dicembre
+     al 6 gennaio; fuori da quel periodo non è selezionabile */
+  var CHRISTMAS_INDEX = THEMES.length - 1;
+  var nowDate = new Date();
+  var christmasAvailable = nowDate.getMonth() === 11 || (nowDate.getMonth() === 0 && nowDate.getDate() <= 6);
+  var xmasBtn = document.getElementById('xmas-theme-btn');
   var themeRow = document.getElementById('theme-row');
   var themeName = document.getElementById('theme-name');
   var currentTheme = 0;
@@ -1010,12 +1081,18 @@
   }
 
   function refreshThemeLabels() {
-    themeRow.querySelectorAll('.swatch').forEach(function (s, i) {
-      var label = t().themeWord + ' ' + t().themeNames[i];
+    themeRow.querySelectorAll('.swatch').forEach(function (s) {
+      var label = t().themeWord + ' ' + t().themeNames[Number(s.getAttribute('data-theme-index'))];
       s.title = label;
       s.setAttribute('aria-label', label);
     });
     themeName.textContent = t().themePrefix + t().themeNames[currentTheme].toLowerCase();
+    if (xmasBtn) {
+      var on = currentTheme === CHRISTMAS_INDEX;
+      xmasBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      xmasBtn.textContent = on ? t().xmasBtnOn : t().xmasBtn;
+      xmasBtn.hidden = !christmasAvailable;
+    }
   }
 
   function applyTheme(i) {
@@ -1029,21 +1106,30 @@
     root.setProperty('--accent', th.accent);
     root.setProperty('--mascot', th.mascot);
     root.setProperty('--mascot-eye', luminance(th.mascot) > 150 ? '#222222' : '#f4f4f4');
-    themeRow.querySelectorAll('.swatch').forEach(function (s, j) {
-      s.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+    document.documentElement.setAttribute('data-theme', th.id);
+    themeRow.querySelectorAll('.swatch').forEach(function (s) {
+      s.setAttribute('aria-pressed', Number(s.getAttribute('data-theme-index')) === i ? 'true' : 'false');
     });
     refreshThemeLabels();
   }
 
   THEMES.forEach(function (th, i) {
+    if (th.id === 'christmas' && !christmasAvailable) return;
     var btn = document.createElement('button');
     btn.className = 'swatch';
     btn.type = 'button';
+    btn.setAttribute('data-theme-index', i);
     btn.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
     btn.style.background = 'linear-gradient(135deg,' + th.bg + ' 55%,' + th.accent + ' 56%)';
     btn.addEventListener('click', function () { applyTheme(i); });
     themeRow.appendChild(btn);
   });
+  if (xmasBtn) {
+    xmasBtn.addEventListener('click', function () {
+      applyTheme(CHRISTMAS_INDEX);
+      document.getElementById('desktop').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
   refreshThemeLabels();
 
   /* ----- tastino lingua IT/EN ----- */
@@ -1106,6 +1192,7 @@
     /* le schede "cosa sa fare": salgono inclinate un po' a sinistra e
        un po' a destra, una dopo l'altra */
     document.querySelectorAll('.ram-card').forEach(function (el) { tag(el, 'zoom', 80); });
+    document.querySelectorAll('.xmas-card').forEach(function (el) { tag(el, 'zoom', 80); });
     document.querySelectorAll('.feature').forEach(function (el, i) {
       tag(el, i % 2 ? 'rise-r' : 'rise-l', i * 90);
     });
