@@ -196,12 +196,14 @@
             </Grid>
 
             <!-- schede calcolatrice, traduttore e wikipedia -->
-            <Grid x:Name="PageCalc" Visibility="Collapsed"/>
-            <Grid x:Name="PageTranslate" Visibility="Collapsed"/>
-            <Grid x:Name="PageWiki" Visibility="Collapsed"/>
+            <Grid x:Name="PageCalc" Visibility="Collapsed"><local:CalcPanel x:Name="CalcBox"/></Grid>
+            <Grid x:Name="PageTranslate" Visibility="Collapsed"><local:TranslatePanel x:Name="TranslateBox"/></Grid>
+            <Grid x:Name="PageWiki" Visibility="Collapsed"><local:WikiPanel x:Name="WikiBox"/></Grid>
 
             <!-- scheda holder: file e testo che si trascinano dentro e fuori -->
-            <Grid x:Name="PageHolder" Visibility="Collapsed"/>
+            <Grid x:Name="PageHolder" Visibility="Collapsed">
+              <local:HolderPanel x:Name="Holder"/>
+            </Grid>
 
             <!-- scheda + : trascina un file -->
             <Grid x:Name="PageFile" Visibility="Collapsed">
