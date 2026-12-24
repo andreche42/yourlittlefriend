@@ -377,6 +377,7 @@ public partial class MainWindow : Window
     // quello che copi finisce nel portafile: testo, oppure l'immagine salvata come file
     void GrabClipboard()
     {
+        if (!Settings.Current.HolderOn) return;   // portafile spento: quello che copi non si guarda e non si salva
         try
         {
             // le copie che i gestori di password chiedono di non registrare restano fuori
