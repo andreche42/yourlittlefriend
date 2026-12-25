@@ -47,6 +47,7 @@ public partial class MainWindow : Window
     BitmapSource? cover;
     int coverTries;                      // tentativi per la copertina: a volte arriva un attimo dopo il titolo
     bool playing, isOpen, internalDrag;   // internalDrag: stai trascinando fuori un elemento del holder
+    bool iconOn;                         // il bottone mostra "pausa" (playing non basta: resta acceso anche con la musica in pausa)
     bool musicUp;                        // la musica è già disegnata nella home (per non ridisegnarla a ogni controllo)
     bool homeWeather;   // nella home, con la musica accesa, stai guardando il meteo invece della musica
     Update.Info? pendingUpdate;   // aggiornamento trovato e non ancora fatto
@@ -864,7 +865,7 @@ public partial class MainWindow : Window
             }
             bool on = s.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
             // stesso brano, stesso stato, copertina già presa: non c'è niente da ridisegnare
-            if (musicUp && on == playing && p.Title == lastTitle && p.Artist == lastArtist && (cover != null || coverTries >= 4)) return;
+            if (musicUp && on == iconOn && p.Title == lastTitle && p.Artist == lastArtist && (cover != null || coverTries >= 4)) return;
             if (p.Title != lastTitle || (cover == null && coverTries < 4))
             {
                 if (p.Title != lastTitle) { lastTitle = p.Title; coverTries = 0; }
@@ -873,6 +874,7 @@ public partial class MainWindow : Window
                 ApplyCover();
             }
             lastArtist = p.Artist;
+            iconOn = on;
             BPlayIcon.Data = Geometry.Parse(on ? IconPause : IconPlay);
             SetPlaying(on);
             SongText.Text = $"{p.Title} - {p.Artist}";
