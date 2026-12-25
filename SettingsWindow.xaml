@@ -5,9 +5,6 @@
         Title="YourLittleFriend" Icon="icon.ico" Width="900" Height="660" MinWidth="720" MinHeight="420" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource FgBrush}" FontFamily="Segoe UI" FontSize="14" Topmost="True">
   <Window.Resources>
-    <!-- le icone sono caratteri di un font che c'è già in windows (Fluent su 11, MDL2 su 10): niente immagini da caricare -->
-    <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
-
     <!-- voce del menu a sinistra: l'icona sta in Tag -->
     <Style x:Key="NavItem" TargetType="ListBoxItem">
       <Setter Property="Foreground" Value="{DynamicResource FgBrush}"/>

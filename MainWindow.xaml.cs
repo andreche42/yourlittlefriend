@@ -24,8 +24,8 @@ public partial class MainWindow : Window
     // ---- impostazioni ----
     const double WOpen = 640, HOpen = 170, WClosed = 230, HClosed = 34;
     // icone dei controlli musica (path a linea, come le altre icone dell'app)
-    const string IconPlay = "M5.6,2.6 L13.2,8 L5.6,13.4 Z";
-    const string IconPause = "M6,2.6 V13.4 M10,2.6 V13.4";
+    const string IconPlay = "M8.8,6 L17.6,12 L8.8,18 Z";
+    const string IconPause = "M7.7,6.2 H8.9 V17.8 H7.7 Z M15.1,6.2 H16.3 V17.8 H15.1 Z";
     // icone del bottone che scambia musica e meteo nella home
     const string IconNote = "M6.1,12.3 V4.2 L12.6,2.6 V10.6 M2.7,12.3 Q2.7,10.9 4.4,10.9 Q6.1,10.9 6.1,12.3 Q6.1,13.7 4.4,13.7 Q2.7,13.7 2.7,12.3 Z M9.2,10.6 Q9.2,9.2 10.9,9.2 Q12.6,9.2 12.6,10.6 Q12.6,12 10.9,12 Q9.2,12 9.2,10.6 Z";
     const string IconCloud = "M4.7,11.9 H11.1 Q13.5,11.9 13.5,9.8 Q13.5,8.1 11.5,7.8 Q11.2,5.1 8.8,5.1 Q6.5,5.1 6,7.4 Q4.2,7.6 4.2,9.5 Q4.2,11.9 4.7,11.9 Z";
@@ -47,6 +47,7 @@ public partial class MainWindow : Window
     BitmapSource? cover;
     int coverTries;                      // tentativi per la copertina: a volte arriva un attimo dopo il titolo
     bool playing, isOpen, internalDrag;   // internalDrag: stai trascinando fuori un elemento del holder
+    bool iconOn;                         // il bottone mostra "pausa" (playing non basta: resta acceso anche con la musica in pausa)
     bool musicUp;                        // la musica è già disegnata nella home (per non ridisegnarla a ogni controllo)
     bool homeWeather;   // nella home, con la musica accesa, stai guardando il meteo invece della musica
     Update.Info? pendingUpdate;   // aggiornamento trovato e non ancora fatto
@@ -139,7 +140,7 @@ public partial class MainWindow : Window
         // "non disturbare" nel menu del tasto destro
         var quietItem = new MenuItem
         {
-            IsCheckable = true, IsChecked = Settings.Current.Quiet, Header = Loc.L("Non disturbare", "Do not disturb")
+            Icon = "\uE708", IsCheckable = true, IsChecked = Settings.Current.Quiet, Header = Loc.L("Non disturbare", "Do not disturb")
         };
         quietItem.Click += (_, _) => ApplyQuiet(quietItem.IsChecked);
         ((ContextMenu)Resources["Menu"]).Items.Insert(1, quietItem);
@@ -161,7 +162,7 @@ public partial class MainWindow : Window
     double pos, vel, target, lastTime;
     double ex, exVel, exTarget;   // 0 = pannello normale, 1 = espanso
     bool springOn, bobbing, pressed, dragging, pressOpens, floating, fullBig, gripDown, wikiSearched;
-    bool? expandOverride;         // null = automatico (calcolatrice e wikipedia si espandono da sole); true/false = scelta col pulsante
+    bool? expandOverride;         // null = automatico (vedi WantExpanded); true/false = scelta col pulsante
     Rect closedRect, openRect, expandRect;   // notch/bolla chiusi, pannello normale e pannello espanso, in coordinate della finestra
     NativePoint gripC0;
     double gripW0, gripH0;
@@ -405,12 +406,15 @@ public partial class MainWindow : Window
         CompositionTarget.Rendering += SpringTick;
     }
 
-    // si espande da solo con la calcolatrice (tastierino) e dopo una ricerca su wikipedia; col pulsante lo decidi tu
-    bool WantExpanded => isOpen && (expandOverride ?? (tab == 4 || (tab == 6 && wikiSearched)));
+    // la home resta sempre piccola e la calcolatrice sempre grande (la tastiera nel pannello piccolo non ci sta), quindi lì il pulsante non c'è.
+    // wikipedia si espande da sola dopo una ricerca; nelle altre schede col pulsante lo decidi tu
+    bool CanResize => tab is not (0 or 4);
+    bool WantExpanded => isOpen && (CanResize ? expandOverride ?? (tab == 6 && wikiSearched) : tab == 4);
 
     void UpdateExpand()
     {
         exTarget = WantExpanded ? 1 : 0;
+        BExpand.Visibility = CanResize ? Visibility.Visible : Visibility.Collapsed;
         ExpandIcon.Data = Geometry.Parse(exTarget == 1 ? "M6,2 V6 H2 M10,2 V6 H14 M14,10 H10 V14 M2,10 H6 V14" : "M2,6 V2 H6 M10,2 H14 V6 M14,10 V14 H10 M6,14 H2 V10");
         if (Math.Abs(ex - exTarget) > .001 || Math.Abs(exVel) > .02) StartSpring();
     }
@@ -864,7 +868,7 @@ public partial class MainWindow : Window
             }
             bool on = s.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
             // stesso brano, stesso stato, copertina già presa: non c'è niente da ridisegnare
-            if (musicUp && on == playing && p.Title == lastTitle && p.Artist == lastArtist && (cover != null || coverTries >= 4)) return;
+            if (musicUp && on == iconOn && p.Title == lastTitle && p.Artist == lastArtist && (cover != null || coverTries >= 4)) return;
             if (p.Title != lastTitle || (cover == null && coverTries < 4))
             {
                 if (p.Title != lastTitle) { lastTitle = p.Title; coverTries = 0; }
@@ -873,6 +877,7 @@ public partial class MainWindow : Window
                 ApplyCover();
             }
             lastArtist = p.Artist;
+            iconOn = on;
             BPlayIcon.Data = Geometry.Parse(on ? IconPause : IconPlay);
             SetPlaying(on);
             SongText.Text = $"{p.Title} - {p.Artist}";
@@ -980,7 +985,8 @@ public partial class MainWindow : Window
         MusicPanel.Background = new LinearGradientBrush(tint, Color.FromRgb(8, 8, 20), 0);
         var ab = new SolidColorBrush(accent);
         SongText.Foreground = ab;
-        BPrev.Foreground = BPlay.Foreground = BNext.Foreground = ab;
+        BPrev.Foreground = BNext.Foreground = BPlay.Background = ab;   // play è un cerchio pieno: ab è sempre chiaro
+        BPlay.Foreground = new SolidColorBrush(Color.FromRgb(8, 8, 20));
     }
 
     async void Ctl(object s, RoutedEventArgs e)

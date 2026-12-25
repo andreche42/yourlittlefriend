@@ -7,10 +7,12 @@
         Topmost="True" ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize"
         AllowDrop="True" DragEnter="OnDragEnter" DragOver="OnDragOver" DragLeave="OnDragLeave" Drop="OnDrop">
   <Window.Resources>
-    <ContextMenu x:Key="Menu">
-      <MenuItem Header="{local:L It=Impostazioni, En=Settings}" Click="Settings_Click"/>
-      <MenuItem Header="{local:L It='Riporta in posizione', En='Reset position'}" Click="ResetPos_Click"/>
-      <MenuItem Header="{local:L It=Esci, En=Quit}" Click="Quit_Click"/>
+    <!-- "non disturbare" lo aggiunge il codice, dopo Impostazioni -->
+    <ContextMenu x:Key="Menu" MinWidth="230">
+      <MenuItem Icon="&#xE713;" Header="{local:L It=Impostazioni, En=Settings}" Click="Settings_Click"/>
+      <MenuItem Icon="&#xE7C2;" Header="{local:L It='Riporta in posizione', En='Reset position'}" Click="ResetPos_Click"/>
+      <Separator/>
+      <MenuItem Icon="&#xE7E8;" Header="{local:L It=Esci, En=Quit}" Click="Quit_Click"/>
     </ContextMenu>
   </Window.Resources>
 
@@ -140,27 +142,27 @@
                     <TextBlock x:Name="SongText" FontSize="16" TextWrapping="Wrap"/>
                   </StackPanel>
                   <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button x:Name="BPrev" Tag="prev" Click="Ctl" ToolTip="{local:L It=Precedente, En=Previous}">
-                      <Viewbox Width="16" Height="16" Margin="1,2">
-                        <Canvas Width="16" Height="16">
-                          <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                Data="M4.6,2.6 V13.4 M12.9,2.6 L5.9,8 L12.9,13.4 Z"/>
+                    <Button x:Name="BPrev" Style="{StaticResource MusicKey}" Tag="prev" Click="Ctl" ToolTip="{local:L It=Precedente, En=Previous}">
+                      <Viewbox Width="22" Height="22">
+                        <Canvas Width="24" Height="24">
+                          <Path Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                Data="M5.5,6 V18 M18,6.2 L9.8,12 L18,17.8 Z"/>
                         </Canvas>
                       </Viewbox>
                     </Button>
-                    <Button x:Name="BPlay" Tag="play" Click="Ctl" ToolTip="{local:L It='Play / Pausa', En='Play / Pause'}">
-                      <Viewbox Width="16" Height="16" Margin="1,2">
-                        <Canvas Width="16" Height="16">
-                          <Path x:Name="BPlayIcon" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                Data="M5.6,2.6 L13.2,8 L5.6,13.4 Z"/>
+                    <Button x:Name="BPlay" Style="{StaticResource MusicKey}" Width="44" Height="44" Margin="6,0" Tag="play" Click="Ctl" ToolTip="{local:L It='Play / Pausa', En='Play / Pause'}">
+                      <Viewbox Width="24" Height="24">
+                        <Canvas Width="24" Height="24">
+                          <Path x:Name="BPlayIcon" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                Data="M8.8,6 L17.6,12 L8.8,18 Z"/>
                         </Canvas>
                       </Viewbox>
                     </Button>
-                    <Button x:Name="BNext" Tag="next" Click="Ctl" ToolTip="{local:L It=Successivo, En=Next}">
-                      <Viewbox Width="16" Height="16" Margin="1,2">
-                        <Canvas Width="16" Height="16">
-                          <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                Data="M11.4,2.6 V13.4 M3.1,2.6 L10.1,8 L3.1,13.4 Z"/>
+                    <Button x:Name="BNext" Style="{StaticResource MusicKey}" Tag="next" Click="Ctl" ToolTip="{local:L It=Successivo, En=Next}">
+                      <Viewbox Width="22" Height="22">
+                        <Canvas Width="24" Height="24">
+                          <Path Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                Data="M18.5,6 V18 M6,6.2 L14.2,12 L6,17.8 Z"/>
                         </Canvas>
                       </Viewbox>
                     </Button>
