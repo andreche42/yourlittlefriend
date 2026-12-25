@@ -142,6 +142,12 @@ static class P
         {
             (x, y) = Mid((MenuItem)lm.Items[4]); await Move(x, y);
             Log($"lingue: altezza {lm.ActualHeight}, larghezza {lm.ActualWidth}"); Screen("lingue");
+            lm.MaxHeight = 200; await Task.Delay(400);
+            (x, y) = Mid(lm); await Move(x, y);
+            for (int i = 0; i < 3; i++) { mouse_event(0x800, 0, 0, unchecked((uint)-120), 0); await Task.Delay(200); }
+            Screen("lingue-corto");
+            var sv = All(lm).OfType<ScrollViewer>().First(); Check("la rotella scorre l'elenco", sv.VerticalOffset > 0);
+            lm.MaxHeight = double.PositiveInfinity; await Task.Delay(400); (x, y) = Mid((MenuItem)lm.Items[4]);
             await Click(x, y);
             Log("lingua scelta: " + bf.Content);
         }
