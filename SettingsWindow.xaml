@@ -2,133 +2,404 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:YourLittleFriend"
-        Title="YourLittleFriend" Icon="icon.ico" Width="500" Height="640" WindowStartupLocation="CenterScreen"
+        Title="YourLittleFriend" Icon="icon.ico" Width="900" Height="660" MinWidth="720" MinHeight="420" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource FgBrush}" FontFamily="Segoe UI" FontSize="14" Topmost="True">
+  <Window.Resources>
+    <!-- le icone sono caratteri di un font che c'è già in windows (Fluent su 11, MDL2 su 10): niente immagini da caricare -->
+    <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <!-- voce del menu a sinistra: l'icona sta in Tag -->
+    <Style x:Key="NavItem" TargetType="ListBoxItem">
+      <Setter Property="Foreground" Value="{DynamicResource FgBrush}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Margin" Value="0,0,0,4"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8" Height="40">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Border x:Name="Bar" Width="3" Height="18" CornerRadius="1.5" HorizontalAlignment="Left" Background="{DynamicResource AccentBrush}" Visibility="Hidden"/>
+                <TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource Icons}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardBrush}"/>
+              </Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardBrush}"/>
+                <Setter TargetName="Bar" Property="Visibility" Value="Visible"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource FgDimBrush}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="local:SettingRow">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Margin" Value="0,0,0,6"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="local:SettingRow">
+            <Border Background="{DynamicResource CardBrush}" CornerRadius="10" Padding="0,12,18,12" MinHeight="62">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="54"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <TextBlock Text="{TemplateBinding Icon}" FontFamily="{StaticResource Icons}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="{TemplateBinding Title}" FontSize="15" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="NoteText" Text="{TemplateBinding Note}" FontSize="12.5" TextWrapping="Wrap" Margin="0,2,0,0" Foreground="{DynamicResource FgDimBrush}"/>
+                </StackPanel>
+                <ContentPresenter x:Name="Body" Grid.Column="2" Margin="18,0,0,0" VerticalAlignment="Center"/>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="Note" Value="">
+                <Setter TargetName="NoteText" Property="Visibility" Value="Collapsed"/>
+              </Trigger>
+              <Trigger Property="Stacked" Value="True">
+                <Setter TargetName="Body" Property="Grid.Row" Value="1"/>
+                <Setter TargetName="Body" Property="Grid.Column" Value="1"/>
+                <Setter TargetName="Body" Property="Grid.ColumnSpan" Value="2"/>
+                <Setter TargetName="Body" Property="Margin" Value="0,10,0,0"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- interruttore: è una CheckBox. chi usa un lettore di schermo sente il titolo della riga -->
+    <Style x:Key="Switch" TargetType="CheckBox">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="AutomationProperties.Name" Value="{Binding Title, RelativeSource={RelativeSource AncestorType=local:SettingRow}}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Border x:Name="Bd" Width="46" Height="24" CornerRadius="12" Background="Transparent" BorderBrush="{DynamicResource FgDimBrush}" BorderThickness="1.5">
+              <Ellipse x:Name="Knob" Width="12" Height="12" HorizontalAlignment="Left" Margin="5,0" Fill="{DynamicResource FgDimBrush}"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource FgBrush}"/>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+                <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource AccentFgBrush}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- scelta fra due o tre voci: pulsanti affiancati, quello scelto prende il colore principale -->
+    <Style x:Key="Choice" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{DynamicResource FgBrush}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="Bd" Background="{DynamicResource PanelBrush}" CornerRadius="8" Padding="14,6">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PanelHoverBrush}"/>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource AccentFgBrush}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Input" TargetType="TextBox" BasedOn="{StaticResource Field}">
+      <Setter Property="AutomationProperties.Name" Value="{Binding Title, RelativeSource={RelativeSource AncestorType=local:SettingRow}}"/>
+      <Style.Resources>
+        <Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style>
+      </Style.Resources>
+    </Style>
+
+    <!-- cursore: la parte a sinistra del pallino ha il colore principale -->
+    <Style x:Key="SliderSide" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="IsTabStop" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RepeatButton">
+            <Border Background="Transparent"><Border Height="4" CornerRadius="2" Background="{TemplateBinding Background}"/></Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="Slider">
+      <Setter Property="Width" Value="190"/>
+      <Setter Property="Height" Value="24"/>
+      <Setter Property="IsSnapToTickEnabled" Value="True"/>
+      <Setter Property="IsMoveToPointEnabled" Value="True"/>
+      <Setter Property="AutomationProperties.Name" Value="{Binding Title, RelativeSource={RelativeSource AncestorType=local:SettingRow}}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Slider">
+            <Track x:Name="PART_Track">
+              <Track.DecreaseRepeatButton>
+                <RepeatButton Style="{StaticResource SliderSide}" Background="{DynamicResource AccentBrush}" Command="Slider.DecreaseLarge"/>
+              </Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton>
+                <RepeatButton Style="{StaticResource SliderSide}" Background="{DynamicResource FgDimBrush}" Command="Slider.IncreaseLarge"/>
+              </Track.IncreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb Cursor="Hand">
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                      <Ellipse Width="18" Height="18" Fill="{DynamicResource AccentBrush}" Stroke="{DynamicResource FgBrush}" StrokeThickness="2"/>
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="SliderValue" TargetType="TextBlock">
+      <Setter Property="Width" Value="58"/>
+      <Setter Property="TextAlignment" Value="Right"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <!-- barra di scorrimento sottile: quella di windows è chiara anche nei temi scuri -->
+    <Style x:Key="ScrollSide" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="IsTabStop" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ScrollBar">
+      <Style.Triggers>
+        <Trigger Property="Orientation" Value="Vertical">
+          <Setter Property="Width" Value="10"/>
+          <Setter Property="MinWidth" Value="10"/>
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="ScrollBar">
+                <Track x:Name="PART_Track" IsDirectionReversed="True">
+                  <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource ScrollSide}" Command="ScrollBar.PageUpCommand"/></Track.DecreaseRepeatButton>
+                  <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource ScrollSide}" Command="ScrollBar.PageDownCommand"/></Track.IncreaseRepeatButton>
+                  <Track.Thumb>
+                    <Thumb>
+                      <Thumb.Template>
+                        <ControlTemplate TargetType="Thumb">
+                          <Border Background="Transparent"><Border Margin="2,0" CornerRadius="3" Background="{DynamicResource FgDimBrush}" Opacity="0.6"/></Border>
+                        </ControlTemplate>
+                      </Thumb.Template>
+                    </Thumb>
+                  </Track.Thumb>
+                </Track>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+  </Window.Resources>
+
   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="236"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-      <StackPanel Margin="28,22">
-        <TextBlock x:Name="HTitle" FontSize="24" FontWeight="Bold"/>
 
-        <TextBlock x:Name="LName" Margin="0,18,0,4"/>
-        <TextBox x:Name="NameIn" Style="{StaticResource Field}"/>
+    <!-- le sezioni: nello stesso ordine delle pagine qui sotto -->
+    <ListBox x:Name="Nav" Grid.RowSpan="2" Margin="14,18,0,14" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource NavItem}"
+             ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="Nav_Changed">
+      <ListBoxItem x:Name="NGeneral" Tag="&#xE713;"/>
+      <ListBoxItem x:Name="NAi" Tag="&#xE99A;"/>
+      <ListBoxItem x:Name="NLook" Tag="&#xE790;"/>
+      <ListBoxItem x:Name="NShape" Tag="&#xE7C2;"/>
+      <ListBoxItem x:Name="NFeat" Tag="&#xE71D;"/>
+      <ListBoxItem x:Name="NMascot" Tag="&#xE76E;"/>
+      <ListBoxItem x:Name="NLens" Tag="&#xE71E;"/>
+      <ListBoxItem x:Name="NTr" Tag="&#xE8C1;"/>
+      <ListBoxItem x:Name="NInfo" Tag="&#xE946;"/>
+    </ListBox>
 
-        <TextBlock x:Name="LCity" Margin="0,14,0,4"/>
-        <TextBox x:Name="CityIn" Style="{StaticResource Field}"/>
-        <TextBlock x:Name="CityStatus" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="#FF9B9B"/>
+    <DockPanel Grid.Column="1" Margin="22,18,0,0">
+      <TextBlock x:Name="HTitle" DockPanel.Dock="Top" FontSize="26" FontWeight="SemiBold" Margin="0,0,0,14"/>
+      <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <!-- si vede una pagina alla volta: quelle nascoste non vengono disegnate -->
+        <Grid x:Name="Pages" Margin="0,0,18,8">
 
-        <TextBlock x:Name="LLang" Margin="0,14,0,6"/>
-        <StackPanel Orientation="Horizontal">
-          <RadioButton x:Name="RIt" Foreground="{DynamicResource FgBrush}" Content="Italiano" GroupName="lang" Margin="0,0,20,0"/>
-          <RadioButton x:Name="REn" Foreground="{DynamicResource FgBrush}" Content="English" GroupName="lang"/>
-        </StackPanel>
+          <!-- generale -->
+          <StackPanel Visibility="Collapsed">
+            <local:SettingRow x:Name="RowName" Icon="&#xE77B;"><TextBox x:Name="NameIn" Style="{StaticResource Input}" Width="230"/></local:SettingRow>
+            <local:SettingRow x:Name="RowCity" Icon="&#xE707;">
+              <StackPanel Width="230">
+                <TextBox x:Name="CityIn" Style="{StaticResource Input}"/>
+                <TextBlock x:Name="CityStatus" TextWrapping="Wrap" FontSize="12.5" Margin="0,4,0,0" Foreground="#FF9B9B">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+              </StackPanel>
+            </local:SettingRow>
+            <local:SettingRow x:Name="RowLang" Icon="&#xE774;">
+              <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="RIt" Style="{StaticResource Choice}" Content="Italiano" GroupName="lang"/>
+                <RadioButton x:Name="REn" Style="{StaticResource Choice}" Content="English" GroupName="lang" Margin="0"/>
+              </StackPanel>
+            </local:SettingRow>
+            <local:SettingRow x:Name="RowAuto" Icon="&#xE7E8;"><CheckBox x:Name="AutoStart" Style="{StaticResource Switch}"/></local:SettingRow>
+          </StackPanel>
 
-        <TextBlock x:Name="LModel" Margin="0,18,0,4"/>
-        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-          <RadioButton x:Name="RLocalAi" GroupName="ai" Foreground="{DynamicResource FgBrush}" Margin="0,0,18,0"/>
-          <RadioButton x:Name="RApiAi" GroupName="ai" Foreground="{DynamicResource FgBrush}"/>
-        </StackPanel>
-        <TextBlock x:Name="ModelText" Foreground="{DynamicResource FgDimBrush}"/>
-        <Button x:Name="BChange" Style="{StaticResource Pill}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="Change_Click"/>
-        <Border x:Name="AiBox" Visibility="Collapsed" Background="{DynamicResource CardBrush}" CornerRadius="12" Padding="16" Margin="0,10,0,0">
-          <local:AiSetupPanel x:Name="Ai"/>
-        </Border>
+          <!-- intelligenza artificiale: il modello sul pc oppure la tua chiave api, per qualunque servizio -->
+          <StackPanel Visibility="Collapsed">
+            <local:SettingRow x:Name="RowAi" Icon="&#xE99A;" Stacked="True">
+              <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="RLocalAi" Style="{StaticResource Choice}" GroupName="ai"/>
+                <RadioButton x:Name="RApiAi" Style="{StaticResource Choice}" GroupName="ai" Margin="0"/>
+              </StackPanel>
+            </local:SettingRow>
+            <StackPanel x:Name="LocalBox">
+              <local:SettingRow x:Name="RowModel" Icon="&#xE950;"><Button x:Name="BChange" Style="{StaticResource Pill}" Margin="0" Click="Change_Click"/></local:SettingRow>
+              <Border x:Name="AiBox" Visibility="Collapsed" Background="{DynamicResource CardBrush}" CornerRadius="10" Padding="18" Margin="0,0,0,6">
+                <local:AiSetupPanel x:Name="Ai"/>
+              </Border>
+              <local:OllamaStatusPanel x:Name="OllamaBox" Margin="0,0,0,6"/>
+            </StackPanel>
+            <Border x:Name="ApiBox" Visibility="Collapsed" Background="{DynamicResource CardBrush}" CornerRadius="10" Padding="18" Margin="0,0,0,6">
+              <local:ApiPanel x:Name="Api"/>
+            </Border>
+            <local:SettingRow x:Name="RowWeb" Icon="&#xE721;"><CheckBox x:Name="WebCb" Style="{StaticResource Switch}"/></local:SettingRow>
+          </StackPanel>
 
-        <local:OllamaStatusPanel x:Name="OllamaBox" Margin="0,12,0,0"/>
+          <!-- aspetto -->
+          <StackPanel Visibility="Collapsed">
+            <local:SettingRow x:Name="RowTheme" Icon="&#xE790;" Stacked="True"><WrapPanel x:Name="PresetBox"/></local:SettingRow>
+            <local:SettingRow x:Name="RowAccent" Icon="&#xE771;" Stacked="True">
+              <DockPanel>
+                <TextBox x:Name="AccentHex" DockPanel.Dock="Right" Style="{StaticResource Input}" Width="96" MaxLength="9" VerticalAlignment="Top"/>
+                <WrapPanel x:Name="AccentSw" VerticalAlignment="Center"/>
+              </DockPanel>
+            </local:SettingRow>
+            <local:SettingRow x:Name="RowMascot" Icon="&#xE76E;" Stacked="True">
+              <DockPanel>
+                <TextBox x:Name="MascotHex" DockPanel.Dock="Right" Style="{StaticResource Input}" Width="96" MaxLength="9" VerticalAlignment="Top"/>
+                <WrapPanel x:Name="MascotSw" VerticalAlignment="Center"/>
+              </DockPanel>
+            </local:SettingRow>
+            <local:SettingRow x:Name="RowOpacity" Icon="&#xE706;">
+              <StackPanel Orientation="Horizontal">
+                <Slider x:Name="OpacitySl" Minimum="0.5" Maximum="1" TickFrequency="0.05" SmallChange="0.05" LargeChange="0.1"/>
+                <TextBlock Style="{StaticResource SliderValue}" Text="{Binding Value, ElementName=OpacitySl, StringFormat=P0}"/>
+              </StackPanel>
+            </local:SettingRow>
+            <local:SettingRow x:Name="RowOutline" Icon="&#xE7FB;"><CheckBox x:Name="OutlineCb" Style="{StaticResource Switch}"/></local:SettingRow>
+            <Button x:Name="BResetLook" Style="{StaticResource Pill}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="ResetLook_Click"/>
+          </StackPanel>
 
-        <!-- oppure: la tua chiave api, per qualunque servizio -->
-        <Border x:Name="ApiBox" Visibility="Collapsed" Background="{DynamicResource CardBrush}" CornerRadius="12" Padding="16" Margin="0,12,0,0">
-          <local:ApiPanel x:Name="Api"/>
-        </Border>
+          <!-- forma: notch attaccato in alto oppure bolla volante -->
+          <StackPanel Visibility="Collapsed">
+            <local:SettingRow x:Name="RowStyle" Icon="&#xE737;">
+              <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="RNotch" Style="{StaticResource Choice}" GroupName="style"/>
+                <RadioButton x:Name="RBubble" Style="{StaticResource Choice}" GroupName="style" Margin="0"/>
+              </StackPanel>
+            </local:SettingRow>
+            <local:SettingRow x:Name="RowBubble" Icon="&#xE740;">
+              <StackPanel Orientation="Horizontal">
+                <Slider x:Name="BubbleSl" Minimum="48" Maximum="150" TickFrequency="6" SmallChange="6" LargeChange="18"/>
+                <TextBlock Style="{StaticResource SliderValue}" Text="{Binding Value, ElementName=BubbleSl, StringFormat='{}{0:0} px'}"/>
+              </StackPanel>
+            </local:SettingRow>
+            <local:SettingRow x:Name="RowPos" Icon="&#xE7C2;" Stacked="True"><Button x:Name="BResetPos" Style="{StaticResource Pill}" HorizontalAlignment="Left" Click="ResetPos_Click"/></local:SettingRow>
+          </StackPanel>
 
-        <TextBlock x:Name="LLook" FontSize="18" FontWeight="Bold" Margin="0,26,0,8"/>
-        <WrapPanel x:Name="PresetBox"/>
-        <TextBlock x:Name="LAccent" Margin="0,14,0,4"/>
-        <StackPanel Orientation="Horizontal">
-          <WrapPanel x:Name="AccentSw" MaxWidth="290"/>
-          <TextBox x:Name="AccentHex" Style="{StaticResource Field}" Width="86" Height="32" Margin="8,0,0,0" MaxLength="9" VerticalAlignment="Top"/>
-        </StackPanel>
-        <TextBlock x:Name="LMascot" Margin="0,12,0,4"/>
-        <StackPanel Orientation="Horizontal">
-          <WrapPanel x:Name="MascotSw" MaxWidth="290"/>
-          <TextBox x:Name="MascotHex" Style="{StaticResource Field}" Width="86" Height="32" Margin="8,0,0,0" MaxLength="9" VerticalAlignment="Top"/>
-        </StackPanel>
-        <TextBlock x:Name="LOpacity" Margin="0,12,0,2"/>
-        <Slider x:Name="OpacitySl" Minimum="0.5" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True" Width="260" HorizontalAlignment="Left"/>
-        <CheckBox x:Name="OutlineCb" Foreground="{DynamicResource FgBrush}" Margin="0,12,0,0"/>
-        <Button x:Name="BResetLook" Style="{StaticResource Pill}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="ResetLook_Click"/>
+          <!-- funzioni: tutte si possono spegnere, tranne la home -->
+          <StackPanel Visibility="Collapsed">
+            <local:SettingRow x:Name="RowChat" Icon="&#xE8BD;"><CheckBox x:Name="FChat" Style="{StaticResource Switch}"/></local:SettingRow>
+            <local:SettingRow x:Name="RowHolder" Icon="&#xE8B7;"><CheckBox x:Name="FHolder" Style="{StaticResource Switch}"/></local:SettingRow>
+            <!-- portafile e clipboard: quanto restano le cose -->
+            <local:SettingRow x:Name="RowKeep" Icon="&#xE81C;" Stacked="True">
+              <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="K24" Style="{StaticResource Choice}" GroupName="keep"/>
+                <RadioButton x:Name="K7" Style="{StaticResource Choice}" GroupName="keep"/>
+                <RadioButton x:Name="K30" Style="{StaticResource Choice}" GroupName="keep"/>
+              </StackPanel>
+            </local:SettingRow>
+            <local:SettingRow x:Name="RowAsk" Icon="&#xE723;"><CheckBox x:Name="FAsk" Style="{StaticResource Switch}"/></local:SettingRow>
+            <local:SettingRow x:Name="RowCalc" Icon="&#xE8EF;"><CheckBox x:Name="FCalc" Style="{StaticResource Switch}"/></local:SettingRow>
+            <local:SettingRow x:Name="RowTr" Icon="&#xE8C1;"><CheckBox x:Name="FTr" Style="{StaticResource Switch}"/></local:SettingRow>
+            <local:SettingRow x:Name="RowWiki" Icon="&#xE82D;"><CheckBox x:Name="FWiki" Style="{StaticResource Switch}"/></local:SettingRow>
+            <local:SettingRow x:Name="RowWeather" Icon="&#xE706;"><CheckBox x:Name="FWeather" Style="{StaticResource Switch}"/></local:SettingRow>
+            <local:SettingRow x:Name="RowRemind" Icon="&#xEA8F;"><CheckBox x:Name="FRemind" Style="{StaticResource Switch}"/></local:SettingRow>
+          </StackPanel>
 
-        <!-- forma: notch attaccato in alto oppure bolla volante -->
-        <TextBlock x:Name="LStyle" Margin="0,22,0,6"/>
-        <StackPanel Orientation="Horizontal">
-          <RadioButton x:Name="RNotch" Foreground="{DynamicResource FgBrush}" GroupName="style" Margin="0,0,20,0"/>
-          <RadioButton x:Name="RBubble" Foreground="{DynamicResource FgBrush}" GroupName="style"/>
-        </StackPanel>
-        <StackPanel x:Name="BubbleOpts" Margin="0,8,0,0">
-          <TextBlock x:Name="LBubbleSize" Margin="0,0,0,2"/>
-          <Slider x:Name="BubbleSl" Minimum="48" Maximum="150" TickFrequency="6" IsSnapToTickEnabled="True" Width="260" HorizontalAlignment="Left"/>
-        </StackPanel>
-        <TextBlock x:Name="LMoveNote" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource FgDimBrush}" Margin="0,10,0,0"/>
-        <Button x:Name="BResetPos" Style="{StaticResource Pill}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="ResetPos_Click"/>
+          <!-- omino -->
+          <StackPanel Visibility="Collapsed">
+            <local:SettingRow x:Name="RowBeat" Icon="&#xE8D6;"><CheckBox x:Name="FBeat" Style="{StaticResource Switch}"/></local:SettingRow>
+            <local:SettingRow x:Name="RowSleep" Icon="&#xE708;"><CheckBox x:Name="FSleep" Style="{StaticResource Switch}"/></local:SettingRow>
+          </StackPanel>
 
-        <!-- lente di ingrandimento: doppio clic sull'omino -->
-        <TextBlock x:Name="LLens" FontSize="18" FontWeight="Bold" Margin="0,28,0,4"/>
-        <CheckBox x:Name="LensCb" Foreground="{DynamicResource FgBrush}" Margin="0,3"/>
-        <TextBlock x:Name="LLensNote" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource FgDimBrush}" Margin="0,2,0,0"/>
-        <TextBlock x:Name="LLensColor" Margin="0,12,0,4"/>
-        <StackPanel Orientation="Horizontal">
-          <WrapPanel x:Name="LensSw" MaxWidth="290"/>
-          <TextBox x:Name="LensHex" Style="{StaticResource Field}" Width="86" Height="32" Margin="8,0,0,0" MaxLength="9" VerticalAlignment="Top"/>
-        </StackPanel>
-        <TextBlock x:Name="LLensSize" Margin="0,8,0,2"/>
-        <Slider x:Name="LensSizeSl" Minimum="200" Maximum="700" TickFrequency="20" IsSnapToTickEnabled="True" Width="260" HorizontalAlignment="Left"/>
-        <TextBlock x:Name="LLensZoom" Margin="0,8,0,2"/>
-        <Slider x:Name="LensZoomSl" Minimum="1.5" Maximum="6" TickFrequency="0.5" IsSnapToTickEnabled="True" Width="260" HorizontalAlignment="Left"/>
+          <!-- lente di ingrandimento: doppio clic sull'omino -->
+          <StackPanel Visibility="Collapsed">
+            <local:SettingRow x:Name="RowLens" Icon="&#xE71E;"><CheckBox x:Name="LensCb" Style="{StaticResource Switch}"/></local:SettingRow>
+            <local:SettingRow x:Name="RowLensColor" Icon="&#xE7E6;" Stacked="True">
+              <DockPanel>
+                <TextBox x:Name="LensHex" DockPanel.Dock="Right" Style="{StaticResource Input}" Width="96" MaxLength="9" VerticalAlignment="Top"/>
+                <WrapPanel x:Name="LensSw" VerticalAlignment="Center"/>
+              </DockPanel>
+            </local:SettingRow>
+            <local:SettingRow x:Name="RowLensSize" Icon="&#xE740;">
+              <StackPanel Orientation="Horizontal">
+                <Slider x:Name="LensSizeSl" Minimum="200" Maximum="700" TickFrequency="20" SmallChange="20" LargeChange="100"/>
+                <TextBlock Style="{StaticResource SliderValue}" Text="{Binding Value, ElementName=LensSizeSl, StringFormat='{}{0:0} px'}"/>
+              </StackPanel>
+            </local:SettingRow>
+            <local:SettingRow x:Name="RowLensZoom" Icon="&#xE8A3;">
+              <StackPanel Orientation="Horizontal">
+                <Slider x:Name="LensZoomSl" Minimum="1.5" Maximum="6" TickFrequency="0.5" SmallChange="0.5" LargeChange="1"/>
+                <TextBlock Style="{StaticResource SliderValue}" Text="{Binding Value, ElementName=LensZoomSl, StringFormat='{}{0:0.0}×'}"/>
+              </StackPanel>
+            </local:SettingRow>
+          </StackPanel>
 
-        <!-- funzioni: tutte si possono spegnere, tranne la home -->
-        <TextBlock x:Name="LFeat" FontSize="18" FontWeight="Bold" Margin="0,28,0,6"/>
-        <CheckBox x:Name="FChat" Foreground="{DynamicResource FgBrush}" Margin="0,3"/>
-        <CheckBox x:Name="FHolder" Foreground="{DynamicResource FgBrush}" Margin="0,3"/>
-        <CheckBox x:Name="FAsk" Foreground="{DynamicResource FgBrush}" Margin="0,3"/>
-        <CheckBox x:Name="FCalc" Foreground="{DynamicResource FgBrush}" Margin="0,3"/>
-        <CheckBox x:Name="FTr" Foreground="{DynamicResource FgBrush}" Margin="0,3"/>
-        <CheckBox x:Name="FWiki" Foreground="{DynamicResource FgBrush}" Margin="0,3"/>
-        <CheckBox x:Name="FWeather" Foreground="{DynamicResource FgBrush}" Margin="0,3"/>
-        <CheckBox x:Name="FBeat" Foreground="{DynamicResource FgBrush}" Margin="0,3"/>
-        <CheckBox x:Name="FRemind" Foreground="{DynamicResource FgBrush}" Margin="0,3"/>
-        <CheckBox x:Name="FSleep" Foreground="{DynamicResource FgBrush}" Margin="0,3"/>
+          <!-- traduttore -->
+          <StackPanel Visibility="Collapsed">
+            <TextBlock x:Name="TrNote" TextWrapping="Wrap" Foreground="{DynamicResource FgDimBrush}" Margin="0,0,0,14"/>
+            <local:SettingRow x:Name="RowDeepL" Icon="&#xE8D7;" Stacked="True"><TextBox x:Name="DeepLIn" Style="{StaticResource Input}"/></local:SettingRow>
+            <local:SettingRow x:Name="RowLibre" Icon="&#xE774;" Stacked="True"><TextBox x:Name="LibreUrlIn" Style="{StaticResource Input}"/></local:SettingRow>
+            <local:SettingRow x:Name="RowLibreKey" Icon="&#xE8D7;" Stacked="True"><TextBox x:Name="LibreKeyIn" Style="{StaticResource Input}"/></local:SettingRow>
+          </StackPanel>
 
-        <!-- portafile e clipboard: quanto restano le cose -->
-        <TextBlock x:Name="LKeep" Margin="0,20,0,6"/>
-        <StackPanel Orientation="Horizontal">
-          <RadioButton x:Name="K24" GroupName="keep" Foreground="{DynamicResource FgBrush}" Margin="0,0,18,0"/>
-          <RadioButton x:Name="K7" GroupName="keep" Foreground="{DynamicResource FgBrush}" Margin="0,0,18,0"/>
-          <RadioButton x:Name="K30" GroupName="keep" Foreground="{DynamicResource FgBrush}"/>
-        </StackPanel>
-        <TextBlock x:Name="LKeepNote" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource FgDimBrush}" Margin="0,6,0,0"/>
+          <!-- info e aggiornamenti -->
+          <StackPanel Visibility="Collapsed">
+            <local:SettingRow x:Name="RowVersion" Icon="&#xE946;"/>
+            <local:SettingRow x:Name="RowUpd" Icon="&#xE895;"><CheckBox x:Name="UpdCb" Style="{StaticResource Switch}"/></local:SettingRow>
+            <local:SettingRow x:Name="RowUninstall" Icon="&#xE74D;">
+              <Button x:Name="BUninstall" Style="{StaticResource Pill}" Margin="0" Background="#4A1F1F" Foreground="#FFB4B4" Click="Uninstall_Click"/>
+            </local:SettingRow>
+          </StackPanel>
+        </Grid>
+      </ScrollViewer>
+    </DockPanel>
 
-        <!-- traduttore -->
-        <TextBlock x:Name="LTr" FontSize="18" FontWeight="Bold" Margin="0,28,0,4"/>
-        <TextBlock x:Name="TrNote" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource FgDimBrush}" Margin="0,0,0,8"/>
-        <TextBlock x:Name="LDeepL" Margin="0,4,0,4"/>
-        <TextBox x:Name="DeepLIn" Style="{StaticResource Field}"/>
-        <TextBlock x:Name="LLibre" Margin="0,10,0,4"/>
-        <TextBox x:Name="LibreUrlIn" Style="{StaticResource Field}"/>
-        <TextBlock x:Name="LLibreKey" Margin="0,10,0,4"/>
-        <TextBox x:Name="LibreKeyIn" Style="{StaticResource Field}"/>
-
-        <CheckBox x:Name="AutoStart" Foreground="{DynamicResource FgBrush}" Margin="0,22,0,0"/>
-
-        <CheckBox x:Name="UpdCb" Foreground="{DynamicResource FgBrush}" Margin="0,12,0,0"/>
-
-        <CheckBox x:Name="WebCb" Foreground="{DynamicResource FgBrush}" Margin="0,12,0,0"/>
-
-        <TextBlock x:Name="VersionText" Margin="0,18,0,0" Foreground="{DynamicResource FgDimBrush}" FontSize="12"/>
-
-        <Button x:Name="BUninstall" Style="{StaticResource Pill}" HorizontalAlignment="Left" Margin="0,26,0,0" Background="#4A1F1F" Foreground="#FFB4B4" Click="Uninstall_Click"/>
-      </StackPanel>
-    </ScrollViewer>
-    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="28,10,28,18">
+    <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="22,10,28,18">
       <Button x:Name="BCancel" Style="{StaticResource Pill}" Click="Cancel_Click"/>
       <Button x:Name="BSave" Style="{StaticResource Primary}" Margin="0" Click="Save_Click"/>
     </StackPanel>
