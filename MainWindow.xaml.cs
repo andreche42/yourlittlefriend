@@ -145,7 +145,7 @@ public partial class MainWindow : Window
         ((ContextMenu)Resources["Menu"]).Items.Insert(1, quietItem);
         MiniMascot.Quiet = BigMascot.Quiet = Settings.Current.Quiet;
         MiniMascot.SleepAtNight = BigMascot.SleepAtNight = Settings.Current.NightSleep;
-        Closed += (_, _) => { beat.Dispose(); Application.Current.Shutdown(); };
+        Closed += (_, _) => { beat.Dispose(); App.Quit(); };
     }
 
     // ---- apri / chiudi ----
@@ -513,7 +513,7 @@ public partial class MainWindow : Window
             if (bobbing) return;
             bobbing = true;
             BobTr.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-4, 4, TimeSpan.FromMilliseconds(1700))
-            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+            { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } }.Light());
         }
         else if (bobbing)
         {
@@ -533,10 +533,10 @@ public partial class MainWindow : Window
         if (!on) { Ripple.Visibility = Visibility.Collapsed; Ripple.Opacity = 0; return; }
         PlaceRipple();
         double grow = (closedRect.Width + 40) / closedRect.Width;
-        var scale = new DoubleAnimation(1, grow, TimeSpan.FromMilliseconds(1300)) { RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } };
+        var scale = new DoubleAnimation(1, grow, TimeSpan.FromMilliseconds(1300)) { RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } }.Light();
         RippleSc.BeginAnimation(ScaleTransform.ScaleXProperty, scale);
         RippleSc.BeginAnimation(ScaleTransform.ScaleYProperty, scale);
-        Ripple.BeginAnimation(OpacityProperty, new DoubleAnimation(.7, 0, TimeSpan.FromMilliseconds(1300)) { RepeatBehavior = RepeatBehavior.Forever });
+        Ripple.BeginAnimation(OpacityProperty, new DoubleAnimation(.7, 0, TimeSpan.FromMilliseconds(1300)) { RepeatBehavior = RepeatBehavior.Forever }.Light());
         Ripple.Visibility = Visibility.Visible;
     }
 
@@ -826,7 +826,7 @@ public partial class MainWindow : Window
         m.IsOpen = true;
     }
 
-    void Quit_Click(object s, RoutedEventArgs e) => Application.Current.Shutdown();
+    void Quit_Click(object s, RoutedEventArgs e) => App.Quit();
 
     void Settings_Click(object s, RoutedEventArgs e)
     {
@@ -1284,7 +1284,7 @@ public partial class MainWindow : Window
             var file = await Update.Download(info, win.Report);
             win.Report(1, Loc.L("Installo…", "Installing…"));
             Update.Launch(file);
-            Application.Current.Shutdown();
+            App.Quit();
         }
         catch (Exception ex)
         {

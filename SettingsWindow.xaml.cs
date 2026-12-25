@@ -35,7 +35,7 @@ public partial class SettingsWindow : Window
         NLook.Content = Loc.L("Aspetto", "Look");
         NShape.Content = Loc.L("Forma e posizione", "Shape and position");
         NFeat.Content = Loc.L("Funzioni", "Features");
-        NMascot.Content = Loc.L("Omino", "Little guy");
+        NMascot.Content = "Mascotte";
         NLens.Content = Loc.L("Lente", "Magnifier");
         NTr.Content = Loc.L("Traduttore", "Translator");
         NInfo.Content = Loc.L("Info e aggiornamenti", "Info and updates");
@@ -56,7 +56,7 @@ public partial class SettingsWindow : Window
         snapApi = st.ApiProvider;
         RowTheme.Text(Loc.L("Tema", "Theme"), Loc.L("I colori cambiano subito: se annulli torna tutto com'era", "Colors change right away: if you cancel, everything goes back"));
         RowAccent.Text(Loc.L("Colore principale", "Accent color"));
-        RowMascot.Text(Loc.L("Colore dell'omino", "Little guy's color"));
+        RowMascot.Text(Loc.L("Colore della mascotte", "Mascotte color"));
         RowOpacity.Text(Loc.L("Opacità del notch", "Notch opacity"), Loc.L("Più è bassa, più il notch è trasparente", "The lower it is, the more transparent the notch"));
         RowOutline.Text(Loc.L("Contorno colorato attorno al notch", "Colored outline around the notch"));
         BResetLook.Content = Loc.L("Ripristina aspetto", "Reset look");
@@ -90,7 +90,7 @@ public partial class SettingsWindow : Window
         RowTr.Text(Loc.L("Traduttore", "Translator"), Loc.L("Le chiavi si mettono nella sezione Traduttore", "Keys go in the Translator section"));
         RowWiki.Text("Wikipedia");
         RowWeather.Text(Loc.L("Meteo nella home", "Weather on the home"), Loc.L("La città si sceglie in Generale", "Pick the city in General"));
-        RowRemind.Text(Loc.L("Promemoria", "Reminders"), Loc.L("L'omino te li ricorda", "The little guy reminds you"));
+        RowRemind.Text(Loc.L("Promemoria", "Reminders"), Loc.L("La mascotte te li ricorda", "The mascotte reminds you"));
         FChat.IsChecked = st.ChatOn; FHolder.IsChecked = st.HolderOn; FAsk.IsChecked = st.AskFileOn;
         FCalc.IsChecked = st.CalcOn; FTr.IsChecked = st.TranslateOn; FWiki.IsChecked = st.WikiOn; FWeather.IsChecked = st.WeatherOn;
         FRemind.IsChecked = st.RemindOn;
@@ -101,7 +101,7 @@ public partial class SettingsWindow : Window
         K7.IsChecked = st.HolderKeepDays == 7;
         K30.IsChecked = K24.IsChecked != true && K7.IsChecked != true;
 
-        // omino
+        // mascotte
         RowBeat.Text(Loc.L("Balla a tempo", "Dances on the beat"), Loc.L("Ascolta quello che esce dalle casse", "Listens to what comes out of the speakers"));
         RowSleep.Text(Loc.L("Dorme di notte", "Sleeps at night"), Loc.L("Dalle 21:30 alle 6, palpebre abbassate e z z z", "From 21:30 to 6, closed lids and z z z"));
         FBeat.IsChecked = st.BeatDance;
@@ -109,8 +109,8 @@ public partial class SettingsWindow : Window
 
         // lente di ingrandimento
         RowLens.Text(Loc.L("Attiva la lente", "Turn the magnifier on"),
-                     Loc.L("Doppio clic sull'omino: diventa una lente che segue il cursore e ingrandisce lo schermo. Tieni premuto per sottolineare, rotella per cambiare l'ingrandimento, doppio clic (o clic destro) per toglierla.",
-                           "Double-click the little guy: it becomes a lens that follows the cursor and magnifies the screen. Hold the button to underline, use the wheel to change the zoom, double-click (or right-click) to remove it."));
+                     Loc.L("Doppio clic sulla mascotte: diventa una lente che segue il cursore e ingrandisce lo schermo. Tieni premuto per sottolineare, rotella per cambiare l'ingrandimento, doppio clic (o clic destro) per toglierla.",
+                           "Double-click the mascotte: it becomes a lens that follows the cursor and magnifies the screen. Hold the button to underline, use the wheel to change the zoom, double-click (or right-click) to remove it."));
         RowLensColor.Text(Loc.L("Colore della sottolineatura", "Underline color"));
         RowLensSize.Text(Loc.L("Dimensione della lente", "Lens size"));
         RowLensZoom.Text(Loc.L("Ingrandimento", "Zoom"));
@@ -161,6 +161,30 @@ public partial class SettingsWindow : Window
         ShowAi();
 
         Nav.SelectedIndex = 0;
+        start = State();
+    }
+
+    // ---- modifiche non salvate ----
+    readonly string start;   // com'erano i comandi all'apertura
+
+    // tutto quello che "Salva" scriverebbe. l'aspetto e l'ia online si confrontano a parte
+    string State() => string.Join("\n",
+        NameIn.Text.Trim(), CityIn.Text.Trim(), REn.IsChecked, AutoStart.IsChecked,
+        RApiAi.IsChecked, WebCb.IsChecked, UpdCb.IsChecked,
+        RBubble.IsChecked, BubbleSl.Value, resetPos,
+        FChat.IsChecked, FHolder.IsChecked, FAsk.IsChecked, FCalc.IsChecked, FTr.IsChecked, FWiki.IsChecked, FWeather.IsChecked, FRemind.IsChecked,
+        K24.IsChecked, K7.IsChecked, K30.IsChecked,
+        FBeat.IsChecked, FSleep.IsChecked,
+        LensCb.IsChecked, LensHex.Text.Trim(), LensSizeSl.Value, LensZoomSl.Value,
+        DeepLIn.Text.Trim(), LibreUrlIn.Text.Trim(), LibreKeyIn.Text.Trim());
+
+    bool Edited
+    {
+        get
+        {
+            var st = Settings.Current;
+            return State() != start || Api.Edited || (st.Theme, st.Accent, st.MascotColor, st.Opacity, st.Outline) != snap;
+        }
     }
 
     // una sezione alla volta: la voce scelta a sinistra e la pagina con lo stesso numero
@@ -368,6 +392,18 @@ public partial class SettingsWindow : Window
 
     protected override void OnClosing(CancelEventArgs e)
     {
+        // chiusa con la x: se c'è qualcosa di non salvato si chiede. "annulla" qui vuol dire come nella finestra: butta via le modifiche
+        if (DialogResult == null && !App.Quitting && Edited)
+        {
+            var save = Unsaved.Ask(this);
+            if (save != false)
+            {
+                e.Cancel = true;   // si resta aperti: ci pensa il salvataggio a chiudere (se la città non si trova si deve vedere)
+                base.OnClosing(e);
+                if (save == true && BSave.IsEnabled) Dispatcher.BeginInvoke(new Action(() => Save_Click(this, new RoutedEventArgs())));
+                return;
+            }
+        }
         Ai.Abort();
         if (DialogResult != true) { RestoreLook(); Settings.Current.ApiProvider = snapApi; }   // chiuso senza salvare: torna tutto com'era
         base.OnClosing(e);

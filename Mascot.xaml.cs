@@ -38,6 +38,7 @@ public partial class Mascot : UserControl
     }
 
     readonly DispatcherTimer idle = new() { Interval = TimeSpan.FromSeconds(3) };
+    readonly DispatcherTimer blink = new() { Interval = TimeSpan.FromMilliseconds(3300) };    // ogni quanto sbatte gli occhi
     readonly DispatcherTimer cheerEnd = new() { Interval = TimeSpan.FromMilliseconds(1700) };
     readonly DispatcherTimer coolEnd = new() { Interval = TimeSpan.FromMilliseconds(3400) };
     readonly DispatcherTimer armEnd = new() { Interval = TimeSpan.FromMilliseconds(1000) };    // fine del saluto / delle mani in alto
@@ -138,8 +139,8 @@ public partial class Mascot : UserControl
         }
     }
 
-    static DoubleAnimation Pulse() => new(1, 1.3, TimeSpan.FromMilliseconds(700))
-    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+    static DoubleAnimation Pulse() => new DoubleAnimation(1, 1.3, TimeSpan.FromMilliseconds(700))
+    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } }.Light();
 
     // vento forte: con la pioggia l'omino vola via appeso all'ombrello
     public bool Windy
@@ -154,7 +155,7 @@ public partial class Mascot : UserControl
         RenderTransformOrigin = new Point(.5, .5);
         RenderTransform = new TransformGroup { Children = { flip, walk } };
 
-        StartBlink();
+        blink.Tick += (_, _) => Blink();
         sleepEdge.Tick += (_, _) => { sleepEdge.Stop(); napTime = IsSleepTime; Apply(); ScheduleEdge(); };
         ScheduleEdge();
 
@@ -167,8 +168,8 @@ public partial class Mascot : UserControl
         reactionEnd.Tick += (_, _) => { reactionEnd.Stop(); reaction = MascotReaction.None; Apply(); };
         IsVisibleChanged += (_, e) =>
         {
-            if ((bool)e.NewValue) idle.Start();
-            else idle.Stop();
+            if ((bool)e.NewValue) { idle.Start(); blink.Start(); }
+            else { idle.Stop(); blink.Stop(); }
         };
     }
 
@@ -194,15 +195,16 @@ public partial class Mascot : UserControl
         var k = new DoubleAnimationUsingKeyFrames { RepeatBehavior = loop ? RepeatBehavior.Forever : new RepeatBehavior(1) };
         foreach (var (ms, v) in frames)
             k.KeyFrames.Add(new EasingDoubleKeyFrame(v, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(ms)), new SineEase { EasingMode = EasingMode.EaseInOut }));
-        return k;
+        return loop ? k.Light() : k;
     }
 
-    static DoubleAnimation Swing(double from, double to, double ms) => new(from, to, TimeSpan.FromMilliseconds(ms))
-    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+    static DoubleAnimation Swing(double from, double to, double ms) => new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(ms))
+    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } }.Light();
 
-    // sbatte gli occhi, sempre
-    void StartBlink() =>
-        EyeSc.BeginAnimation(ScaleTransform.ScaleYProperty, Keys(true, (0, 1), (3000, 1), (3080, .1), (3200, 1), (3300, 1)));
+    // sbatte gli occhi, sempre. un'animazione infinita terrebbe windows a ridisegnare anche a occhi fermi:
+    // così invece parte solo per quei due decimi di secondo
+    void Blink() =>
+        EyeSc.BeginAnimation(ScaleTransform.ScaleYProperty, Keys(false, (0, 1), (80, .1), (200, 1)));
 
     // ---- stati ----
     public void Cheer()
@@ -312,7 +314,7 @@ public partial class Mascot : UserControl
                 var dots = new[] { D1, D2, D3 };
                 for (int i = 0; i < dots.Length; i++)
                     dots[i].BeginAnimation(OpacityProperty, new DoubleAnimation(.15, 1, TimeSpan.FromMilliseconds(400))
-                    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromMilliseconds(i * 150) });
+                    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromMilliseconds(i * 150) }.Light());
                 break;
             case MascotMode.Dance:     // dondola e saltella a tempo
                 ApplyDance();
@@ -406,12 +408,12 @@ public partial class Mascot : UserControl
             for (int i = 0; i < drops.Length; i++)
             {
                 drops[i].Opacity = .85;
-                drops[i].BeginAnimation(Canvas.TopProperty, new DoubleAnimation(16, 60, TimeSpan.FromMilliseconds(750)) { RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromMilliseconds(i * 190) });
+                drops[i].BeginAnimation(Canvas.TopProperty, new DoubleAnimation(16, 60, TimeSpan.FromMilliseconds(750)) { RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromMilliseconds(i * 190) }.Light());
             }
         }
         if (storm)
         {
-            SweatTr.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, 14, TimeSpan.FromMilliseconds(1100)) { RepeatBehavior = RepeatBehavior.Forever });
+            SweatTr.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, 14, TimeSpan.FromMilliseconds(1100)) { RepeatBehavior = RepeatBehavior.Forever }.Light());
             Sweat.BeginAnimation(OpacityProperty, Keys(true, (0, 0), (150, 1), (800, 1), (1100, 0)));
         }
         if (night)
@@ -421,7 +423,7 @@ public partial class Mascot : UserControl
             {
                 var delay = TimeSpan.FromMilliseconds(i * 800);
                 var fade = Keys(true, (0, 0), (500, 1), (1500, 1), (2200, 0)); fade.BeginTime = delay;
-                var rise = new DoubleAnimation(i == 0 ? 24 : 12, i == 0 ? 12 : 0, TimeSpan.FromMilliseconds(2200)) { RepeatBehavior = RepeatBehavior.Forever, BeginTime = delay };
+                var rise = new DoubleAnimation(i == 0 ? 24 : 12, i == 0 ? 12 : 0, TimeSpan.FromMilliseconds(2200)) { RepeatBehavior = RepeatBehavior.Forever, BeginTime = delay }.Light();
                 zs[i].BeginAnimation(OpacityProperty, fade);
                 zs[i].BeginAnimation(Canvas.TopProperty, rise);
             }
@@ -437,7 +439,7 @@ public partial class Mascot : UserControl
         {
             var delay = TimeSpan.FromMilliseconds(i * 900);
             var fade = Keys(true, (0, 0), (550, 1), (1350, 1), (2100, 0)); fade.BeginTime = delay;
-            var rise = new DoubleAnimation(i == 0 ? 26 : 15, i == 0 ? 12 : 1, TimeSpan.FromMilliseconds(2100)) { RepeatBehavior = RepeatBehavior.Forever, BeginTime = delay };
+            var rise = new DoubleAnimation(i == 0 ? 26 : 15, i == 0 ? 12 : 1, TimeSpan.FromMilliseconds(2100)) { RepeatBehavior = RepeatBehavior.Forever, BeginTime = delay }.Light();
             notes[i].BeginAnimation(OpacityProperty, fade);
             notes[i].BeginAnimation(Canvas.TopProperty, rise);
         }

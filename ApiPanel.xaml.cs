@@ -51,9 +51,15 @@ public partial class ApiPanel : UserControl
             BaseIn.Text = string.IsNullOrWhiteSpace(st.ApiBase) ? Selected.Base : st.ApiBase;
             ModelCb.Text = st.ApiModel ?? "";
             syncing = false;
+            start = State;
         }
         Sync();
     }
+
+    // quello che c'è scritto, per sapere se è diverso da quando si è aperto il pannello
+    (string, string, string, string) State => (SelectedId, (KeyIn.Password ?? "").Trim(), BaseIn.Text.Trim(), (ModelCb.Text ?? "").Trim());
+    (string, string, string, string)? start;
+    public bool Edited => start is { } s && s != State;
 
     void Sync()
     {
