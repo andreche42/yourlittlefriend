@@ -37,7 +37,7 @@ public class WeatherIcon : UserControl
     }
 
     static DoubleAnimation Loop(double from, double to, double sec, double delaySec = 0, bool reverse = false) =>
-        new(from, to, TimeSpan.FromSeconds(sec)) { RepeatBehavior = RepeatBehavior.Forever, AutoReverse = reverse, BeginTime = TimeSpan.FromSeconds(delaySec) };
+        new DoubleAnimation(from, to, TimeSpan.FromSeconds(sec)) { RepeatBehavior = RepeatBehavior.Forever, AutoReverse = reverse, BeginTime = TimeSpan.FromSeconds(delaySec) }.Light();
 
     // nuvola 30x18 (scalata e spostata)
     static Canvas Cloud(string hex, double x, double y, double scale)
@@ -169,7 +169,7 @@ public class WeatherIcon : UserControl
             {
                 c.Add(Cloud("#7A8596", 5, 3, 1.25));
                 var bolt = new System.Windows.Shapes.Path { Fill = B("#FFD23F"), Data = Geometry.Parse("M27,27 L19,39 L24.5,39 L21,48 L33,33.5 L27,33.5 Z") };
-                var flick = new DoubleAnimationUsingKeyFrames { RepeatBehavior = RepeatBehavior.Forever };
+                var flick = new DoubleAnimationUsingKeyFrames { RepeatBehavior = RepeatBehavior.Forever }.Light();
                 foreach (var (ms, v) in new[] { (0.0, 1.0), (900.0, 1.0), (940.0, .15), (1010.0, 1.0), (1070.0, .2), (1130.0, 1.0), (2300.0, 1.0) })
                     flick.KeyFrames.Add(new LinearDoubleKeyFrame(v, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(ms))));
                 bolt.BeginAnimation(OpacityProperty, flick);

@@ -53,7 +53,7 @@ public partial class MicButton : UserControl
             ? Loc.L("Sto ascoltando… premi di nuovo per fermare", "Listening… press again to stop")
             : Loc.L("Detta invece di scrivere", "Speak instead of typing");
         B.BeginAnimation(OpacityProperty, listening
-            ? new DoubleAnimation(1, .45, TimeSpan.FromMilliseconds(650)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever }
+            ? new DoubleAnimation(1, .45, TimeSpan.FromMilliseconds(650)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever }.Light()
             : null);
         B.Opacity = 1;
     }

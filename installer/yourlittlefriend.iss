@@ -1,8 +1,8 @@
 ; installer di yourlittlefriend (Inno Setup 6). si compila con:
 ;   dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
-;   ISCC /DAppVersion=2.0.0 installer\yourlittlefriend.iss
+;   ISCC /DAppVersion=2.1.0 installer\yourlittlefriend.iss
 #ifndef AppVersion
-  #define AppVersion "2.0.0"
+  #define AppVersion "2.1.0"
 #endif
 
 [Setup]
