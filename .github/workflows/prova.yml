@@ -1,0 +1,30 @@
+name: prova
+on:
+  push:
+    branches: [claude/project-thread-ke0ppz]
+permissions:
+  contents: write
+jobs:
+  prova:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - shell: pwsh
+        run: |
+          $o = "$pwd\prova-out"; Remove-Item $o -Recurse -Force -ErrorAction Ignore
+          New-Item -ItemType Directory $o | Out-Null
+          Copy-Item prova ..\p-new -Recurse
+          Remove-Item prova -Recurse
+          dotnet build ..\p-new\prova.csproj -c Release "-p:AppProj=$pwd\yourlittlefriend.csproj" -o ..\b-new 2>&1 | Tee-Object "$o\build.txt" | Select-Object -Last 15
+          function Run($exe, $a) { $p = Start-Process $exe $a -PassThru -NoNewWindow; if (-not $p.WaitForExit(120000)) { $p.Kill(); "[$($a[1])] TIMEOUT" >> "$o\log.txt" } }
+          Run ..\b-new\prova.exe @($o,'it','it','shots')
+          Get-Content "$o\log.txt"
+      - if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prova-out; git commit -m "esito prova"; git push
