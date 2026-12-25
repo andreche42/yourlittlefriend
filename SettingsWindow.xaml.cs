@@ -1,7 +1,10 @@
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Markup;
 using System.Windows.Media;
 
 namespace YourLittleFriend;
@@ -19,57 +22,98 @@ public partial class SettingsWindow : Window
     {
         InitializeComponent();
         var st = Settings.Current;
+        // sugli schermi piccoli la finestra non esce dai bordi; i numeri accanto ai cursori seguono la lingua (2,5 o 2.5)
+        MaxHeight = SystemParameters.WorkArea.Height;
+        MaxWidth = SystemParameters.WorkArea.Width;
+        Language = XmlLanguage.GetLanguage(Loc.En ? "en-US" : "it-IT");
         Title = Loc.L("Impostazioni", "Settings");
-        HTitle.Text = Title;
-        LName.Text = Loc.L("Il tuo nome", "Your name");
-        LCity.Text = Loc.L("Città per il meteo (vuoto = nessun meteo)", "City for the weather (empty = no weather)");
-        LLang.Text = Loc.L("Lingua (l'app si riavvia)", "Language (the app restarts)");
-        LModel.Text = Loc.L("Intelligenza artificiale", "Artificial intelligence");
-        BChange.Content = Loc.L("Cambia modello / installa Ollama", "Change model / install Ollama");
-        AutoStart.Content = Loc.L($"Avvia {Actions.AppName} all'avvio del PC", $"Start {Actions.AppName} when the PC starts");
-        VersionText.Text = $"{Actions.AppName} {App.Version}";
-        BUninstall.Content = Loc.L($"Disinstalla {Actions.AppName}", $"Uninstall {Actions.AppName}");
         BCancel.Content = Loc.L("Annulla", "Cancel");
         BSave.Content = Loc.L("Salva", "Save");
 
+        NGeneral.Content = Loc.L("Generale", "General");
+        NAi.Content = Loc.L("Intelligenza artificiale", "Artificial intelligence");
+        NLook.Content = Loc.L("Aspetto", "Look");
+        NShape.Content = Loc.L("Forma e posizione", "Shape and position");
+        NFeat.Content = Loc.L("Funzioni", "Features");
+        NMascot.Content = Loc.L("Omino", "Little guy");
+        NLens.Content = Loc.L("Lente", "Magnifier");
+        NTr.Content = Loc.L("Traduttore", "Translator");
+        NInfo.Content = Loc.L("Info e aggiornamenti", "Info and updates");
+
+        // generale
+        RowName.Text(Loc.L("Il tuo nome", "Your name"));
+        RowCity.Text(Loc.L("Città per il meteo", "City for the weather"), Loc.L("Lascia vuoto per non avere il meteo", "Leave empty for no weather"));
+        RowLang.Text(Loc.L("Lingua", "Language"), Loc.L("Se la cambi, l'app si riavvia", "If you change it, the app restarts"));
+        RowAuto.Text(Loc.L($"Avvia {Actions.AppName} all'avvio del PC", $"Start {Actions.AppName} when the PC starts"));
+        NameIn.Text = st.Name;
+        CityIn.Text = st.City;
+        RIt.IsChecked = st.Language == "it";
+        REn.IsChecked = st.Language == "en";
+        AutoStart.IsChecked = Startup.Enabled;
+
+        // aspetto
         snap = (st.Theme, st.Accent, st.MascotColor, st.Opacity, st.Outline);
         snapApi = st.ApiProvider;
-        LLook.Text = Loc.L("Aspetto", "Look");
-        LAccent.Text = Loc.L("Colore principale", "Accent color");
-        LMascot.Text = Loc.L("Colore dell'omino", "Mascot color");
-        LOpacity.Text = Loc.L("Trasparenza del notch", "Notch transparency");
-        OutlineCb.Content = Loc.L("Contorno colorato attorno al notch", "Colored outline around the notch");
+        RowTheme.Text(Loc.L("Tema", "Theme"), Loc.L("I colori cambiano subito: se annulli torna tutto com'era", "Colors change right away: if you cancel, everything goes back"));
+        RowAccent.Text(Loc.L("Colore principale", "Accent color"));
+        RowMascot.Text(Loc.L("Colore dell'omino", "Little guy's color"));
+        RowOpacity.Text(Loc.L("Opacità del notch", "Notch opacity"), Loc.L("Più è bassa, più il notch è trasparente", "The lower it is, the more transparent the notch"));
+        RowOutline.Text(Loc.L("Contorno colorato attorno al notch", "Colored outline around the notch"));
         BResetLook.Content = Loc.L("Ripristina aspetto", "Reset look");
-        WebCb.Content = Loc.L("Permetti all'IA di cercare sul web (le domande vanno su DuckDuckGo/Wikipedia)", "Let the AI search the web (queries go to DuckDuckGo/Wikipedia)");
-        WebCb.IsChecked = st.WebSearch;
-        UpdCb.Content = Loc.L("Controlla da solo se ci sono aggiornamenti (qualche minuto dopo l'avvio)", "Check for updates on its own (a few minutes after start)");
-        UpdCb.IsChecked = st.AutoUpdate;
         BuildLook();
 
         // forma (notch o bolla)
-        LStyle.Text = Loc.L("Forma", "Shape");
-        RNotch.Content = Loc.L("Notch (attaccato in alto)", "Notch (attached on top)");
+        RowStyle.Text(Loc.L("Forma", "Shape"), Loc.L("Il notch sta attaccato in alto, la bolla vola dove vuoi", "The notch sits at the top, the bubble floats wherever you like"));
+        RNotch.Content = Loc.L("Notch", "Notch");
         RBubble.Content = Loc.L("Bolla volante", "Floating bubble");
         RNotch.IsChecked = st.Style != "bubble";
         RBubble.IsChecked = st.Style == "bubble";
-        LBubbleSize.Text = Loc.L("Dimensione della bolla (puoi anche usare Ctrl + rotella sulla bolla)", "Bubble size (you can also use Ctrl + wheel on the bubble)");
+        RowBubble.Text(Loc.L("Dimensione della bolla", "Bubble size"), Loc.L("Puoi anche usare Ctrl + rotella sulla bolla", "You can also use Ctrl + wheel on the bubble"));
         BubbleSl.Value = Math.Clamp(st.BubbleSize, 48, 150);
-        LMoveNote.Text = Loc.L("Per spostare YourLittleFriend tieni premuto in uno spazio vuoto e trascina: la posizione si ricorda. Il notch si attacca da solo al centro e al bordo alto.",
-                               "To move YourLittleFriend, press and hold on an empty spot and drag: the position is remembered. The notch snaps to the center and to the top edge by itself.");
+        RowPos.Text(Loc.L("Posizione", "Position"),
+                    Loc.L("Per spostare YourLittleFriend tieni premuto in uno spazio vuoto e trascina: la posizione si ricorda. Il notch si attacca da solo al centro e al bordo alto.",
+                          "To move YourLittleFriend, press and hold on an empty spot and drag: the position is remembered. The notch snaps to the center and to the top edge by itself."));
         BResetPos.Content = Loc.L("Riporta notch e bolla nella posizione iniziale", "Move the notch and the bubble back to their default position");
-        void ShowBubbleOpts() => BubbleOpts.Visibility = RBubble.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        void ShowBubbleOpts() => RowBubble.Visibility = RBubble.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         RNotch.Checked += (_, _) => ShowBubbleOpts();
         RBubble.Checked += (_, _) => ShowBubbleOpts();
         ShowBubbleOpts();
 
+        // funzioni
+        RowChat.Text(Loc.L("Chat con l'IA", "AI chat"));
+        RowHolder.Text(Loc.L("Portafile", "File holder"), Loc.L("File e testo da trascinare dentro e fuori", "Drag files and text in and out"));
+        RowKeep.Text(Loc.L("Portafile e clipboard: cancella dopo", "File holder and clipboard: clear after"),
+                     Loc.L("Vale per tutto quello che finisce nel portafile, compreso quello che copi. Le immagini copiate vengono cancellate anche dal disco.",
+                           "Applies to everything that goes into the file holder, including what you copy. Copied images are deleted from disk too."));
+        RowAsk.Text(Loc.L("Chiedi su un file", "Ask about a file"));
+        RowCalc.Text(Loc.L("Calcolatrice con cronologia", "Calculator with history"));
+        RowTr.Text(Loc.L("Traduttore", "Translator"), Loc.L("Le chiavi si mettono nella sezione Traduttore", "Keys go in the Translator section"));
+        RowWiki.Text("Wikipedia");
+        RowWeather.Text(Loc.L("Meteo nella home", "Weather on the home"), Loc.L("La città si sceglie in Generale", "Pick the city in General"));
+        RowRemind.Text(Loc.L("Promemoria", "Reminders"), Loc.L("L'omino te li ricorda", "The little guy reminds you"));
+        FChat.IsChecked = st.ChatOn; FHolder.IsChecked = st.HolderOn; FAsk.IsChecked = st.AskFileOn;
+        FCalc.IsChecked = st.CalcOn; FTr.IsChecked = st.TranslateOn; FWiki.IsChecked = st.WikiOn; FWeather.IsChecked = st.WeatherOn;
+        FRemind.IsChecked = st.RemindOn;
+        K24.Content = Loc.L("24 ore", "24 hours");
+        K7.Content = Loc.L("7 giorni", "7 days");
+        K30.Content = Loc.L("30 giorni", "30 days");
+        K24.IsChecked = st.HolderKeepDays <= 0;
+        K7.IsChecked = st.HolderKeepDays == 7;
+        K30.IsChecked = K24.IsChecked != true && K7.IsChecked != true;
+
+        // omino
+        RowBeat.Text(Loc.L("Balla a tempo", "Dances on the beat"), Loc.L("Ascolta quello che esce dalle casse", "Listens to what comes out of the speakers"));
+        RowSleep.Text(Loc.L("Dorme di notte", "Sleeps at night"), Loc.L("Dalle 21:30 alle 6, palpebre abbassate e z z z", "From 21:30 to 6, closed lids and z z z"));
+        FBeat.IsChecked = st.BeatDance;
+        FSleep.IsChecked = st.NightSleep;
+
         // lente di ingrandimento
-        LLens.Text = Loc.L("Lente di ingrandimento", "Magnifying glass");
-        LensCb.Content = Loc.L("Attiva la lente (doppio clic sull'omino)", "Turn the magnifier on (double-click the mascot)");
-        LLensNote.Text = Loc.L("Doppio clic sull'omino: diventa una lente che segue il cursore e ingrandisce lo schermo. Tieni premuto per sottolineare, rotella per cambiare l'ingrandimento, doppio clic (o clic destro) per toglierla.",
-                               "Double-click the mascot: it becomes a lens that follows the cursor and magnifies the screen. Hold the button to underline, use the wheel to change the zoom, double-click (or right-click) to remove it.");
-        LLensColor.Text = Loc.L("Colore della sottolineatura", "Underline color");
-        LLensSize.Text = Loc.L("Dimensione della lente", "Lens size");
-        LLensZoom.Text = Loc.L("Ingrandimento", "Zoom");
+        RowLens.Text(Loc.L("Attiva la lente", "Turn the magnifier on"),
+                     Loc.L("Doppio clic sull'omino: diventa una lente che segue il cursore e ingrandisce lo schermo. Tieni premuto per sottolineare, rotella per cambiare l'ingrandimento, doppio clic (o clic destro) per toglierla.",
+                           "Double-click the little guy: it becomes a lens that follows the cursor and magnifies the screen. Hold the button to underline, use the wheel to change the zoom, double-click (or right-click) to remove it."));
+        RowLensColor.Text(Loc.L("Colore della sottolineatura", "Underline color"));
+        RowLensSize.Text(Loc.L("Dimensione della lente", "Lens size"));
+        RowLensZoom.Text(Loc.L("Ingrandimento", "Zoom"));
         LensCb.IsChecked = st.LensOn;
         LensHex.Text = st.LensColor;
         LensSizeSl.Value = Math.Clamp(st.LensSize, 200, 700);
@@ -77,73 +121,81 @@ public partial class SettingsWindow : Window
         foreach (var hex in new[] { "#FFE600", "#FFB020", "#9BE564", "#FF7AC6", "#4DD2FF", "#FF5C5C" })
             LensSw.Children.Add(Swatch(hex, () => LensHex.Text = hex));
 
-        // funzioni
-        LFeat.Text = Loc.L("Funzioni (la home c'è sempre)", "Features (home is always on)");
-        FChat.Content = Loc.L("💬 Chat con l'IA", "💬 AI chat");
-        FHolder.Content = Loc.L("Portafile: file e testo da trascinare", "File holder: drag files and text in and out");
-        FAsk.Content = Loc.L("+  Chiedi su un file", "+  Ask about a file");
-        FCalc.Content = Loc.L("Calcolatrice con cronologia", "Calculator with history");
-        FTr.Content = Loc.L("Traduttore", "Translator");
-        FWiki.Content = Loc.L("Wikipedia", "Wikipedia");
-        FWeather.Content = Loc.L("Meteo nella home", "Weather on the home");
-        FBeat.Content = Loc.L("L'omino balla a tempo (ascolta quello che esce dalle casse)", "The little guy dances on the beat (listens to what comes out of the speakers)");
-        FChat.IsChecked = st.ChatOn; FHolder.IsChecked = st.HolderOn; FAsk.IsChecked = st.AskFileOn;
-        FCalc.IsChecked = st.CalcOn; FTr.IsChecked = st.TranslateOn; FWiki.IsChecked = st.WikiOn; FWeather.IsChecked = st.WeatherOn;
-        FBeat.IsChecked = st.BeatDance;
-        FRemind.Content = Loc.L("⏰ Promemoria (l'omino te li ricorda)", "⏰ Reminders (the little guy reminds you)");
-        FRemind.IsChecked = st.RemindOn;
-        FSleep.Content = Loc.L("L'omino dorme di notte, dalle 21:30 alle 6 (palpebre abbassate e z z z)", "The little guy sleeps at night, from 21:30 to 6 (closed lids and z z z)");
-        FSleep.IsChecked = st.NightSleep;
-        LKeep.Text = Loc.L("Portafile e clipboard: cancella dopo", "File holder and clipboard: clear after");
-        K24.Content = Loc.L("24 ore", "24 hours");
-        K7.Content = Loc.L("7 giorni", "7 days");
-        K30.Content = Loc.L("30 giorni", "30 days");
-        K24.IsChecked = st.HolderKeepDays <= 0;
-        K7.IsChecked = st.HolderKeepDays == 7;
-        K30.IsChecked = K24.IsChecked != true && K7.IsChecked != true;
-        LKeepNote.Text = Loc.L("Vale per tutto quello che finisce nel portafile, compreso quello che copi. Le immagini copiate vengono cancellate anche dal disco.",
-                               "Applies to everything that goes into the file holder, including what you copy. Copied images are deleted from disk too.");
-
         // traduttore
-        LTr.Text = Loc.L("Traduttore", "Translator");
         TrNote.Text = Loc.L("Puoi usare DeepL, LibreTranslate o entrambi (si prova prima DeepL). Le chiavi restano sul tuo PC e non vengono condivise con nessun altro.",
                             "You can use DeepL, LibreTranslate or both (DeepL is tried first). Keys stay on your PC and are not shared with anyone.");
-        LDeepL.Text = Loc.L("Chiave API di DeepL (le chiavi gratuite finiscono con :fx)", "DeepL API key (free keys end with :fx)");
-        LLibre.Text = Loc.L("Indirizzo del server LibreTranslate (es. https://libretranslate.tuo-sito.it)", "LibreTranslate server address (e.g. https://libretranslate.your-site.com)");
-        LLibreKey.Text = Loc.L("Chiave API di LibreTranslate (se il server la richiede)", "LibreTranslate API key (if the server requires one)");
+        RowDeepL.Text(Loc.L("Chiave API di DeepL", "DeepL API key"), Loc.L("Le chiavi gratuite finiscono con :fx", "Free keys end with :fx"));
+        RowLibre.Text(Loc.L("Indirizzo del server LibreTranslate", "LibreTranslate server address"), Loc.L("Es. https://libretranslate.tuo-sito.it", "E.g. https://libretranslate.your-site.com"));
+        RowLibreKey.Text(Loc.L("Chiave API di LibreTranslate", "LibreTranslate API key"), Loc.L("Solo se il server la richiede", "Only if the server requires one"));
         DeepLIn.Text = st.DeepLKey;
         LibreUrlIn.Text = st.LibreUrl;
         LibreKeyIn.Text = st.LibreKey;
 
-        NameIn.Text = st.Name;
-        CityIn.Text = st.City;
-        RIt.IsChecked = st.Language == "it";
-        REn.IsChecked = st.Language == "en";
-        AutoStart.IsChecked = Startup.Enabled;
-        ModelText.Text = Loc.L($"Modello attuale: {(Llm.OnApi ? st.ApiModel : st.Model)}", $"Current model: {(Llm.OnApi ? st.ApiModel : st.Model)}");
-        Ai.Finished += m => ModelText.Text = Loc.L($"Modello attuale: {m}", $"Current model: {m}");
+        // info e aggiornamenti
+        RowVersion.Text(Actions.AppName, Loc.L($"Versione {App.Version}", $"Version {App.Version}"));
+        RowUpd.Text(Loc.L("Controlla da solo se ci sono aggiornamenti", "Check for updates on its own"), Loc.L("Qualche minuto dopo l'avvio", "A few minutes after start"));
+        UpdCb.IsChecked = st.AutoUpdate;
+        RowUninstall.Text(Loc.L($"Disinstalla {Actions.AppName}", $"Uninstall {Actions.AppName}"), Loc.L("Ollama e i modelli scaricati restano sul PC", "Ollama and the downloaded models stay on your PC"));
+        BUninstall.Content = Loc.L("Disinstalla", "Uninstall");
 
         // due strade per l'ia: il modello sul pc oppure un servizio online con la chiave dell'utente
-        RLocalAi.Content = Loc.L("IA sul mio PC (Ollama)", "AI on my PC (Ollama)");
-        RApiAi.Content = Loc.L("IA online con la mia chiave (OpenAI, Gemini, Claude…)", "Online AI with my key (OpenAI, Gemini, Claude…)");
+        RowAi.Text(Loc.L("Quale IA uso", "Which AI I use"), Loc.L("Sul tuo PC con Ollama, oppure online con la tua chiave (OpenAI, Gemini, Claude…)", "On your PC with Ollama, or online with your key (OpenAI, Gemini, Claude…)"));
+        RLocalAi.Content = Loc.L("Sul mio PC (Ollama)", "On my PC (Ollama)");
+        RApiAi.Content = Loc.L("Online con la mia chiave", "Online with my key");
+        RowModel.Text(Loc.L("Modello attuale", "Current model"), st.Model);
+        Ai.Finished += m => RowModel.Note = m;
+        BChange.Content = Loc.L("Cambia modello / installa Ollama", "Change model / install Ollama");
+        RowWeb.Text(Loc.L("Permetti all'IA di cercare sul web", "Let the AI search the web"), Loc.L("Le domande vanno su DuckDuckGo/Wikipedia", "Queries go to DuckDuckGo/Wikipedia"));
+        WebCb.IsChecked = st.WebSearch;
         RLocalAi.IsChecked = !Llm.OnApi;
         RApiAi.IsChecked = Llm.OnApi;
         void ShowAi()
         {
             bool api = RApiAi.IsChecked == true;
             ApiBox.Visibility = api ? Visibility.Visible : Visibility.Collapsed;
-            OllamaBox.Visibility = BChange.Visibility = ModelText.Visibility = api ? Visibility.Collapsed : Visibility.Visible;
+            LocalBox.Visibility = api ? Visibility.Collapsed : Visibility.Visible;
             if (api) AiBox.Visibility = Visibility.Collapsed;
         }
         RLocalAi.Checked += (_, _) => ShowAi();
         RApiAi.Checked += (_, _) => ShowAi();
         ShowAi();
+
+        Nav.SelectedIndex = 0;
+    }
+
+    // una sezione alla volta: la voce scelta a sinistra e la pagina con lo stesso numero
+    void Nav_Changed(object s, SelectionChangedEventArgs e)
+    {
+        for (int i = 0; i < Pages.Children.Count; i++)
+            Pages.Children[i].Visibility = i == Nav.SelectedIndex ? Visibility.Visible : Visibility.Collapsed;
+        HTitle.Text = (Nav.SelectedItem as ListBoxItem)?.Content as string;
+        Scroller.ScrollToTop();
+    }
+
+    // la barra del titolo di windows segue il tema (colore esatto su windows 11, scura o chiara su windows 10)
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int value, int size);
+
+    void PaintTitleBar()
+    {
+        var h = new WindowInteropHelper(this).Handle;
+        if (h == IntPtr.Zero) return;
+        var c = ((SolidColorBrush)Theme.Res("WindowBrush")).Color;
+        int dark = c.R + c.G + c.B < 384 ? 1 : 0, color = c.R | c.G << 8 | c.B << 16;
+        DwmSetWindowAttribute(h, 20, ref dark, sizeof(int));    // DWMWA_USE_IMMERSIVE_DARK_MODE
+        DwmSetWindowAttribute(h, 35, ref color, sizeof(int));   // DWMWA_CAPTION_COLOR
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        PaintTitleBar();
     }
 
     // ---- aspetto: ogni scelta si vede subito, e se annulli torna tutto com'era ----
     void Changed()
     {
         Theme.Apply();
+        PaintTitleBar();
         foreach (var (p, tile) in presetTiles)
         {
             bool on = p.Id == Settings.Current.Theme;
@@ -261,6 +313,7 @@ public partial class SettingsWindow : Window
             else
             {
                 BSave.IsEnabled = false;
+                Nav.SelectedIndex = 0;   // la città è in Generale: se non la trovo si deve vedere
                 CityStatus.Text = Loc.L("Cerco…", "Searching…");
                 var g = await Geo.Find(city);
                 BSave.IsEnabled = true;
