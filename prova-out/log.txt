@@ -1,0 +1,9 @@
+[it] OK   etichetta dark: Home 56x30
+[it] OK   etichetta light: Home 56x30
+[it] OK   etichetta ocean: Home 56x30
+[it] OK   etichetta xmas: Home 56x30
+[it] OK   etichetta ingranaggio: Impostazioni 93x30
+[it] OK   etichetta wikipedia: Wikipedia 77x30
+[it] OK   etichetta lunga: promemoria domani alle 18:30: chiamare il dentista per spostare l'appuntamento e poi passare a prendere il pacco in posta (e altri 2) 326x63
+[it] OK   etichetta percorso: C:\Users\Andre\Documents\UnaCartellaConUnNomeMoltoLungoSenzaSpazi\UnFileConUnNomeMoltoLungoSenzaSpaziDavvero.pdf 329x63
+[it] fine, errori: 0
