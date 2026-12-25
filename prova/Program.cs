@@ -15,7 +15,7 @@ static class P
     [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, uint d, IntPtr e);
     const BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
     static string dir = "", tag = "";
-    static int fails; static readonly bool a_veloce = true;
+    static int fails; static bool a_veloce => tag.StartsWith("v");
     static void Log(string s) { Console.WriteLine(s); File.AppendAllText(Path.Combine(dir, "log.txt"), $"[{tag}] {s}\n"); }
     static void Check(string n, bool ok) { if (!ok) fails++; Log((ok ? "OK   " : "FAIL ") + n); }
 

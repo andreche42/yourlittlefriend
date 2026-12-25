@@ -21,7 +21,7 @@ jobs:
           Remove-Item prova -Recurse
           dotnet build ..\p-new\prova.csproj -c Release "-p:AppProj=$pwd\yourlittlefriend.csproj" -o ..\b-new 2>&1 | Tee-Object "$o\build.txt" | Select-Object -Last 15
           function Run($exe, $a) { $p = Start-Process $exe $a -PassThru -NoNewWindow; if (-not $p.WaitForExit(120000)) { $p.Kill(); "[$($a[1])] TIMEOUT" >> "$o\log.txt" } }
-          Run ..\b-new\prova.exe @($o,'it','it','shots')
+          foreach ($t in 'f1','v1','f2','v2','f3') { Run ..\b-new\prova.exe @($o,$t,'it','shots') }
           Get-Content "$o\log.txt"
       - if: always()
         shell: pwsh
