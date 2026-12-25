@@ -67,5 +67,77 @@
       <Setter Property="Padding" Value="8,6"/>
       <Setter Property="FontSize" Value="15"/>
     </Style>
+    <!-- le icone sono caratteri di un font che c'è già in windows (Fluent su 11, MDL2 su 10): niente immagini da caricare -->
+    <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <!-- menu a comparsa (ingranaggio, tasto destro, lingue del traduttore): colori del tema al posto di quelli grigi di windows.
+         niente ombre né animazioni: sono finestre trasparenti, costerebbero memoria e processore -->
+    <Style TargetType="ContextMenu">
+      <Setter Property="Foreground" Value="{DynamicResource FgBrush}"/>
+      <Setter Property="FontFamily" Value="Segoe UI"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="HasDropShadow" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContextMenu">
+            <Border Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource PanelHoverBrush}" BorderThickness="1" CornerRadius="12" Padding="5">
+              <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+              </ScrollViewer>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <!-- voce del menu: l'icona (facoltativa) sta in Icon; se si può accendere e spegnere ha un interruttore a destra -->
+    <Style TargetType="MenuItem">
+      <Setter Property="Foreground" Value="{DynamicResource FgBrush}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="MenuItem">
+            <Border x:Name="Bd" Background="Transparent" CornerRadius="8" MinHeight="34" Padding="0,0,12,0">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock x:Name="Ico" Text="{TemplateBinding Icon}" Width="38" TextAlignment="Center" FontFamily="{StaticResource Icons}" FontSize="16" VerticalAlignment="Center"/>
+                <ContentPresenter x:Name="Head" Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+                <Border x:Name="Sw" Grid.Column="2" Visibility="Collapsed" Margin="20,0,0,0" Width="36" Height="20" CornerRadius="10" VerticalAlignment="Center"
+                        Background="Transparent" BorderBrush="{DynamicResource FgDimBrush}" BorderThickness="1.5">
+                  <Ellipse x:Name="Knob" Width="10" Height="10" HorizontalAlignment="Left" Margin="4,0" Fill="{DynamicResource FgDimBrush}"/>
+                </Border>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="Icon" Value="{x:Null}">
+                <Setter TargetName="Ico" Property="Visibility" Value="Collapsed"/>
+                <Setter TargetName="Head" Property="Margin" Value="12,0,0,0"/>
+              </Trigger>
+              <Trigger Property="IsCheckable" Value="True">
+                <Setter TargetName="Sw" Property="Visibility" Value="Visible"/>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Sw" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                <Setter TargetName="Sw" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+                <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource AccentFgBrush}"/>
+              </Trigger>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PanelBrush}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <!-- le righe divisorie dentro i menu usano questa chiave, non lo stile normale di Separator -->
+    <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Separator">
+            <Border Height="1" Margin="10,5" Background="{DynamicResource PanelBrush}"/>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
   </Application.Resources>
 </Application>

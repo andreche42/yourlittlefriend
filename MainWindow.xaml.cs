@@ -139,7 +139,7 @@ public partial class MainWindow : Window
         // "non disturbare" nel menu del tasto destro
         var quietItem = new MenuItem
         {
-            IsCheckable = true, IsChecked = Settings.Current.Quiet, Header = Loc.L("Non disturbare", "Do not disturb")
+            Icon = "\uE708", IsCheckable = true, IsChecked = Settings.Current.Quiet, Header = Loc.L("Non disturbare", "Do not disturb")
         };
         quietItem.Click += (_, _) => ApplyQuiet(quietItem.IsChecked);
         ((ContextMenu)Resources["Menu"]).Items.Insert(1, quietItem);

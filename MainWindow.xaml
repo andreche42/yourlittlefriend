@@ -7,10 +7,12 @@
         Topmost="True" ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize"
         AllowDrop="True" DragEnter="OnDragEnter" DragOver="OnDragOver" DragLeave="OnDragLeave" Drop="OnDrop">
   <Window.Resources>
-    <ContextMenu x:Key="Menu">
-      <MenuItem Header="{local:L It=Impostazioni, En=Settings}" Click="Settings_Click"/>
-      <MenuItem Header="{local:L It='Riporta in posizione', En='Reset position'}" Click="ResetPos_Click"/>
-      <MenuItem Header="{local:L It=Esci, En=Quit}" Click="Quit_Click"/>
+    <!-- "non disturbare" lo aggiunge il codice, dopo Impostazioni -->
+    <ContextMenu x:Key="Menu" MinWidth="230">
+      <MenuItem Icon="&#xE713;" Header="{local:L It=Impostazioni, En=Settings}" Click="Settings_Click"/>
+      <MenuItem Icon="&#xE7C2;" Header="{local:L It='Riporta in posizione', En='Reset position'}" Click="ResetPos_Click"/>
+      <Separator/>
+      <MenuItem Icon="&#xE7E8;" Header="{local:L It=Esci, En=Quit}" Click="Quit_Click"/>
     </ContextMenu>
   </Window.Resources>
 
