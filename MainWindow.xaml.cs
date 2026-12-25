@@ -24,8 +24,8 @@ public partial class MainWindow : Window
     // ---- impostazioni ----
     const double WOpen = 640, HOpen = 170, WClosed = 230, HClosed = 34;
     // icone dei controlli musica (path a linea, come le altre icone dell'app)
-    const string IconPlay = "M5.6,2.6 L13.2,8 L5.6,13.4 Z";
-    const string IconPause = "M6,2.6 V13.4 M10,2.6 V13.4";
+    const string IconPlay = "M8.8,6 L17.6,12 L8.8,18 Z";
+    const string IconPause = "M7.7,6.2 H8.9 V17.8 H7.7 Z M15.1,6.2 H16.3 V17.8 H15.1 Z";
     // icone del bottone che scambia musica e meteo nella home
     const string IconNote = "M6.1,12.3 V4.2 L12.6,2.6 V10.6 M2.7,12.3 Q2.7,10.9 4.4,10.9 Q6.1,10.9 6.1,12.3 Q6.1,13.7 4.4,13.7 Q2.7,13.7 2.7,12.3 Z M9.2,10.6 Q9.2,9.2 10.9,9.2 Q12.6,9.2 12.6,10.6 Q12.6,12 10.9,12 Q9.2,12 9.2,10.6 Z";
     const string IconCloud = "M4.7,11.9 H11.1 Q13.5,11.9 13.5,9.8 Q13.5,8.1 11.5,7.8 Q11.2,5.1 8.8,5.1 Q6.5,5.1 6,7.4 Q4.2,7.6 4.2,9.5 Q4.2,11.9 4.7,11.9 Z";
@@ -980,7 +980,8 @@ public partial class MainWindow : Window
         MusicPanel.Background = new LinearGradientBrush(tint, Color.FromRgb(8, 8, 20), 0);
         var ab = new SolidColorBrush(accent);
         SongText.Foreground = ab;
-        BPrev.Foreground = BPlay.Foreground = BNext.Foreground = ab;
+        BPrev.Foreground = BNext.Foreground = BPlay.Background = ab;   // play è un cerchio pieno: ab è sempre chiaro
+        BPlay.Foreground = new SolidColorBrush(Color.FromRgb(8, 8, 20));
     }
 
     async void Ctl(object s, RoutedEventArgs e)

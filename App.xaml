@@ -59,6 +59,27 @@
       <Setter Property="Margin" Value="2"/>
       <Setter Property="Focusable" Value="False"/>
     </Style>
+    <!-- controlli della musica: tondi. stanno sempre sopra lo sfondo scuro della copertina, quindi la luce sotto il mouse è bianca in ogni tema -->
+    <Style x:Key="MusicKey" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Width" Value="36"/>
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Ellipse Fill="{TemplateBinding Background}"/>
+              <Ellipse x:Name="Glow" Fill="White" Opacity="0"/>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Glow" Property="Opacity" Value="0.16"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Glow" Property="Opacity" Value="0.3"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style x:Key="Field" TargetType="TextBox">
       <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
       <Setter Property="Foreground" Value="{DynamicResource FgBrush}"/>
