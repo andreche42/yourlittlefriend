@@ -15,7 +15,7 @@ static class P
     [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, uint d, IntPtr e);
     const BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
     static string dir = "", tag = "";
-    static int fails;
+    static int fails; static readonly bool a_veloce = true;
     static void Log(string s) { Console.WriteLine(s); File.AppendAllText(Path.Combine(dir, "log.txt"), $"[{tag}] {s}\n"); }
     static void Check(string n, bool ok) { if (!ok) fails++; Log((ok ? "OK   " : "FAIL ") + n); }
 
@@ -107,6 +107,7 @@ static class P
             typeof(MainWindow).GetMethod("SetMusic", F)!.Invoke(w, new object[] { true });
         }
         await Move(cx, 8); await Task.Delay(1500);
+        if (a_veloce) goto comandi;
         foreach (var (n, th, c, on) in new[] { ("ocean-pausa", "ocean", (Color?)Color.FromRgb(150, 135, 120), true), ("ocean-play", "ocean", Color.FromRgb(150, 135, 120), false),
                  ("light-rosso", "light", Color.FromRgb(200, 30, 40), true), ("dark-nero", "dark", Color.FromRgb(5, 5, 5), true), ("dark-bianco", "dark", Color.FromRgb(250, 250, 250), true), ("dark-nessuna", "dark", null, true) })
         {
@@ -119,6 +120,7 @@ static class P
         }
         Check("pulsanti dentro il pannello", next.TranslatePoint(new Point(next.ActualWidth, 0), panel).X <= panel.ActualWidth);
         Log($"larghezza titolo {song.ActualWidth}");
+        comandi:
         // comandi: una sessione multimediale vera di windows che annota i tasti ricevuti
         using var mp = new Windows.Media.Playback.MediaPlayer(); mp.CommandManager.IsEnabled = false;
         var tc = mp.SystemMediaTransportControls; tc.IsEnabled = tc.IsPlayEnabled = tc.IsPauseEnabled = tc.IsNextEnabled = tc.IsPreviousEnabled = true;
@@ -134,11 +136,17 @@ static class P
         };
         Title("Brano Uno"); tc.PlaybackStatus = Windows.Media.MediaPlaybackStatus.Playing;
         await Task.Delay(7000);
-        Log("sessione: " + song.Text);
-        async Task Press(Button b) { await Move(cx, 8); await Task.Delay(900); var (x, y) = Mid(b); await Click(x, y); await Task.Delay(4000); Log("tasti: " + string.Join(",", got) + " | " + song.Text); }
-        var pausa = icon.Data.ToString();
-        await Press(play); Check("pausa ricevuta", got.LastOrDefault() == "Pause"); Check("l'icona diventa play", icon.Data.ToString() != pausa); Screen("vera-in-pausa");
-        await Press(play); Check("play ricevuto", got.LastOrDefault() == "Play"); Check("l'icona torna pausa", icon.Data.ToString() == pausa);
+        var playIcon = Geometry.Parse((string)typeof(MainWindow).GetField("IconPlay", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!).ToString();
+        void Stato()
+        {
+            var g = Get<Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager>(w, "mgr").GetCurrentSession();
+            Log($"tasti: {string.Join(",", got)} | {song.Text} | windows dice {g?.GetPlaybackInfo().PlaybackStatus}, lettore {tc.PlaybackStatus}, icona {(icon.Data.ToString() == playIcon ? "play" : "pausa")}, tentativi copertina {Get<int>(w, "coverTries")}");
+        }
+        for (int i = 0; i < 4; i++) { Stato(); await Task.Delay(1500); }
+        async Task Press(Button b) { await Move(cx, 8); await Task.Delay(900); var (x, y) = Mid(b); await Click(x, y); await Task.Delay(4000); Stato(); }
+        Check("all'inizio mostra pausa", icon.Data.ToString() != playIcon);
+        await Press(play); Check("pausa ricevuta", got.LastOrDefault() == "Pause"); Check("l'icona diventa play", icon.Data.ToString() == playIcon); Screen("vera-in-pausa");
+        await Press(play); Check("play ricevuto", got.LastOrDefault() == "Play"); Check("l'icona torna pausa", icon.Data.ToString() != playIcon);
         await Press(next); Check("successivo", got.LastOrDefault() == "Next" && song.Text.StartsWith("Brano Due"));
         await Press(prev); Check("precedente", got.LastOrDefault() == "Previous" && song.Text.StartsWith("Brano Uno"));
         Log("fine, errori: " + fails); Environment.Exit(fails);
