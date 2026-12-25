@@ -111,6 +111,7 @@
               <Trigger Property="Icon" Value="{x:Null}">
                 <Setter TargetName="Ico" Property="Visibility" Value="Collapsed"/>
                 <Setter TargetName="Head" Property="Margin" Value="12,0,0,0"/>
+                <Setter TargetName="Bd" Property="MinHeight" Value="26"/>
               </Trigger>
               <Trigger Property="IsCheckable" Value="True">
                 <Setter TargetName="Sw" Property="Visibility" Value="Visible"/>
@@ -122,7 +123,7 @@
                 <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource AccentFgBrush}"/>
               </Trigger>
               <Trigger Property="IsHighlighted" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PanelBrush}"/>
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PanelHoverBrush}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -134,7 +135,7 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Separator">
-            <Border Height="1" Margin="10,5" Background="{DynamicResource PanelBrush}"/>
+            <Border Height="1" Margin="10,5" Background="{DynamicResource PanelHoverBrush}"/>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
