@@ -110,6 +110,27 @@
         </Setter.Value>
       </Setter>
     </Style>
+    <!-- etichette al passaggio del mouse: stesso aspetto dei menu, più piccole. i testi lunghi (promemoria, percorsi, appunti) vanno a capo -->
+    <Style TargetType="ToolTip">
+      <Setter Property="Foreground" Value="{DynamicResource FgBrush}"/>
+      <Setter Property="FontFamily" Value="Segoe UI"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="HasDropShadow" Value="False"/>
+      <Setter Property="MaxWidth" Value="340"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToolTip">
+            <Border Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource PanelHoverBrush}" BorderThickness="1" CornerRadius="8" Padding="10,5,10,6">
+              <ContentPresenter>
+                <ContentPresenter.Resources>
+                  <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+                </ContentPresenter.Resources>
+              </ContentPresenter>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <!-- voce del menu: l'icona (facoltativa) sta in Icon; se si può accendere e spegnere ha un interruttore a destra -->
     <Style TargetType="MenuItem">
       <Setter Property="Foreground" Value="{DynamicResource FgBrush}"/>
