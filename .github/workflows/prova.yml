@@ -17,15 +17,12 @@ jobs:
         run: |
           $o = "$pwd\prova-out"; Remove-Item $o -Recurse -Force -ErrorAction Ignore
           New-Item -ItemType Directory $o | Out-Null
-          Copy-Item prova ..\p-new -Recurse; Copy-Item prova ..\p-old -Recurse
+          Copy-Item prova ..\p-new -Recurse
           Remove-Item prova -Recurse
-          git worktree add ..\old origin/main
           dotnet build ..\p-new\prova.csproj -c Release "-p:AppProj=$pwd\yourlittlefriend.csproj" -o ..\b-new 2>&1 | Tee-Object "$o\build.txt" | Select-Object -Last 15
-          dotnet build ..\p-old\prova.csproj -c Release "-p:AppProj=$((Resolve-Path ..\old).Path)\yourlittlefriend.csproj" -o ..\b-old | Select-Object -Last 5
           function Run($exe, $a) { $p = Start-Process $exe $a -PassThru -NoNewWindow; if (-not $p.WaitForExit(120000)) { $p.Kill(); "[$($a[1])] TIMEOUT" >> "$o\log.txt" } }
           Run ..\b-new\prova.exe @($o,'it','it','shots')
           Run ..\b-new\prova.exe @($o,'en','en','shots')
-          1..5 | % { Run ..\b-old\prova.exe @($o,"ram-vecchio",'it','ram'); Run ..\b-new\prova.exe @($o,"ram-nuovo",'it','ram') }
           Get-Content "$o\log.txt"
       - if: always()
         shell: pwsh

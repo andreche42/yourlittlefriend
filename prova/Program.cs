@@ -80,7 +80,7 @@ static class P
     {
         await Task.Delay(2500);
         // uno sfondo chiaro dietro, così si vede se gli angoli sono davvero trasparenti
-        var back = new Window { WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, WindowState = WindowState.Maximized, Background = Brushes.SteelBlue, ShowActivated = false };
+        var back = new Window { WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, Left = 0, Top = 0, Width = SystemParameters.PrimaryScreenWidth, Height = SystemParameters.PrimaryScreenHeight, Background = Brushes.SteelBlue, ShowActivated = false };
         back.Show();
         var w = (MainWindow)app.MainWindow;
         w.Topmost = false; w.Topmost = true;
