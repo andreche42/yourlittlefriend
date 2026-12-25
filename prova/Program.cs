@@ -1,0 +1,151 @@
+using System.Diagnostics;
+using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using YourLittleFriend;
+
+static class P
+{
+    [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, uint d, IntPtr e);
+    const BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+    static string dir = "", tag = "";
+    static int fails; static bool a_veloce => tag.StartsWith("v");
+    static void Log(string s) { Console.WriteLine(s); File.AppendAllText(Path.Combine(dir, "log.txt"), $"[{tag}] {s}\n"); }
+    static void Check(string n, bool ok) { if (!ok) fails++; Log((ok ? "OK   " : "FAIL ") + n); }
+
+    [STAThread]
+    static int Main(string[] a)   // cartella, etichetta, lingua, shots|ram
+    {
+        dir = a[0]; tag = a[1]; Directory.CreateDirectory(dir);
+        var s = Settings.Current;
+        s.Onboarded = true; s.LastVersion = App.Version; s.Language = a[2]; s.Name = "Andre"; s.Theme = "dark"; s.Quiet = false; s.City = "";
+        s.AutoUpdate = false; s.Save();
+        var app = new App();
+        app.InitializeComponent();
+        app.DispatcherUnhandledException += (_, e) => { Check("nessun errore: " + e.Exception, false); e.Handled = true; };
+        app.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(async () =>
+        {
+            try { if (a[3] == "ram") await Ram(app); else await Shots(app); }
+            catch (Exception ex) { Check("script: " + ex, false); Environment.Exit(1); }
+        }));
+        app.Run();
+        Log("uscita, errori: " + fails);
+        return fails;
+    }
+
+    static async Task Move(int x, int y) { SetCursorPos(x - 3, y); await Task.Delay(60); SetCursorPos(x, y); await Task.Delay(250); }
+    static async Task Click(int x, int y, bool right = false)
+    {
+        await Move(x, y);
+        mouse_event(right ? 8u : 2u, 0, 0, 0, 0); await Task.Delay(60); mouse_event(right ? 16u : 4u, 0, 0, 0, 0); await Task.Delay(500);
+    }
+    static (int, int) Mid(FrameworkElement e) { var p = e.PointToScreen(new Point(e.ActualWidth / 2, e.ActualHeight / 2)); return ((int)p.X, (int)p.Y); }
+    static T Get<T>(object o, string n) => (T)o.GetType().GetField(n, F)!.GetValue(o)!;
+    static IEnumerable<DependencyObject> All(DependencyObject d)
+    {
+        yield return d;
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(d); i++) foreach (var x in All(VisualTreeHelper.GetChild(d, i))) yield return x;
+    }
+    static Button Gear(MainWindow w) => All(w).OfType<Button>().First(b => b.Content as string == "⚙");
+
+    static void Screen(string name)
+    {
+        using var b = new System.Drawing.Bitmap((int)SystemParameters.PrimaryScreenWidth, 640);
+        using (var g = System.Drawing.Graphics.FromImage(b)) g.CopyFromScreen(0, 0, 0, 0, b.Size);
+        b.Save(Path.Combine(dir, $"{tag}-{name}.png"));
+    }
+    static void Big(FrameworkElement e, string name)
+    {
+        var r = new RenderTargetBitmap((int)(e.ActualWidth * 2), (int)(e.ActualHeight * 2), 192, 192, PixelFormats.Pbgra32);
+        r.Render(e);
+        var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(r));
+        using var f = File.Create(Path.Combine(dir, $"{tag}-{name}.png")); enc.Save(f);
+    }
+
+    static async Task<ContextMenu> OpenGear(MainWindow w)
+    {
+        await Move((int)SystemParameters.PrimaryScreenWidth / 2, 8);
+        await Task.Delay(1500);
+        var (x, y) = Mid(Gear(w)); await Click(x, y);
+        return (ContextMenu)w.Resources["Menu"];
+    }
+
+    static byte[] Wav(int sec)
+    {
+        int n = 8000 * sec * 2; var ms = new MemoryStream(); var w = new BinaryWriter(ms);
+        w.Write("RIFF"u8); w.Write(36 + n); w.Write("WAVEfmt "u8); w.Write(16); w.Write((short)1); w.Write((short)1); w.Write(8000); w.Write(16000); w.Write((short)2); w.Write((short)16);
+        w.Write("data"u8); w.Write(n); w.Write(new byte[n]); return ms.ToArray();
+    }
+    static BitmapSource Cover(Color c)
+    {
+        var v = new DrawingVisual();
+        using (var d = v.RenderOpen()) { d.DrawRectangle(new SolidColorBrush(c), null, new Rect(0, 0, 200, 200)); d.DrawEllipse(Brushes.White, null, new Point(100, 100), 45, 45); }
+        var r = new RenderTargetBitmap(200, 200, 96, 96, PixelFormats.Pbgra32); r.Render(v); r.Freeze(); return r;
+    }
+    static async Task Shots(App app)
+    {
+        await Task.Delay(2500);
+        var back = new Window { WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, Left = 0, Top = 0, Width = SystemParameters.PrimaryScreenWidth, Height = SystemParameters.PrimaryScreenHeight, Background = Brushes.SteelBlue, ShowActivated = false };
+        back.Show();
+        var w = (MainWindow)app.MainWindow; w.Topmost = false; w.Topmost = true;
+        int cx = (int)SystemParameters.PrimaryScreenWidth / 2;
+        var root = Get<Border>(w, "Root"); var ex = Get<Button>(w, "BExpand"); var grip = Get<Border>(w, "Grip");
+        double H() => root.ActualHeight;
+        async Task Tab(int i) { var (x, y) = Mid(Get<Button>(w, "T" + i)); await Click(x, y); await Task.Delay(1000); }
+        Settings.Current.Theme = "ocean"; Theme.Apply();
+        await Move(cx, 8); await Task.Delay(1500);
+        double small = H();
+        Check("home: niente pulsante né maniglia", !ex.IsVisible && !grip.IsVisible); Screen("home");
+        await Tab(4); double large = H();
+        Check($"calcolatrice: grande ({small:F0} -> {large:F0}), niente pulsante, maniglia sì", large > small + 100 && !ex.IsVisible && grip.IsVisible);
+        var calc = Get<CalcPanel>(w, "CalcBox"); var pad = Get<System.Windows.Controls.Primitives.UniformGrid>(calc, "Keypad");
+        Check("tastiera visibile", pad.IsVisible);
+        foreach (var k in new[] { "7", "+", "8", "=" }) { var (x, y) = Mid(pad.Children.OfType<Button>().First(b => (string)b.Content == k)); await Click(x, y); }
+        Log("7+8 = " + Get<TextBlock>(calc, "Result").Text); Screen("calcolatrice");
+        // la maniglia al minimo: la tastiera deve restare
+        var (gx, gy) = Mid(grip); await Move(gx, gy); mouse_event(2u, 0, 0, 0, 0); await Task.Delay(80);
+        for (int i = 1; i <= 10; i++) { SetCursorPos(gx - 40 * i, gy - 30 * i); await Task.Delay(30); }
+        mouse_event(4u, 0, 0, 0, 0); await Task.Delay(500);
+        await Move(cx, 100); await Task.Delay(300);
+        Check($"calcolatrice al minimo ({root.ActualWidth:F0}x{H():F0}): tastiera ancora lì", pad.IsVisible); Screen("calcolatrice-minima");
+        await Tab(0); Check("tornando alla home si rimpicciolisce", Math.Abs(H() - small) < 1 && !ex.IsVisible && !grip.IsVisible); Screen("home-dopo");
+        foreach (var i in new[] { 1, 2, 3, 5, 6 })
+        {
+            await Tab(i); double h0 = H(); bool vis = ex.IsVisible;
+            var (x, y) = Mid(ex); await Click(x, y); await Task.Delay(1000); double h1 = H(); Screen("grande-" + i);
+            await Tab(0); bool ok0 = Math.Abs(H() - small) < 1 && !ex.IsVisible;
+            Check($"scheda {i}: si ingrandisce ({h0:F0} -> {h1:F0}) e la home torna piccola", vis && h1 > h0 + 50 && ok0);
+        }
+        await Tab(1); { var (x, y) = Mid(ex); await Click(x, y); await Task.Delay(1000); await Click(x, y); await Task.Delay(1000); }
+        // il pulsante si è spostato mentre il pannello cresceva: lo si riprende dov'è
+        if (H() > small + 1) { var (x, y) = Mid(ex); await Click(x, y); await Task.Delay(1000); }
+        Check("chat: si riduce", Math.Abs(H() - small) < 1);
+        // chiudi e riapri sulla calcolatrice
+        await Tab(4); SetCursorPos(cx, 700); await Task.Delay(2500); Check("chiusa", H() < small);
+        await Move(cx, 8); await Task.Delay(2000); Check($"riaperta sulla calcolatrice: grande ({H():F0})", pad.IsVisible && H() > small + 50); Screen("calcolatrice-riaperta");
+        Log("fine, errori: " + fails); Environment.Exit(fails);
+    }
+
+    static double Mb() { GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(); using var p = Process.GetCurrentProcess(); return p.PrivateMemorySize64 / 1048576.0; }
+    static async Task Ram(App app)
+    {
+        await Task.Delay(3000);
+        var w = (MainWindow)app.MainWindow;
+        await Move((int)SystemParameters.PrimaryScreenWidth / 2, 8); await Task.Delay(4000);
+        var a = Mb();
+        var m = await OpenGear(w); await Task.Delay(2000);
+        var b = Mb(); bool open = m.IsOpen;
+        m.IsOpen = false; await Task.Delay(3000);
+        var c = Mb();
+        for (int i = 0; i < 10; i++) { m = await OpenGear(w); m.IsOpen = false; await Task.Delay(200); }
+        await Task.Delay(3000);
+        Log(FormattableString.Invariant($"MB prima {a:F1} | aperto({open}) {b:F1} | chiuso {c:F1} | dopo altre 10 volte {Mb():F1}"));
+        Environment.Exit(0);
+    }
+}
