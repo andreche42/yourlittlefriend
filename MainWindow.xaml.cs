@@ -162,7 +162,7 @@ public partial class MainWindow : Window
     double pos, vel, target, lastTime;
     double ex, exVel, exTarget;   // 0 = pannello normale, 1 = espanso
     bool springOn, bobbing, pressed, dragging, pressOpens, floating, fullBig, gripDown, wikiSearched;
-    bool? expandOverride;         // null = automatico (calcolatrice e wikipedia si espandono da sole); true/false = scelta col pulsante
+    bool? expandOverride;         // null = automatico (vedi WantExpanded); true/false = scelta col pulsante
     Rect closedRect, openRect, expandRect;   // notch/bolla chiusi, pannello normale e pannello espanso, in coordinate della finestra
     NativePoint gripC0;
     double gripW0, gripH0;
@@ -406,12 +406,15 @@ public partial class MainWindow : Window
         CompositionTarget.Rendering += SpringTick;
     }
 
-    // si espande da solo con la calcolatrice (tastierino) e dopo una ricerca su wikipedia; col pulsante lo decidi tu
-    bool WantExpanded => isOpen && (expandOverride ?? (tab == 4 || (tab == 6 && wikiSearched)));
+    // la home resta sempre piccola e la calcolatrice sempre grande (la tastiera nel pannello piccolo non ci sta), quindi lì il pulsante non c'è.
+    // wikipedia si espande da sola dopo una ricerca; nelle altre schede col pulsante lo decidi tu
+    bool CanResize => tab is not (0 or 4);
+    bool WantExpanded => isOpen && (CanResize ? expandOverride ?? (tab == 6 && wikiSearched) : tab == 4);
 
     void UpdateExpand()
     {
         exTarget = WantExpanded ? 1 : 0;
+        BExpand.Visibility = CanResize ? Visibility.Visible : Visibility.Collapsed;
         ExpandIcon.Data = Geometry.Parse(exTarget == 1 ? "M6,2 V6 H2 M10,2 V6 H14 M14,10 H10 V14 M2,10 H6 V14" : "M2,6 V2 H6 M10,2 H14 V6 M14,10 V14 H10 M6,14 H2 V10");
         if (Math.Abs(ex - exTarget) > .001 || Math.Abs(exVel) > .02) StartSpring();
     }
