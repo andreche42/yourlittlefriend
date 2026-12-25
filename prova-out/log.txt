@@ -10,7 +10,8 @@
 [it] OK   impostazioni si aprono
 [it] OK   riporta in posizione non dà errori
 [it] OK   elenco lingue aperto
-[it] lingue: altezza 556, larghezza 114.13000000000001
+[it] lingue: altezza 428, larghezza 114.13000000000001
+[it] OK   la rotella scorre l'elenco
 [it] lingua scelta: Francese ▾
 [it] uscita, errori: 0
 [en] OK   clic sull'ingranaggio apre il menu
@@ -25,6 +26,7 @@
 [en] OK   impostazioni si aprono
 [en] OK   riporta in posizione non dà errori
 [en] OK   elenco lingue aperto
-[en] lingue: altezza 556, larghezza 137.53333333333336
+[en] lingue: altezza 428, larghezza 137.53333333333336
+[en] OK   la rotella scorre l'elenco
 [en] lingua scelta: French ▾
 [en] uscita, errori: 0
