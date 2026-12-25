@@ -277,6 +277,15 @@
   .xmas-btn[aria-pressed="true"]{background:#fff6e8;color:#0b2e1f}
   @media (max-width:560px){.xmas-card{padding:30px 24px;gap:26px}}
 
+
+  /* ---------- Novità v2.1.0: restyling ---------- */
+  .v21-badge{font-family:"Nunito",system-ui,sans-serif;display:block;width:max-content;margin:0 auto 14px;background:var(--accent);color:#fff;font-weight:900;font-size:.92rem;padding:7px 18px;border-radius:999px;box-shadow:0 8px 20px rgba(58,107,255,.35)}
+  .v21-card{background:var(--card);border:2px solid var(--line);border-radius:36px;box-shadow:var(--shadow);padding:38px 40px}
+  .v21-points{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;font-weight:800;line-height:1.55;color:var(--dim)}
+  .v21-points li{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:13px 17px}
+  .v21-points strong{color:var(--ink)}
+  @media (max-width:560px){.v21-card{padding:30px 24px}}
+
   /* ---------- RAM: sezione tutta sua ---------- */
   .ram-card{
     background:var(--card);border:2px solid var(--line);border-radius:36px;
@@ -588,6 +597,25 @@
     </div>
   </section>
 
+
+  <!-- Novità v2.1.0: restyling, solo cose vere dai commit del 25 dicembre 2026 -->
+  <section aria-labelledby="v21-title">
+    <span class="v21-badge" data-i18n="v21Badge">Novità · v2.1.0</span>
+    <h2 id="v21-title" data-i18n="v21Title">nuovo look, più leggero ✨</h2>
+    <p class="section-sub" data-i18n="v21Sub">La versione 2.1.0 ridisegna menu e controlli e sistema home e calcolatrice.</p>
+    <div class="v21-card">
+      <ul class="v21-points">
+        <li data-i18n="v21Point1">⚙️ <strong>Impostazioni divise in sezioni</strong>, più facili da trovare</li>
+        <li data-i18n="v21Point2">🪶 <strong>Programma più leggero</strong> di prima</li>
+        <li data-i18n="v21Point3">💾 <strong>Avviso per le modifiche non salvate</strong>, così non le perdi</li>
+        <li data-i18n="v21Point4">🎨 <strong>Menu dell'ingranaggio ridisegnato</strong> con i colori del tema</li>
+        <li data-i18n="v21Point5">🎵 <strong>Controlli della musica ridisegnati</strong>, con il play in evidenza</li>
+        <li data-i18n="v21Point6">🏷️ <strong>Etichette al passaggio del mouse</strong> nello stile dei menu</li>
+        <li data-i18n="v21Point7">🏠 <strong>La home non si ingrandisce più</strong> e la <strong>calcolatrice resta sempre grande</strong></li>
+      </ul>
+    </div>
+  </section>
+
   <!-- RAM: una parte tutta sua -->
   <section aria-labelledby="ram-title">
     <h2 id="ram-title" data-i18n="ramTitle">leggerissimo sulla RAM</h2>
@@ -799,6 +827,16 @@
       xmasPoint4: "🔕 Il cappellino sparisce quando c'è “non disturbare” e compare o sparisce subito quando cambi tema dalle impostazioni",
       xmasBtn: "Prova il tema Natale qui sul sito",
       xmasBtnOn: "Tema Natale attivo 🎄",
+      v21Badge: "Novità · v2.1.0",
+      v21Title: "nuovo look, più leggero ✨",
+      v21Sub: "La versione 2.1.0 ridisegna menu e controlli e sistema home e calcolatrice.",
+      v21Point1: "⚙️ <strong>Impostazioni divise in sezioni</strong>, più facili da trovare",
+      v21Point2: "🪶 <strong>Programma più leggero</strong> di prima",
+      v21Point3: "💾 <strong>Avviso per le modifiche non salvate</strong>, così non le perdi",
+      v21Point4: "🎨 <strong>Menu dell'ingranaggio ridisegnato</strong> con i colori del tema",
+      v21Point5: "🎵 <strong>Controlli della musica ridisegnati</strong>, con il play in evidenza",
+      v21Point6: "🏷️ <strong>Etichette al passaggio del mouse</strong> nello stile dei menu",
+      v21Point7: "🏠 <strong>La home non si ingrandisce più</strong> e la <strong>calcolatrice resta sempre grande</strong>",
       featuresTitle: "cosa sa fare",
       featuresSub: "Le funzioni principali stanno tutte in quel piccolo notch: home con la musica integrata, chat IA, calcolatrice e portafile con appunti.",
       f1t: "la home, con la musica dentro",
@@ -886,6 +924,16 @@
       xmasPoint4: "🔕 The hat hides when “do not disturb” is on, and appears or disappears at once when you change theme in Settings",
       xmasBtn: "Try the Christmas theme on this site",
       xmasBtnOn: "Christmas theme on 🎄",
+      v21Badge: "New · v2.1.0",
+      v21Title: "a fresh look, even lighter ✨",
+      v21Sub: "Version 2.1.0 redesigns the menus and controls, and fixes the home and calculator sizes.",
+      v21Point1: "⚙️ <strong>Settings split into sections</strong>, easier to find your way around",
+      v21Point2: "🪶 <strong>A lighter program</strong> than before",
+      v21Point3: "💾 <strong>A warning for unsaved changes</strong>, so you don't lose them",
+      v21Point4: "🎨 <strong>The gear menu redesigned</strong> in the theme's colors",
+      v21Point5: "🎵 <strong>Music controls redesigned</strong>, with play standing out",
+      v21Point6: "🏷️ <strong>Hover labels</strong> in the same style as the menus",
+      v21Point7: "🏠 <strong>The home no longer grows</strong>, and the <strong>calculator always stays big</strong>",
       featuresTitle: "what it can do",
       featuresSub: "The main features all live in that little notch: home with built-in music, AI chat, calculator and a file shelf with notes.",
       f1t: "the home, with music inside",
@@ -1193,6 +1241,13 @@
        un po' a destra, una dopo l'altra */
     document.querySelectorAll('.ram-card').forEach(function (el) { tag(el, 'zoom', 80); });
     document.querySelectorAll('.xmas-card').forEach(function (el) { tag(el, 'zoom', 80); });
+    document.querySelectorAll('.v21-card').forEach(function (el) { tag(el, 'zoom', 80); });
+    /* le tab delle novità v2.1.0: badge e ogni punto salgono a cascata,
+       inclinati un po' a sinistra e un po' a destra come le schede */
+    document.querySelectorAll('.v21-badge').forEach(function (el) { tag(el, 'rise-soft', 0); });
+    document.querySelectorAll('.v21-points li').forEach(function (el, i) {
+      tag(el, i % 2 ? 'rise-r' : 'rise-l', 160 + i * 90);
+    });
     document.querySelectorAll('.feature').forEach(function (el, i) {
       tag(el, i % 2 ? 'rise-r' : 'rise-l', i * 90);
     });
