@@ -1,6 +1,6 @@
   Determining projects to restore...
-  Restored D:\a\yourlittlefriend\yourlittlefriend\yourlittlefriend.csproj (in 12.31 sec).
-  Restored D:\a\yourlittlefriend\p-new\prova.csproj (in 12.31 sec).
+  Restored D:\a\yourlittlefriend\p-new\prova.csproj (in 7.82 sec).
+  Restored D:\a\yourlittlefriend\yourlittlefriend\yourlittlefriend.csproj (in 7.82 sec).
   yourlittlefriend -> D:\a\yourlittlefriend\b-new\YourLittleFriend.dll
   prova -> D:\a\yourlittlefriend\b-new\prova.dll
 
@@ -8,4 +8,4 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:25.73
+Time Elapsed 00:00:19.83

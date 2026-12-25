@@ -3,7 +3,7 @@
 [it] sessione: Brano Uno - Prova
 [it] tasti: Pause | Brano Uno - Prova
 [it] OK   pausa ricevuta
-[it] OK   l'icona diventa play
+[it] FAIL l'icona diventa play
 [it] tasti: Pause,Play | Brano Uno - Prova
 [it] OK   play ricevuto
 [it] FAIL l'icona torna pausa
@@ -11,4 +11,4 @@
 [it] OK   successivo
 [it] tasti: Pause,Play,Next,Previous | Brano Uno - Prova
 [it] OK   precedente
-[it] fine, errori: 1
+[it] fine, errori: 2
