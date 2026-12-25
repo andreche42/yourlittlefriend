@@ -37,7 +37,7 @@ static class P {
     { var m=new Mascot(); var w=new Window{Content=m,Width=200,Height=200}; w.Show(); var sc=(ScaleTransform)m.FindName("EyeSc"); double min=1; int blinks=0; bool c=false; var t0=DateTime.UtcNow; while((DateTime.UtcNow-t0).TotalSeconds<11){ await Task.Delay(8); var y=sc.ScaleY; min=Math.Min(min,y); if(y<.6&&!c){c=true;blinks++;} if(y>.95)c=false; } Ok(blinks is 2 or 3 or 4,$"sbatte gli occhi: {blinks} volte in 11 s, min {min:0.00}"); w.Close(); }
     { var (w,t)=await Open(); F<TextBox>(w,"NameIn").Text="Q"; App.Quit(); await Task.Delay(700); Ok(t.IsCompleted,"uscita dall'app con modifiche: non si blocca"); }
   }
-  [STAThread] static int Main(string[] a){ shots=a[0]; Directory.CreateDirectory(shots); var app=new App(); app.InitializeComponent(); app.ShutdownMode=ShutdownMode.OnExplicitShutdown; Theme.Apply();
+  [STAThread] static int Main(string[] a){ shots=a[0]; Directory.CreateDirectory(shots); var app=new App(); app.InitializeComponent(); app.ShutdownMode=ShutdownMode.OnExplicitShutdown; var s0=Settings.Current; s0.Onboarded=true; s0.Name="Prova"; s0.LastVersion=App.Version; s0.AutoUpdate=false; Theme.Apply();
     var d=Dispatcher.CurrentDispatcher; SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(d));
     _=d.BeginInvoke(async()=>{ try{ await Run(); }catch(Exception e){ Console.WriteLine("FAIL "+e); bad++; } Console.WriteLine($"falliti: {bad}"); Console.Out.Flush(); Environment.Exit(bad>0?1:0); });
     Dispatcher.Run(); Thread.Sleep(3000); return bad; }
