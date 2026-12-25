@@ -1,16 +1,86 @@
-[it] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 3
-[it] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 3
-[it] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 4
-[it] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 4
-[it] OK   all'inizio mostra pausa
-[it] tasti: Pause | Brano Uno - Prova | windows dice Paused, lettore Paused, icona play, tentativi copertina 4
-[it] OK   pausa ricevuta
-[it] OK   l'icona diventa play
-[it] tasti: Pause,Play | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 4
-[it] OK   play ricevuto
-[it] OK   l'icona torna pausa
-[it] tasti: Pause,Play,Next | Brano Due - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 2
-[it] OK   successivo
-[it] tasti: Pause,Play,Next,Previous | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 2
-[it] OK   precedente
-[it] fine, errori: 0
+[f1] OK   pulsanti dentro il pannello
+[f1] larghezza titolo 280
+[f1] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 2
+[f1] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 3
+[f1] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 3
+[f1] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 4
+[f1] OK   all'inizio mostra pausa
+[f1] tasti: Pause | Brano Uno - Prova | windows dice Paused, lettore Paused, icona play, tentativi copertina 4
+[f1] OK   pausa ricevuta
+[f1] OK   l'icona diventa play
+[f1] tasti: Pause,Play | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 4
+[f1] OK   play ricevuto
+[f1] OK   l'icona torna pausa
+[f1] tasti: Pause,Play,Next | Brano Due - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 1
+[f1] OK   successivo
+[f1] tasti: Pause,Play,Next,Previous | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 1
+[f1] OK   precedente
+[f1] fine, errori: 0
+[v1] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 2
+[v1] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 3
+[v1] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 3
+[v1] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 4
+[v1] OK   all'inizio mostra pausa
+[v1] tasti: Pause | Brano Uno - Prova | windows dice Paused, lettore Paused, icona play, tentativi copertina 4
+[v1] OK   pausa ricevuta
+[v1] OK   l'icona diventa play
+[v1] tasti: Pause,Play | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 4
+[v1] OK   play ricevuto
+[v1] OK   l'icona torna pausa
+[v1] tasti: Pause,Play,Next | Brano Due - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 1
+[v1] OK   successivo
+[v1] tasti: Pause,Play,Next,Previous | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 1
+[v1] OK   precedente
+[v1] fine, errori: 0
+[f2] OK   pulsanti dentro il pannello
+[f2] larghezza titolo 280
+[f2] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 2
+[f2] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 3
+[f2] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 3
+[f2] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 4
+[f2] OK   all'inizio mostra pausa
+[f2] tasti: Pause | Brano Uno - Prova | windows dice Paused, lettore Paused, icona play, tentativi copertina 4
+[f2] OK   pausa ricevuta
+[f2] OK   l'icona diventa play
+[f2] tasti: Pause,Play | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 4
+[f2] OK   play ricevuto
+[f2] OK   l'icona torna pausa
+[f2] tasti: Pause,Play,Next | Brano Due - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 1
+[f2] OK   successivo
+[f2] tasti: Pause,Play,Next,Previous | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 1
+[f2] OK   precedente
+[f2] fine, errori: 0
+[v2] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 2
+[v2] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 3
+[v2] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 3
+[v2] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 4
+[v2] OK   all'inizio mostra pausa
+[v2] tasti: Pause | Brano Uno - Prova | windows dice Paused, lettore Paused, icona play, tentativi copertina 4
+[v2] OK   pausa ricevuta
+[v2] OK   l'icona diventa play
+[v2] tasti: Pause,Play | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 4
+[v2] OK   play ricevuto
+[v2] OK   l'icona torna pausa
+[v2] tasti: Pause,Play,Next | Brano Due - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 1
+[v2] OK   successivo
+[v2] tasti: Pause,Play,Next,Previous | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 1
+[v2] OK   precedente
+[v2] fine, errori: 0
+[f3] OK   pulsanti dentro il pannello
+[f3] larghezza titolo 280
+[f3] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 2
+[f3] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 3
+[f3] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 3
+[f3] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 4
+[f3] OK   all'inizio mostra pausa
+[f3] tasti: Pause | Brano Uno - Prova | windows dice Paused, lettore Paused, icona play, tentativi copertina 4
+[f3] OK   pausa ricevuta
+[f3] OK   l'icona diventa play
+[f3] tasti: Pause,Play | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 4
+[f3] OK   play ricevuto
+[f3] OK   l'icona torna pausa
+[f3] tasti: Pause,Play,Next | Brano Due - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 1
+[f3] OK   successivo
+[f3] tasti: Pause,Play,Next,Previous | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 1
+[f3] OK   precedente
+[f3] fine, errori: 0
