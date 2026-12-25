@@ -1,0 +1,32 @@
+[it] FAIL script: System.InvalidOperationException: Cannot show Window when ShowActivated is false and WindowState is set to Maximized.
+   at System.Windows.Window.VerifyConsistencyWithShowActivated()
+   at System.Windows.Window.CoerceVisibility(DependencyObject d, Object value)
+   at System.Windows.DependencyObject.ProcessCoerceValue(DependencyProperty dp, PropertyMetadata metadata, EntryIndex& entryIndex, Int32& targetIndex, EffectiveValueEntry& newEntry, EffectiveValueEntry& oldEntry, Object& oldValue, Object baseValue, Object controlValue, CoerceValueCallback coerceValueCallback, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, Boolean skipBaseValueChecks)
+   at System.Windows.DependencyObject.UpdateEffectiveValue(EntryIndex entryIndex, DependencyProperty dp, PropertyMetadata metadata, EffectiveValueEntry oldEntry, EffectiveValueEntry& newEntry, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType)
+   at System.Windows.DependencyObject.SetValueCommon(DependencyProperty dp, Object value, PropertyMetadata metadata, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType, Boolean isInternal)
+   at System.Windows.DependencyObject.SetValue(DependencyProperty dp, Object value)
+   at System.Windows.Window.UpdateVisibilityProperty(Visibility value)
+   at System.Windows.Window.Show()
+   at P.Shots(App app) in D:\a\yourlittlefriend\p-new\Program.cs:line 84
+   at P.<>c__DisplayClass8_0.<<Main>b__1>d.MoveNext() in D:\a\yourlittlefriend\p-new\Program.cs:line 34
+[en] FAIL script: System.InvalidOperationException: Cannot show Window when ShowActivated is false and WindowState is set to Maximized.
+   at System.Windows.Window.VerifyConsistencyWithShowActivated()
+   at System.Windows.Window.CoerceVisibility(DependencyObject d, Object value)
+   at System.Windows.DependencyObject.ProcessCoerceValue(DependencyProperty dp, PropertyMetadata metadata, EntryIndex& entryIndex, Int32& targetIndex, EffectiveValueEntry& newEntry, EffectiveValueEntry& oldEntry, Object& oldValue, Object baseValue, Object controlValue, CoerceValueCallback coerceValueCallback, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, Boolean skipBaseValueChecks)
+   at System.Windows.DependencyObject.UpdateEffectiveValue(EntryIndex entryIndex, DependencyProperty dp, PropertyMetadata metadata, EffectiveValueEntry oldEntry, EffectiveValueEntry& newEntry, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType)
+   at System.Windows.DependencyObject.SetValueCommon(DependencyProperty dp, Object value, PropertyMetadata metadata, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType, Boolean isInternal)
+   at System.Windows.DependencyObject.SetValue(DependencyProperty dp, Object value)
+   at System.Windows.Window.UpdateVisibilityProperty(Visibility value)
+   at System.Windows.Window.Show()
+   at P.Shots(App app) in D:\a\yourlittlefriend\p-new\Program.cs:line 84
+   at P.<>c__DisplayClass8_0.<<Main>b__1>d.MoveNext() in D:\a\yourlittlefriend\p-new\Program.cs:line 34
+[ram-vecchio] MB prima 51.6 | aperto(True) 42.7 | chiuso 47.9 | dopo altre 10 volte 44.2
+[ram-nuovo] MB prima 49.2 | aperto(True) 42.3 | chiuso 40.8 | dopo altre 10 volte 43.4
+[ram-vecchio] MB prima 50.0 | aperto(True) 45.3 | chiuso 41.5 | dopo altre 10 volte 42.9
+[ram-nuovo] MB prima 48.8 | aperto(True) 43.8 | chiuso 41.7 | dopo altre 10 volte 41.8
+[ram-vecchio] MB prima 48.5 | aperto(True) 41.4 | chiuso 43.6 | dopo altre 10 volte 40.2
+[ram-nuovo] MB prima 50.2 | aperto(True) 42.4 | chiuso 40.8 | dopo altre 10 volte 39.8
+[ram-vecchio] MB prima 47.8 | aperto(True) 45.2 | chiuso 42.8 | dopo altre 10 volte 41.4
+[ram-nuovo] MB prima 48.7 | aperto(True) 44.0 | chiuso 41.9 | dopo altre 10 volte 39.7
+[ram-vecchio] MB prima 48.6 | aperto(True) 42.2 | chiuso 43.7 | dopo altre 10 volte 41.1
+[ram-nuovo] MB prima 48.2 | aperto(True) 43.9 | chiuso 43.2 | dopo altre 10 volte 42.2
