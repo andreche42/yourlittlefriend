@@ -119,26 +119,28 @@ static class P
         }
         Check("pulsanti dentro il pannello", next.TranslatePoint(new Point(next.ActualWidth, 0), panel).X <= panel.ActualWidth);
         Log($"larghezza titolo {song.ActualWidth}");
-        // comandi: una sessione multimediale vera di windows, con due brani
-        var list = new Windows.Media.Playback.MediaPlaybackList();
-        foreach (var t in new[] { "Uno", "Due" })
+        // comandi: una sessione multimediale vera di windows che annota i tasti ricevuti
+        using var mp = new Windows.Media.Playback.MediaPlayer(); mp.CommandManager.IsEnabled = false;
+        var tc = mp.SystemMediaTransportControls; tc.IsEnabled = tc.IsPlayEnabled = tc.IsPauseEnabled = tc.IsNextEnabled = tc.IsPreviousEnabled = true;
+        var got = new List<string>();
+        void Title(string t) { var d = tc.DisplayUpdater; d.Type = Windows.Media.MediaPlaybackType.Music; d.MusicProperties.Title = t; d.MusicProperties.Artist = "Prova"; d.Update(); }
+        tc.ButtonPressed += (_, e) =>
         {
-            var f = Path.Combine(Path.GetTempPath(), t + ".wav"); File.WriteAllBytes(f, Wav(120));
-            var it = new Windows.Media.Playback.MediaPlaybackItem(Windows.Media.Core.MediaSource.CreateFromUri(new Uri(f)));
-            var dp = it.GetDisplayProperties(); dp.Type = Windows.Media.MediaPlaybackType.Music; dp.MusicProperties.Title = "Brano " + t; dp.MusicProperties.Artist = "Prova"; it.ApplyDisplayProperties(dp);
-            list.Items.Add(it);
-        }
-        using var mp = new Windows.Media.Playback.MediaPlayer { Source = list };
-        mp.MediaFailed += (_, e) => Log("lettore: " + e.Error + " " + e.ErrorMessage);
-        mp.Play(); await Task.Delay(8000);
-        Log($"sessione: titolo '{song.Text}', stato {mp.PlaybackSession.PlaybackState}");
-        if (!song.Text.StartsWith("Brano")) { Log("nessuna sessione vera sul pc di prova: comandi non provati"); Environment.Exit(0); }
-        async Task Press(Button b) { await Move(cx, 8); await Task.Delay(900); var (x, y) = Mid(b); await Click(x, y); await Task.Delay(3500); }
+            lock (got) got.Add(e.Button.ToString());
+            if (e.Button == Windows.Media.SystemMediaTransportControlsButton.Pause) tc.PlaybackStatus = Windows.Media.MediaPlaybackStatus.Paused;
+            if (e.Button == Windows.Media.SystemMediaTransportControlsButton.Play) tc.PlaybackStatus = Windows.Media.MediaPlaybackStatus.Playing;
+            if (e.Button == Windows.Media.SystemMediaTransportControlsButton.Next) Title("Brano Due");
+            if (e.Button == Windows.Media.SystemMediaTransportControlsButton.Previous) Title("Brano Uno");
+        };
+        Title("Brano Uno"); tc.PlaybackStatus = Windows.Media.MediaPlaybackStatus.Playing;
+        await Task.Delay(7000);
+        Log("sessione: " + song.Text);
+        async Task Press(Button b) { await Move(cx, 8); await Task.Delay(900); var (x, y) = Mid(b); await Click(x, y); await Task.Delay(4000); Log("tasti: " + string.Join(",", got) + " | " + song.Text); }
         var pausa = icon.Data.ToString();
-        await Press(play); Check("pausa ferma la musica", mp.PlaybackSession.PlaybackState == Windows.Media.Playback.MediaPlaybackState.Paused); Check("l'icona diventa play", icon.Data.ToString() != pausa); Screen("vera-in-pausa");
-        await Press(play); Check("play riparte", mp.PlaybackSession.PlaybackState == Windows.Media.Playback.MediaPlaybackState.Playing); Check("l'icona torna pausa", icon.Data.ToString() == pausa);
-        await Press(next); Check("successivo: " + song.Text, song.Text.StartsWith("Brano Due"));
-        await Press(prev); Check("precedente: " + song.Text, song.Text.StartsWith("Brano Uno"));
+        await Press(play); Check("pausa ricevuta", got.LastOrDefault() == "Pause"); Check("l'icona diventa play", icon.Data.ToString() != pausa); Screen("vera-in-pausa");
+        await Press(play); Check("play ricevuto", got.LastOrDefault() == "Play"); Check("l'icona torna pausa", icon.Data.ToString() == pausa);
+        await Press(next); Check("successivo", got.LastOrDefault() == "Next" && song.Text.StartsWith("Brano Due"));
+        await Press(prev); Check("precedente", got.LastOrDefault() == "Previous" && song.Text.StartsWith("Brano Uno"));
         Log("fine, errori: " + fails); Environment.Exit(fails);
     }
 
