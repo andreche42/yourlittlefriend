@@ -1,14 +1,16 @@
-[it] OK   pulsanti dentro il pannello
-[it] larghezza titolo 280
-[it] sessione: Brano Uno - Prova
-[it] tasti: Pause | Brano Uno - Prova
+[it] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 3
+[it] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 3
+[it] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 4
+[it] tasti:  | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 4
+[it] OK   all'inizio mostra pausa
+[it] tasti: Pause | Brano Uno - Prova | windows dice Paused, lettore Paused, icona play, tentativi copertina 4
 [it] OK   pausa ricevuta
-[it] FAIL l'icona diventa play
-[it] tasti: Pause,Play | Brano Uno - Prova
+[it] OK   l'icona diventa play
+[it] tasti: Pause,Play | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 4
 [it] OK   play ricevuto
-[it] FAIL l'icona torna pausa
-[it] tasti: Pause,Play,Next | Brano Due - Prova
+[it] OK   l'icona torna pausa
+[it] tasti: Pause,Play,Next | Brano Due - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 2
 [it] OK   successivo
-[it] tasti: Pause,Play,Next,Previous | Brano Uno - Prova
+[it] tasti: Pause,Play,Next,Previous | Brano Uno - Prova | windows dice Playing, lettore Playing, icona pausa, tentativi copertina 2
 [it] OK   precedente
-[it] fine, errori: 2
+[it] fine, errori: 0
