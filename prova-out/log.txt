@@ -1,10 +1,14 @@
 [it] OK   pulsanti dentro il pannello
 [it] larghezza titolo 280
-[it] sessione: titolo 'Brano Due - Prova', stato Paused
-[it] OK   pausa ferma la musica
-[it] FAIL l'icona diventa play
-[it] FAIL play riparte
-[it] OK   l'icona torna pausa
-[it] OK   successivo: Brano Due - Prova
-[it] FAIL precedente: Brano Due - Prova
-[it] fine, errori: 3
+[it] sessione: Brano Uno - Prova
+[it] tasti: Pause | Brano Uno - Prova
+[it] OK   pausa ricevuta
+[it] OK   l'icona diventa play
+[it] tasti: Pause,Play | Brano Uno - Prova
+[it] OK   play ricevuto
+[it] FAIL l'icona torna pausa
+[it] tasti: Pause,Play,Next | Brano Due - Prova
+[it] OK   successivo
+[it] tasti: Pause,Play,Next,Previous | Brano Uno - Prova
+[it] OK   precedente
+[it] fine, errori: 1
