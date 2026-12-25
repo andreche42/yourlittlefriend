@@ -1,9 +1,10 @@
+param([string]$only)
 $ErrorActionPreference = 'Stop'
 $root = (Get-Location).Path
 $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 $dir = "$env:APPDATA\yourlittlefriend"; New-Item -ItemType Directory -Force $dir | Out-Null
 $out = [System.Collections.Generic.List[string]]::new()
-$out.Add("cores=$env:NUMBER_OF_PROCESSORS ram measured after ~95s, cpu = % of ONE core over 30s")
+$out.Add("cores=$env:NUMBER_OF_PROCESSORS ram measured after ~75s, cpu = % of ONE core over 20s")
 
 function Edit($f, $from, $to) {
   $t = [IO.File]::ReadAllText($f); if (-not $t.Contains($from)) { throw "pattern missing in $f : $from" }
@@ -34,15 +35,15 @@ function Measure-App($exe, $style) {
   $p = Start-Process $exe -PassThru
   $start = $null
   while ($sw.Elapsed.TotalSeconds -lt 30) { $p.Refresh(); if ($p.HasExited) { return "EXITED $($p.ExitCode)" }; if ($p.MainWindowHandle -ne 0) { $start = $sw.ElapsedMilliseconds; break }; Start-Sleep -Milliseconds 20 }
-  Start-Sleep 95; $p.Refresh(); if ($p.HasExited) { return "EXITED late" }
-  $c0 = $p.TotalProcessorTime.TotalMilliseconds; $t = [Diagnostics.Stopwatch]::StartNew(); Start-Sleep 30
+  Start-Sleep 75; $p.Refresh(); if ($p.HasExited) { return "EXITED late" }
+  $c0 = $p.TotalProcessorTime.TotalMilliseconds; $t = [Diagnostics.Stopwatch]::StartNew(); Start-Sleep 20
   $p.Refresh(); $cpu = ($p.TotalProcessorTime.TotalMilliseconds - $c0) / $t.ElapsedMilliseconds * 100
   $pws = (Get-CimInstance Win32_PerfFormattedData_PerfProc_Process -Filter "IDProcess=$($p.Id)").WorkingSetPrivate / 1MB
   $r = 'win {0}ms cpu {1:n1}% ws {2:n0} privws {3:n0} commit {4:n0} threads {5}' -f $start, $cpu, ($p.WorkingSet64/1MB), $pws, ($p.PrivateMemorySize64/1MB), $p.Threads.Count
   Stop-Process $p -Force; Start-Sleep 2; $r
 }
 $tmp = "$env:RUNNER_TEMP\v"
-foreach ($n in $variants.Keys) {
+foreach ($n in @('base', $only)) {
   try {
     $v = $variants[$n]; $w = "$tmp\$n"
     New-Item -ItemType Directory -Force $w | Out-Null
@@ -56,8 +57,8 @@ foreach ($n in $variants.Keys) {
     & $iscc /Q "/DAppVersion=2.0.0" "$w\installer\yourlittlefriend.iss" | Out-Host
     $ins = (Get-ChildItem "$w\dist\*.exe")[0].Length / 1MB
     $out.Add(('{0}: disk {1:n1}MB installer {2:n1}MB | {3}' -f $n, $pub, $ins, (Measure-App "$w\publish\YourLittleFriend.exe" 'notch')))
-    if ($n -in 'base','fps30','combo') { $out.Add("$n warm-start+bubble: " + (Measure-App "$w\publish\YourLittleFriend.exe" 'bubble')) }
-    if ($n -eq 'base') {
+    if ($only -in 'fps30','combo') { $out.Add("$n warm-start+bubble: " + (Measure-App "$w\publish\YourLittleFriend.exe" 'bubble')) }
+    if ($n -eq 'base' -and $only -eq 'lang') {
       $a2 = $a | Where-Object { $_ -ne '-p:PublishSingleFile=true' }; $a2[$a2.IndexOf("$w\publish")] = "$w\loose"
       & dotnet @a2 | Out-Host
       $out.Add('biggest: ' + ((Get-ChildItem "$w\loose" -Recurse -File | Sort-Object Length -Desc | Select-Object -First 14 | ForEach-Object { '{0} {1:n1}' -f $_.Name, ($_.Length/1MB) }) -join ', '))
@@ -66,4 +67,4 @@ foreach ($n in $variants.Keys) {
   $out[-1] | Out-Host
 }
 $all = ($out -join "`n"); $all | Out-Host
-Write-Output ("::notice title=bench::" + $all.Replace('%', '%25').Replace("`r", '').Replace("`n", '%0A'))
+Write-Output ("::notice title=bench-$only::" + $all.Replace('%', '%25').Replace("`r", '').Replace("`n", '%0A'))

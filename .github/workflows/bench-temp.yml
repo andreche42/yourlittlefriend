@@ -12,6 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         rep: [1, 2]
+        variant: [blink, fps30, sensors, lang, gc, r2r, shared, net10, combo]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -20,4 +21,4 @@ jobs:
             8.0.x
             10.0.x
       - shell: pwsh
-        run: ./bench/bench.ps1
+        run: ./bench/bench.ps1 ${{ matrix.variant }}
