@@ -208,8 +208,8 @@ static class P
     static async Task K(params byte[] ks) { foreach (var k in ks) keybd_event(k, 0, 0, 0); foreach (var k in ks.Reverse()) keybd_event(k, 0, 2, 0); await Task.Delay(1500); }
     static async Task Toast3(MainWindow m)
     {
-        await K(0x5B, 0x4E); await K(0x20); Shot("t0"); await K(0x1B);
-        async Task One(string n, params string[] ids) { foreach (var i in ids) Trophies.Add(i, 100); await Task.Delay(2600); Shot(n); await Task.Delay(7000); }
+        await K(0x5B, 0x4E); SetCursorPos(982, 388); await Task.Delay(400); mouse_event(2, 0, 0, 0, 0); mouse_event(4, 0, 0, 0, 0); await Task.Delay(1200); Shot("t0"); SetCursorPos(300, 500); await K(0x1B);
+        async Task One(string n, params string[] ids) { foreach (var i in ids) Trophies.Add(i, 100); await Task.Delay(3400); Shot(n); await Task.Delay(7000); }
         await One("t1", "stylist"); await One("t2", "six7"); await One("t3", "math", "snow", "dj");
         await K(0x5B, 0x4E); Shot("t4");
     }
