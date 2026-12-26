@@ -155,7 +155,7 @@ public partial class CalcPanel : UserControl
             ans = v;
             items.Insert(0, new CalcEntry(t, r));
             if (items.Count > Max) items.RemoveRange(Max, items.Count - Max);
-            try { Directory.CreateDirectory(Settings.Dir); File.WriteAllText(FilePath, JsonSerializer.Serialize(items)); } catch { }
+            Settings.Write(FilePath, JsonSerializer.Serialize(items));
             RenderHistory();
             quiet = true;
             Input.Clear();
@@ -163,6 +163,8 @@ public partial class CalcPanel : UserControl
             Result.Text = "= " + r;
             Result.SetResourceReference(TextBlock.ForegroundProperty, "FgBrush");
             if (Calc.IsSpecial(v)) Easter?.Invoke();
+            Trophies.Add("math");
+            if (Calc.IsSpecial(v) && Math.Round(v) is 67 or 69) Trophies.Add("six7");
         }
         catch
         {

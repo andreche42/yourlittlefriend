@@ -26,7 +26,31 @@ public partial class Mascot : UserControl
     }
 
     // dopo aver cambiato tema dalle impostazioni: il cappellino di Natale compare o sparisce subito
-    public void RefreshLook() => XmasHat.Visibility = Theme.HatOn && !quiet ? Visibility.Visible : Visibility.Collapsed;
+    public void RefreshLook()
+    {
+        XmasHat.Visibility = Theme.HatOn && !quiet ? Visibility.Visible : Visibility.Collapsed;
+        ApplyGear();
+    }
+
+    // l'accessorio vinto con un trofeo. se il meteo o il Natale vogliono lo stesso posto, vincono loro
+    string gear = "";
+    void ApplyGear()
+    {
+        var id = Gear.Worn;
+        if (id != gear)
+        {
+            gear = id;
+            GearBox.Children.Clear();
+            foreach (var el in Gear.Draw(id)) GearBox.Children.Add(el);
+        }
+        FrameworkElement[] rivals = Gear.Spot(id) switch
+        {
+            GearSpot.Eyes => new FrameworkElement[] { Shades },
+            GearSpot.Neck => new FrameworkElement[] { Scarf },
+            _ => new FrameworkElement[] { XmasHat, Umbrella }
+        };
+        GearBox.Visibility = id != "" && !quiet && rivals.All(r => r.Visibility != Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     // riporta l'omino al centro, subito
     public void Home()
@@ -380,6 +404,7 @@ public partial class Mascot : UserControl
         Shades.Visibility = weather == WeatherMood.Sun || cool ? Visibility.Visible : Visibility.Collapsed;
         Umbrella.Visibility = RainDrops.Visibility = rain ? Visibility.Visible : Visibility.Collapsed;
         Scarf.Visibility = weather == WeatherMood.Snow ? Visibility.Visible : Visibility.Collapsed;
+        ApplyGear();
         Sweat.Visibility = storm ? Visibility.Visible : Visibility.Collapsed;
         Zzz.Visibility = night ? Visibility.Visible : Visibility.Collapsed;
         Notes.Visibility = dancing ? Visibility.Visible : Visibility.Collapsed;
@@ -519,6 +544,14 @@ public partial class Mascot : UserControl
         armEnd.Interval = TimeSpan.FromMilliseconds(1200);
         armEnd.Stop();
         armEnd.Start();
+    }
+
+    // un trofeo nuovo: salta di gioia con le mani in alto
+    public void Party()
+    {
+        if (quiet) return;
+        Cheer();
+        Celebrate();
     }
 
     // saluta con la mano (quando riapri il notch dopo un po')

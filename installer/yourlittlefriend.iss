@@ -67,6 +67,8 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: 
 ; la lingua scelta qui viene usata dall'app al primo avvio
 Root: HKCU; Subkey: "Software\yourlittlefriend"; ValueType: string; ValueName: "Language"; ValueData: "it"; Languages: italian; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\yourlittlefriend"; ValueType: string; ValueName: "Language"; ValueData: "en"; Languages: english; Flags: uninsdeletekey
+; il nome con cui windows mostra le notifiche: lo scrive l'app, qui si toglie soltanto
+Root: HKCU; Subkey: "Software\Classes\AppUserModelId\andreche42.YourLittleFriend"; Flags: uninsdeletekey dontcreatekey
 
 [Run]
 Filename: "{app}\YourLittleFriend.exe"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
@@ -74,6 +76,10 @@ Filename: "{app}\YourLittleFriend.exe"; Description: "{cm:LaunchApp}"; Flags: no
 [UninstallDelete]
 Type: files; Name: "{userappdata}\yourlittlefriend\settings.json"
 Type: files; Name: "{userappdata}\yourlittlefriend\holder.json"
+Type: files; Name: "{userappdata}\yourlittlefriend\trophies.json"
+Type: files; Name: "{userappdata}\yourlittlefriend\missed.json"
+Type: files; Name: "{userappdata}\yourlittlefriend\backup-prima-di-importare.zip"
+Type: filesandordirs; Name: "{userappdata}\yourlittlefriend\toast"
 
 [Code]
 const

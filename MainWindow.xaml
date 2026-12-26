@@ -7,7 +7,7 @@
         Topmost="True" ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize"
         AllowDrop="True" DragEnter="OnDragEnter" DragOver="OnDragOver" DragLeave="OnDragLeave" Drop="OnDrop">
   <Window.Resources>
-    <!-- "non disturbare" lo aggiunge il codice, dopo Impostazioni -->
+    <!-- trofei e "non disturbare" li aggiunge il codice, dopo Impostazioni -->
     <ContextMenu x:Key="Menu" MinWidth="230">
       <MenuItem Icon="&#xE713;" Header="{local:L It=Impostazioni, En=Settings}" Click="Settings_Click"/>
       <MenuItem Icon="&#xE7C2;" Header="{local:L It='Riporta in posizione', En='Reset position'}" Click="ResetPos_Click"/>

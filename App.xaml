@@ -142,6 +142,12 @@
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBlock x:Name="Ico" Text="{TemplateBinding Icon}" Width="38" TextAlignment="Center" FontFamily="{StaticResource Icons}" FontSize="16" VerticalAlignment="Center"/>
+                <!-- icona disegnata (in Tag), per quelle che nel font non ci sono: va messa insieme a Icon=" " -->
+                <Viewbox Width="20" Height="20" Margin="9,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                  <Canvas Width="24" Height="24">
+                    <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                  </Canvas>
+                </Viewbox>
                 <ContentPresenter x:Name="Head" Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
                 <Border x:Name="Sw" Grid.Column="2" Visibility="Collapsed" Margin="20,0,0,0" Width="36" Height="20" CornerRadius="10" VerticalAlignment="Center"
                         Background="Transparent" BorderBrush="{DynamicResource FgDimBrush}" BorderThickness="1.5">

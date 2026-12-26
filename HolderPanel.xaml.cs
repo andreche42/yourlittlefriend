@@ -39,12 +39,15 @@ public partial class HolderPanel : UserControl
     // ---- aggiungere ----
     public void AddFiles(IEnumerable<string> paths)
     {
+        int n = 0;
         foreach (var p in paths)
         {
+            n++;
             items.RemoveAll(i => i.Kind == "file" && string.Equals(i.Value, p, StringComparison.OrdinalIgnoreCase));
             items.Insert(0, new HolderItem("file", p, DateTime.Now));
         }
         Commit();
+        Trophies.Add("stock", n);
     }
 
     public new void AddText(string text)
@@ -55,6 +58,7 @@ public partial class HolderPanel : UserControl
         items.RemoveAll(i => i.Kind == "text" && i.Value == text);
         items.Insert(0, new HolderItem("text", text, DateTime.Now));
         Commit();
+        Trophies.Add("stock");
     }
 
     // un'immagine copiata: si salva come file e diventa una casella con la miniatura
@@ -71,13 +75,14 @@ public partial class HolderPanel : UserControl
             items.RemoveAll(i => i.Kind == "file" && string.Equals(i.Value, f, StringComparison.OrdinalIgnoreCase));
             items.Insert(0, new HolderItem("file", f, DateTime.Now));
             Commit();
+            Trophies.Add("stock");
         }
         catch { }
     }
 
     void Remove(HolderItem it) { items.Remove(it); Commit(false); }
 
-    void Clear_Click(object s, RoutedEventArgs e) { items.Clear(); Commit(false); }
+    void Clear_Click(object s, RoutedEventArgs e) { items.Clear(); Commit(false); Trophies.Add("clean"); }
 
     void Wheel(object s, MouseWheelEventArgs e)
     {
@@ -94,15 +99,7 @@ public partial class HolderPanel : UserControl
         if (toStart) Scroll.ScrollToHorizontalOffset(0);
     }
 
-    void Save()
-    {
-        try
-        {
-            Directory.CreateDirectory(Settings.Dir);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(items));
-        }
-        catch { }
-    }
+    void Save() => Settings.Write(FilePath, JsonSerializer.Serialize(items));
 
     // toglie le cose scadute (24 ore, 7 o 30 giorni, si sceglie dalle impostazioni). true se ha tolto qualcosa
     bool Purge()

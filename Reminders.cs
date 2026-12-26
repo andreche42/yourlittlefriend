@@ -35,14 +35,9 @@ public static class Reminders
 
     public static void Save()
     {
-        try
-        {
-            Directory.CreateDirectory(Settings.Dir);
-            List<Reminder> copy;
-            lock (Sync) copy = All.ToList();
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(copy));
-        }
-        catch { }
+        List<Reminder> copy;
+        lock (Sync) copy = All.ToList();
+        Settings.Write(FilePath, JsonSerializer.Serialize(copy));
     }
 
     public static Reminder Add(string text, DateTime at)
@@ -51,6 +46,7 @@ public static class Reminders
         lock (Sync) All.Add(r);
         Save();
         Changed?.Invoke();
+        Trophies.Add("remember");
         return r;
     }
 
