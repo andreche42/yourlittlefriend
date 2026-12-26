@@ -1,0 +1,224 @@
+using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Windows.UI.Notifications;
+using YourLittleFriend;
+using Path = System.IO.Path;
+
+static class P
+{
+    static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "yourlittlefriend");
+    static readonly string Out = Environment.GetEnvironmentVariable("H_OUT")!;
+    static string phase = "";
+    static void Log(string s) => File.AppendAllText(Path.Combine(Out, "log.txt"), $"[{phase}] {s}\n");
+    static void Check(bool ok, string s) => Log((ok ? "OK   " : "FAIL ") + s);
+    [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, int d, UIntPtr e);
+    [DllImport("user32.dll")] static extern int GetSystemMetrics(int i);
+    [DllImport("user32.dll")] static extern void keybd_event(byte v, byte s, uint f, UIntPtr e);
+    const BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+    static object? Call(object o, string m, params object?[] a) => o.GetType().GetMethod(m, F)!.Invoke(o, a);
+    static T Get<T>(object o, string f) => (T)o.GetType().GetField(f, F)!.GetValue(o)!;
+    static void Shot(string n)
+    {
+        using var b = new System.Drawing.Bitmap(GetSystemMetrics(0), GetSystemMetrics(1));
+        using (var g = System.Drawing.Graphics.FromImage(b)) g.CopyFromScreen(0, 0, 0, 0, b.Size);
+        b.Save(Path.Combine(Out, n + ".png"));
+    }
+    static async Task Click(FrameworkElement el)
+    {
+        var p = el.PointToScreen(new Point(el.ActualWidth / 2, el.ActualHeight / 2));
+        SetCursorPos((int)p.X, (int)p.Y); await Task.Delay(250);
+        mouse_event(2, 0, 0, 0, 0); await Task.Delay(60); mouse_event(4, 0, 0, 0, 0); await Task.Delay(500);
+    }
+    static IEnumerable<T> Find<T>(DependencyObject r) where T : DependencyObject
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(r); i++)
+        {
+            var c = VisualTreeHelper.GetChild(r, i);
+            if (c is T t) yield return t;
+            foreach (var x in Find<T>(c)) yield return x;
+        }
+    }
+    static Window? Win(Func<Window, bool> f) => Application.Current.Windows.Cast<Window>().FirstOrDefault(f);
+    static Button Btn(Window w, string start) => Find<Button>(w).First(b => (b.Content as string)?.StartsWith(start) == true);
+    static int Toasts() { try { return ToastNotificationManager.History.GetHistory("andreche42.YourLittleFriend").Count; } catch (Exception e) { Log("history: " + e.Message); return -1; } }
+    static double Ram()
+    {
+        using var c = new PerformanceCounterLite();
+        return c.Mb();
+    }
+    sealed class PerformanceCounterLite : IDisposable
+    {
+        public double Mb()
+        {
+            var p = Process.Start(new ProcessStartInfo("powershell", $"-NoProfile -Command \"(Get-CimInstance Win32_PerfFormattedData_PerfProc_Process -Filter 'IDProcess={Environment.ProcessId}').WorkingSetPrivate\"") { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true })!;
+            return double.Parse(p.StandardOutput.ReadToEnd().Trim()) / 1048576;
+        }
+        public void Dispose() { }
+    }
+
+    [STAThread]
+    static void Main(string[] a)
+    {
+        if (a.Length == 0) { File.WriteAllText(Path.Combine(Path.GetTempPath(), "restarted.txt"), "x"); return; }
+        phase = a[0];
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log("FAIL crash " + e.ExceptionObject);
+        var app = new App();
+        app.InitializeComponent();
+        app.DispatcherUnhandledException += (_, e) => { Log("FAIL exception " + e.Exception); e.Handled = true; };
+        app.Startup += async (_, _) =>
+        {
+            await Task.Delay(3000);
+            var m = (MainWindow)app.MainWindow;
+            try { await (phase switch { "one" => One(m), "two" => Two(m), "three" => Three(m), "toast" => Toast3(m), _ => Mem(m) }); }
+            catch (Exception e) { Log("FAIL " + e); Shot("fail-" + phase); }
+            App.Quit();
+        };
+        app.Run();
+        Log("end");
+    }
+
+    static async Task One(MainWindow m)
+    {
+        Check(Trophies.Has("stylist"), "tema già cambiato = Stilista");
+        Check(!Trophies.Has("bubble") && !Trophies.Has("mover"), "niente altri trofei");
+        Shot("1-notifica");
+        int t0 = Toasts(); Check(t0 == 1, "notifiche windows: " + t0);
+        Log("setting notifiche: " + ToastNotificationManager.CreateToastNotifier("andreche42.YourLittleFriend").Setting);
+        // menu
+        Call(m, "SetOpen", true); await Task.Delay(1000);
+        Check(Trophies.Progress(Trophies.Find("loyal")!) == 1, "giorno contato");
+        var gear = Find<Button>(m).First(b => (b.Content as string) == "⚙");
+        await Click(gear); await Task.Delay(500); Shot("2-menu");
+        var menu = (ContextMenu)m.Resources["Menu"];
+        await Click((MenuItem)menu.Items[1]); await Task.Delay(1500);
+        var w = Win(x => x is TrophiesWindow); Check(w != null, "sezione trofei aperta col clic");
+        Shot("3-trofei");
+        var pap = Btn(w!, "Metti papillon"); pap.BringIntoView(); await Task.Delay(400); await Click(pap); Check(Settings.Current.Gear == "bowtie", "papillon messo"); await Task.Delay(2200); Shot("4-papillon");
+        Check(Trophies.All.Length == 24 && Trophies.All.All(t => Trophies.Badge(t, 64, true) is Image && Trophies.Badge(t, 64, false) is Image && Trophies.BadgeFile(t) != null), "24 trofei, tutti con icona");
+        // conteggi
+        foreach (var l in new[] { "en", "en", "fr", "de", "es" }) Trophies.AddNew("polyglot", l);
+        Check(!Trophies.Has("polyglot") && Trophies.Progress(Trophies.Find("polyglot")!) == 4, "lingue diverse");
+        Trophies.Add("chatty", 42);
+        var calc = Get<CalcPanel>(m, "CalcBox"); Get<TextBox>(calc, "Input").Text = "60+7"; Call(calc, "Commit");
+        Check(Trophies.Has("six7") && Trophies.Progress(Trophies.Find("math")!) == 1, "sei sette e un calcolo");
+        Trophies.Opened(new DateTime(2027, 1, 2, 3, 5, 0), WeatherKind.Snow);
+        Check(Trophies.Has("owl") && Trophies.Has("snow") && !Trophies.Has("early"), "ora e neve");
+        await Task.Delay(3000); int t1 = Toasts(); Check(t1 == t0 + 1, "tre insieme = una notifica: " + t1); Shot("5-tre-insieme"); w!.Topmost = false; keybd_event(0x5B, 0, 0, 0); keybd_event(0x4E, 0, 0, 0); keybd_event(0x4E, 0, 2, 0); keybd_event(0x5B, 0, 2, 0); await Task.Delay(2500); Shot("5b-centro-notifiche"); keybd_event(0x1B, 0, 0, 0); keybd_event(0x1B, 0, 2, 0); await Task.Delay(800);
+        ((ScrollViewer)Find<ScrollViewer>(w!).First()).ScrollToEnd(); await Task.Delay(400); Shot("6-trofei-fine");
+        w!.Close();
+        // accessori
+        foreach (var g in new[] { "gradcap", "glasses", "headphones", "nightcap", "crown" })
+        {
+            foreach (var t in Trophies.All.Where(t => t.Gear == g)) Trophies.Add(t.Id, 100);
+            if (g == "glasses") for (int i = 0; i < 25; i++) Trophies.AddNew("wiki", "a" + i);
+            Settings.Current.Gear = g; Get<Mascot>(m, "BigMascot").RefreshLook(); await Task.Delay(300);
+            Check(Get<Canvas>(Get<Mascot>(m, "BigMascot"), "GearBox").Children.Count > 0 , "accessorio " + g);
+            if (g == "headphones") { Call(m, "SetOpen", true); SetCursorPos(GetSystemMetrics(0) / 2, 60); await Task.Delay(1200); Shot("7-cuffie"); }
+        }
+        await Task.Delay(3000);
+        // non disturbare senza niente: nessuna domanda
+        Call(m, "ApplyQuiet", true); Call(m, "ApplyQuiet", false); await Task.Delay(700);
+        Check(Win(x => x.Title == "YourLittleFriend" && x is not MainWindow) == null, "niente arrivato = nessuna domanda");
+        // non disturbare
+        int t2 = Toasts();
+        Call(m, "ApplyQuiet", true);
+        Trophies.Add("clean"); Trophies.Add("hush");
+        Reminders.Add("chiamare mamma", DateTime.Now.AddSeconds(-1)); Reminders.Tick();
+        await Task.Delay(3000);
+        Check(Toasts() == t2 && !Trophies.Has("ontime"), "in silenzio non arriva nulla");
+        Check(Missed.List().Count == 3, "persi: " + Missed.List().Count);
+        Check(File.Exists(Path.Combine(Dir, "missed.json")), "persi salvati su disco");
+        Call(m, "ApplyQuiet", false); await Task.Delay(1000);
+        var ask = Win(x => x.Title == "YourLittleFriend" && x is not MainWindow); Check(ask != null, "domanda quando si spegne"); Shot("8-domanda");
+        await Click(Btn(ask!, "Sì")); await Task.Delay(900); Shot("9-persi");
+        var mw = Win(x => x.Title == "YourLittleFriend" && x is not MainWindow); Check(mw != null, "elenco dei persi");
+        mw?.Close(); Check(Missed.List().Count == 0, "elenco svuotato");
+        Call(m, "ApplyQuiet", true); Reminders.Add("medicina", DateTime.Now.AddSeconds(-1)); Reminders.Tick(); await Task.Delay(300); Call(m, "ApplyQuiet", false); await Task.Delay(800);
+        ask = Win(x => x.Title == "YourLittleFriend" && x is not MainWindow); await Click(Btn(ask!, "No")); Check(Win(x => x.Title == "YourLittleFriend" && x is not MainWindow) == null && Missed.List().Count == 0, "No, grazie");
+        // spenti
+        Settings.Current.TrophiesOn = false; Call(m, "ApplyTrophies");
+        Check(((MenuItem)menu.Items[1]).Visibility == Visibility.Collapsed, "voce nascosta");
+        Trophies.Add("snoop"); Check(!Trophies.Has("snoop"), "spenti non contano"); Check(Gear.Worn == "", "accessorio via");
+        Settings.Current.TrophiesOn = true; Call(m, "ApplyTrophies"); Settings.Current.Gear = "crown"; Settings.Current.Save();
+        // esporta
+        Settings.Current.ApiKey = "sk-SEGRETA"; Settings.Current.DeepLKey = "deepl-SEGRETA"; Settings.Current.Save();
+        var hold = Get<HolderPanel>(m, "Holder");
+        hold.AddClipImage(new System.Windows.Media.Imaging.RenderTargetBitmap(20, 20, 96, 96, PixelFormats.Pbgra32)); hold.AddText("ciao dal portafile");
+        Reminders.Add("dentista", DateTime.Now.AddDays(3));
+        string z = Path.Combine(Path.GetTempPath(), "dati.zip"), zk = Path.Combine(Path.GetTempPath(), "chiavi.zip");
+        DataFile.Export(z, false); DataFile.Export(zk, true);
+        string S(string f) { using var zip = ZipFile.OpenRead(f); return string.Join("\n", zip.Entries.Where(e => e.Name.EndsWith(".json")).Select(e => { using var r = new StreamReader(e.Open()); return r.ReadToEnd(); })) + string.Join(",", zip.Entries.Select(e => e.FullName)); }
+        Check(!S(z).Contains("SEGRETA") && S(zk).Contains("sk-SEGRETA") && S(zk).Contains("deepl-SEGRETA"), "chiavi fuori / dentro");
+        Check(S(z).Contains("files/clips/clip-"), "immagine copiata dentro");
+        File.WriteAllText(Path.Combine(Path.GetTempPath(), "rotto.zip"), "ciao");
+        try { DataFile.Read(Path.Combine(Path.GetTempPath(), "rotto.zip")); Check(false, "file rotto"); } catch (Exception e) { Check(e.Message.Contains("rovinato"), "file rotto: " + e.Message); }
+        // versione ostile: percorsi fuori cartella e indirizzo diverso
+        var evil = Path.Combine(Path.GetTempPath(), "ostile.zip"); File.Copy(z, evil, true);
+        using (var zip = ZipFile.Open(evil, ZipArchiveMode.Update))
+        {
+            using (var w2 = new StreamWriter(zip.CreateEntry("files/clips/..\\..\\evil.png").Open())) w2.Write("x");
+            zip.GetEntry("settings.json")!.Delete();
+            var st = JsonNode.Parse(File.ReadAllText(Path.Combine(Dir, "settings.json")))!.AsObject(); st.Remove("ApiKey"); st["ApiBase"] = "https://evil.example";
+            using var w3 = new StreamWriter(zip.CreateEntry("settings.json").Open()); w3.Write(st.ToJsonString());
+        }
+        DataFile.Apply(DataFile.Read(evil));
+        Check(!File.Exists(Path.Combine(Path.GetDirectoryName(Dir)!, "evil.png")) && !Directory.GetFiles(Dir, "evil*", SearchOption.AllDirectories).Any(), "niente file fuori posto");
+        Check(JsonNode.Parse(File.ReadAllText(Path.Combine(Dir, "settings.json")))!["ApiKey"]!.ToString() == "", "la chiave non va a un altro indirizzo");
+        typeof(Settings).GetProperty("Frozen", BindingFlags.Static | BindingFlags.NonPublic)!.SetValue(null, false); Settings.Current.Save();
+    }
+
+    // dati diversi al posto di quelli di prima, poi importazione dalla finestra e riavvio
+    static async Task Two(MainWindow m)
+    {
+        Check(!Trophies.Has("stylist") && Settings.Current.Theme == "dark", "parto da vuoto");
+        await Task.Delay(300);
+        _ = m.Dispatcher.BeginInvoke(() => Call(m, "Settings_Click", m, new RoutedEventArgs()));
+        await Task.Delay(2000);
+        var s = Win(x => x is SettingsWindow)!; Shot("10-impostazioni-generale");
+        var nav = Get<ListBox>(s, "Nav"); nav.SelectedIndex = 4; await Task.Delay(500); Get<ScrollViewer>(s, "Scroller").ScrollToEnd(); await Task.Delay(400); Shot("11-impostazioni-funzioni");
+        Check(!(bool)s.GetType().GetProperty("Edited", F)!.GetValue(s)!, "nessuna modifica"); Get<CheckBox>(s, "FTrophies").IsChecked = false; Check((bool)s.GetType().GetProperty("Edited", F)!.GetValue(s)!, "modifica vista"); Get<CheckBox>(s, "FTrophies").IsChecked = true;
+        nav.SelectedIndex = 0; await Task.Delay(300);
+        _ = m.Dispatcher.BeginInvoke(() => Call(s, "ImportFrom", Path.Combine(Path.GetTempPath(), "rotto.zip"))); await Task.Delay(700); Shot("12-file-rotto");
+        _ = m.Dispatcher.BeginInvoke(() => Call(s, "ImportFrom", Path.Combine(Path.GetTempPath(), "dati.zip"))); await Task.Delay(1200); Shot("13-conferma");
+        var ask = Win(x => x.Title == "Importa i dati"); Check(ask != null, "conferma prima di importare");
+        await Click(Btn(ask!, "Importa")); await Task.Delay(1500);
+    }
+
+    static async Task Three(MainWindow m)
+    {
+        Check(File.Exists(Path.Combine(Path.GetTempPath(), "restarted.txt")), "l'app si è riavviata");
+        Check(Settings.Current.Theme == "ocean" && Settings.Current.Gear == "crown" && Trophies.Has("six7") && Trophies.Progress(Trophies.Find("chatty")!) == 42, "impostazioni e trofei tornati");
+        Check(Settings.Current.DeepLKey == "locale" && Settings.Current.ApiKey == "", "restano le chiavi di questo pc: " + Settings.Current.DeepLKey);
+        Check(Reminders.All.Any(r => r.Text == "dentista"), "promemoria tornato");
+        var items = Get<List<HolderItem>>(Get<HolderPanel>(m, "Holder"), "items");
+        Check(items.Any(i => i.Value == "ciao dal portafile") && items.Any(i => i.Kind == "file" && File.Exists(i.Value)), "portafile tornato");
+        Check(File.Exists(Path.Combine(Dir, "backup-prima-di-importare.zip")), "copia di prima");
+        Call(m, "OpenTrophies"); await Task.Delay(1500); Shot("14-trofei-dopo-importazione");
+    }
+
+    static async Task K(params byte[] ks) { foreach (var k in ks) keybd_event(k, 0, 0, 0); foreach (var k in ks.Reverse()) keybd_event(k, 0, 2, 0); await Task.Delay(1500); }
+    static async Task Toast3(MainWindow m)
+    {
+        await K(0x5B, 0x4E); await K(0x20); Shot("t0"); await K(0x1B);
+        async Task One(string n, params string[] ids) { foreach (var i in ids) Trophies.Add(i, 100); await Task.Delay(2600); Shot(n); await Task.Delay(7000); }
+        await One("t1", "stylist"); await One("t2", "six7"); await One("t3", "math", "snow", "dj");
+        await K(0x5B, 0x4E); Shot("t4");
+    }
+
+    static async Task Mem(MainWindow m)
+    {
+        await Task.Delay(20000); double a = Ram();
+        Call(m, "OpenTrophies"); await Task.Delay(8000); double b = Ram(); Shot("15-inglese");
+        Win(x => x is TrophiesWindow)!.Close(); await Task.Delay(15000); double c = Ram();
+        Log($"RAM finestra trofei: prima {a:0.0} aperta {b:0.0} chiusa {c:0.0} MB");
+    }
+}

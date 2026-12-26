@@ -1,0 +1,20 @@
+name: prova temporanea
+on: { push: { branches: ['claude/project-thread-dbzt7u'], paths: ['_test/**'] } }
+permissions: { contents: write }
+jobs:
+  ui:
+    runs-on: windows-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - shell: pwsh
+        run: |
+          mkdir ../harness | Out-Null; cp _test/harness.csproj.txt ../harness/harness.csproj; cp _test/Program.cs.txt ../harness/Program.cs
+          mkdir "$env:RUNNER_TEMP/out" | Out-Null
+          dotnet build ../harness/harness.csproj -c Release 2>&1 | Tee-Object "$env:RUNNER_TEMP/out/build.txt" | Select-Object -Last 15
+          ./_test/run.ps1; exit 0
+      - if: always()
+        env: { TOKEN: '${{ github.token }}' }
+        run: python _test/up.py ui
