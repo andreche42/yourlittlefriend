@@ -55,8 +55,8 @@ public static class Trophies
 
         new("rain", TrophyGroup.Moments, "Sotto l'ombrello", "Under the umbrella", "Apri l'app mentre piove", "Open the app while it's raining"),
         new("snow", TrophyGroup.Moments, "Fiocchi", "Snowflakes", "Apri l'app mentre nevica", "Open the app while it's snowing"),
-        new("owl", TrophyGroup.Moments, "Nottambulo", "Night owl", "Apri l'app alle 3 di notte", "Open the app at 3 in the morning", 1, "nightcap"),
-        new("early", TrophyGroup.Moments, "Mattiniero", "Early bird", "Apri l'app prima delle 6 (dalle 4 in poi)", "Open the app before 6 am (from 4 on)"),
+        new("owl", TrophyGroup.Moments, "Nottambulo", "Night owl", "Apri l'app all'una di notte", "Open the app at 1 in the morning", 1, "nightcap"),
+        new("early", TrophyGroup.Moments, "Mattiniero", "Early bird", "Apri l'app tra le 5 e le 8 di mattina", "Open the app between 5 and 8 in the morning"),
 
         new("xmas", TrophyGroup.Secret, "Buon Natale", "Merry Christmas", "Apri l'app il giorno di Natale", "Open the app on Christmas Day"),
         new("hush", TrophyGroup.Secret, "Zitto e buono", "Hush now", "Lascia acceso Non disturbare per un'ora", "Keep Do not disturb on for an hour"),
@@ -122,8 +122,8 @@ public static class Trophies
         if (!Settings.Current.TrophiesOn) return;
         var day = now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         if (state.LastDay != day) { state.LastDay = day; Add("loyal"); }
-        if (now.Hour == 3) Add("owl");
-        if (now.Hour is 4 or 5) Add("early");
+        if (now.Hour == 1) Add("owl");
+        if (now.Hour is >= 5 and < 8) Add("early");
         if (now is { Month: 12, Day: 25 }) Add("xmas");
         if (sky is WeatherKind.Rain or WeatherKind.Storm) Add("rain");
         if (sky == WeatherKind.Snow) Add("snow");

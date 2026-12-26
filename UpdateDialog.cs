@@ -108,13 +108,16 @@ public sealed class UpdateProgress : IDisposable
             Background = Theme.Res("WindowBrush"), CornerRadius = new CornerRadius(18), Margin = new Thickness(10),
             BorderBrush = Theme.Res("AccentBrush"), BorderThickness = new Thickness(1.5), Child = sp
         };
+        // lo scaricamento può durare: la finestrella si trascina, non copre le altre e si ritrova dalla barra delle applicazioni
         w = new Window
         {
+            Title = Loc.L("Aggiornamento", "Update"),
             WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent,
-            Width = Bar + 64, SizeToContent = SizeToContent.Height, Topmost = true, ShowInTaskbar = false,
-            WindowStartupLocation = WindowStartupLocation.CenterScreen, ResizeMode = ResizeMode.NoResize,
+            Width = Bar + 64, SizeToContent = SizeToContent.Height,
+            WindowStartupLocation = WindowStartupLocation.CenterScreen, ResizeMode = ResizeMode.CanMinimize,
             Content = card
         };
+        card.MouseLeftButtonDown += (_, _) => w.DragMove();
     }
 
     public void Show() => w.Show();
