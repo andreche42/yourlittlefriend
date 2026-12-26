@@ -32,16 +32,18 @@ public static class Toast
     }
 
     // clicked arriva da un altro thread. false = windows non l'ha presa
-    public static bool Show(string title, string text, string? image, Action clicked)
+    // kind: che cos'è (trofeo o altro), scritto in cima in grassetto
+    public static bool Show(string kind, string title, string text, string? image, Action clicked)
     {
         try
         {
             Register();
             var x = new XmlDocument();
-            x.LoadXml("<toast><visual><binding template=\"ToastGeneric\"><text/><text/></binding></visual></toast>");
+            x.LoadXml("<toast><visual><binding template=\"ToastGeneric\"><text/><text/><text/></binding></visual></toast>");
             var lines = x.GetElementsByTagName("text");
-            lines[0].AppendChild(x.CreateTextNode(title));
-            lines[1].AppendChild(x.CreateTextNode(text));
+            lines[0].AppendChild(x.CreateTextNode(kind));
+            lines[1].AppendChild(x.CreateTextNode(title));
+            lines[2].AppendChild(x.CreateTextNode(text));
             if (image != null)
             {
                 var img = x.CreateElement("image");

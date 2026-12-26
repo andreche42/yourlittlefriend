@@ -88,7 +88,7 @@ public partial class TrophiesWindow : Window
             }
         }
 
-        var icon = Trophies.Badge(t, 46, won);
+        var icon = Trophies.Badge(t, 64, won);
         icon.VerticalAlignment = VerticalAlignment.Center;
         var card = new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(12), Margin = new Thickness(0, 0, 8, 8), MinHeight = 88, Child = new DockPanel { Children = { icon, text } } };
         card.SetResourceReference(Border.BackgroundProperty, "CardBrush");

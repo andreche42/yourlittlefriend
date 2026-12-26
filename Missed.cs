@@ -61,16 +61,17 @@ public static class Missed
         foreach (var i in list.OrderBy(i => i.At))
         {
             var t = i.Kind == "trophy" ? Trophies.Find(i.Text) : null;
-            FrameworkElement icon = t != null ? Trophies.Badge(t, 40, true) : new TextBlock
+            FrameworkElement icon = t != null ? Trophies.Badge(t, 56, true) : new TextBlock
             {
-                Text = "\uEA8F", FontFamily = (System.Windows.Media.FontFamily)w.FindResource("Icons"), FontSize = 22, Width = 40, TextAlignment = TextAlignment.Center,
+                Text = "\uEA8F", FontFamily = (System.Windows.Media.FontFamily)w.FindResource("Icons"), FontSize = 26, Width = 56, TextAlignment = TextAlignment.Center,
                 Foreground = Theme.Res("AccentBrush"), VerticalAlignment = VerticalAlignment.Center
             };
             TextBlock Line(string s, double size, string brush) => new() { Text = s, FontSize = size, Foreground = Theme.Res(brush), TextWrapping = TextWrapping.Wrap };
             var text = new StackPanel { Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            text.Children.Add(Line(t != null ? Loc.L("Trofeo", "Trophy") : Loc.L("Promemoria", "Reminder"), 12, "AccentBrush"));   // che cos'è
             text.Children.Add(Line(t?.Name ?? i.Text, 15, "FgBrush"));
             var when = i.At.Date == DateTime.Today ? i.At.ToString("HH:mm") : i.At.ToString("dd/MM HH:mm");
-            text.Children.Add(Line((t?.Desc ?? Loc.L("Promemoria", "Reminder")) + " · " + when, 12.5, "FgDimBrush"));
+            text.Children.Add(Line(t != null ? t.Desc + " · " + when : when, 12.5, "FgDimBrush"));
             var row = new DockPanel { Children = { icon, text } };
             rows.Children.Add(new Border { Background = Theme.Res("CardBrush"), CornerRadius = new CornerRadius(10), Padding = new Thickness(12), Margin = new Thickness(0, 0, 0, 6), Child = row });
         }

@@ -387,8 +387,9 @@ public partial class MainWindow : Window
         var gifts = list.Where(t => t.Gear != "").Select(t => Gear.Name(t.Gear)).ToList();
         var gift = gifts.Count == 0 ? "" : Loc.L(" Per la mascotte: ", " For the mascotte: ") + string.Join(", ", gifts) + ".";
         bool one = list.Count == 1;
-        Toast.Show(one ? Loc.L("Nuovo trofeo: ", "New trophy: ") + list[0].Name : Loc.L($"{list.Count} trofei nuovi!", $"{list.Count} new trophies!"),
-                   (one ? list[0].Desc : string.Join(", ", list.Select(t => t.Name))) + "." + gift,
+        Toast.Show(one ? Loc.L("🏆 Trofeo sbloccato", "🏆 Trophy unlocked") : Loc.L($"🏆 {list.Count} trofei sbloccati", $"🏆 {list.Count} trophies unlocked"),
+                   string.Join(", ", list.Select(t => t.Name)),
+                   ((one ? list[0].Desc + "." : "") + gift).Trim(),
                    Trophies.BadgeFile(list[0]), () => Dispatcher.BeginInvoke(new Action(OpenTrophies)));
     }
 
@@ -910,7 +911,7 @@ public partial class MainWindow : Window
         BigMascot.Cheer();
         ShowTab(1);
         SetOpen(true);
-        ChatOut.Show("🔔 " + r.Text);
+        ChatOut.Show(Loc.L("🔔 Promemoria: ", "🔔 Reminder: ") + r.Text);
     }
 
     void Tab_Click(object s, RoutedEventArgs e) => ShowTab(int.Parse((string)((Button)s).Tag));
