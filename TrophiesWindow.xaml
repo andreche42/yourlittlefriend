@@ -1,0 +1,27 @@
+<Window x:Class="YourLittleFriend.TrophiesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:YourLittleFriend"
+        Icon="icon.ico" Width="880" Height="660" MinWidth="620" MinHeight="420" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource FgBrush}" FontFamily="Segoe UI" FontSize="14" Topmost="True">
+  <Window.Resources><ResourceDictionary Source="ScrollBars.xaml"/></Window.Resources>
+  <DockPanel Margin="24,18,6,0">
+    <!-- mascotte, titolo e quanti ne hai -->
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,18,16">
+      <Border Background="{DynamicResource BgSolidBrush}" CornerRadius="18" Width="76" Height="76"><local:Mascot x:Name="Buddy" Width="62" Height="62"/></Border>
+      <StackPanel Margin="18,0,0,0" VerticalAlignment="Center">
+        <TextBlock x:Name="Heading" FontSize="26" FontWeight="SemiBold"/>
+        <TextBlock x:Name="Sub" Foreground="{DynamicResource FgDimBrush}" Margin="0,2,0,8"/>
+        <Grid Height="6">
+          <Border CornerRadius="3" Background="{DynamicResource PanelBrush}"/>
+          <Border CornerRadius="3" Background="{DynamicResource AccentBrush}" RenderTransformOrigin="0,0.5">
+            <Border.RenderTransform><ScaleTransform x:Name="BarSc" ScaleX="0"/></Border.RenderTransform>
+          </Border>
+        </Grid>
+      </StackPanel>
+    </DockPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+      <StackPanel x:Name="Groups" Margin="0,0,10,18"/>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

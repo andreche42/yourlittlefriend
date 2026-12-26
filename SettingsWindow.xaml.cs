@@ -1,9 +1,7 @@
 using System.ComponentModel;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Media;
 
@@ -50,6 +48,13 @@ public partial class SettingsWindow : Window
         RIt.IsChecked = st.Language == "it";
         REn.IsChecked = st.Language == "en";
         AutoStart.IsChecked = Startup.Enabled;
+        RowData.Text(Loc.L("I tuoi dati", "Your data"),
+                     Loc.L("Impostazioni, trofei, promemoria, portafile e calcoli in un solo file, da tenere o da portare su un altro PC. Dei file nel portafile si salva solo dove stanno.",
+                           "Settings, trophies, reminders, file holder and calculations in a single file, to keep or to bring to another PC. For files in the holder only their location is saved."));
+        BExport.Content = Loc.L("Esporta…", "Export…");
+        BImport.Content = Loc.L("Importa…", "Import…");
+        RowKeys.Text(Loc.L("Metti anche le chiavi API nel file", "Put API keys in the file too"),
+                     Loc.L("Chi ha il file può usarle: accendilo solo se il file resta tuo", "Whoever has the file can use them: turn this on only if you keep the file to yourself"));
 
         // aspetto
         snap = (st.Theme, st.Accent, st.MascotColor, st.Opacity, st.Outline);
@@ -94,6 +99,8 @@ public partial class SettingsWindow : Window
         FChat.IsChecked = st.ChatOn; FHolder.IsChecked = st.HolderOn; FAsk.IsChecked = st.AskFileOn;
         FCalc.IsChecked = st.CalcOn; FTr.IsChecked = st.TranslateOn; FWiki.IsChecked = st.WikiOn; FWeather.IsChecked = st.WeatherOn;
         FRemind.IsChecked = st.RemindOn;
+        RowTrophies.Text(Loc.L("Trofei", "Trophies"), Loc.L("Se li spegni non si contano e non arrivano notifiche. Quelli che hai restano", "When off, nothing is counted and no notifications arrive. The ones you have stay"));
+        FTrophies.IsChecked = st.TrophiesOn;
         K24.Content = Loc.L("24 ore", "24 hours");
         K7.Content = Loc.L("7 giorni", "7 days");
         K30.Content = Loc.L("30 giorni", "30 days");
@@ -172,7 +179,7 @@ public partial class SettingsWindow : Window
         NameIn.Text.Trim(), CityIn.Text.Trim(), REn.IsChecked, AutoStart.IsChecked,
         RApiAi.IsChecked, WebCb.IsChecked, UpdCb.IsChecked,
         RBubble.IsChecked, BubbleSl.Value, resetPos,
-        FChat.IsChecked, FHolder.IsChecked, FAsk.IsChecked, FCalc.IsChecked, FTr.IsChecked, FWiki.IsChecked, FWeather.IsChecked, FRemind.IsChecked,
+        FChat.IsChecked, FHolder.IsChecked, FAsk.IsChecked, FCalc.IsChecked, FTr.IsChecked, FWiki.IsChecked, FWeather.IsChecked, FRemind.IsChecked, FTrophies.IsChecked,
         K24.IsChecked, K7.IsChecked, K30.IsChecked,
         FBeat.IsChecked, FSleep.IsChecked,
         LensCb.IsChecked, LensHex.Text.Trim(), LensSizeSl.Value, LensZoomSl.Value,
@@ -196,30 +203,17 @@ public partial class SettingsWindow : Window
         Scroller.ScrollToTop();
     }
 
-    // la barra del titolo di windows segue il tema (colore esatto su windows 11, scura o chiara su windows 10)
-    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int value, int size);
-
-    void PaintTitleBar()
-    {
-        var h = new WindowInteropHelper(this).Handle;
-        if (h == IntPtr.Zero) return;
-        var c = ((SolidColorBrush)Theme.Res("WindowBrush")).Color;
-        int dark = c.R + c.G + c.B < 384 ? 1 : 0, color = c.R | c.G << 8 | c.B << 16;
-        DwmSetWindowAttribute(h, 20, ref dark, sizeof(int));    // DWMWA_USE_IMMERSIVE_DARK_MODE
-        DwmSetWindowAttribute(h, 35, ref color, sizeof(int));   // DWMWA_CAPTION_COLOR
-    }
-
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        PaintTitleBar();
+        TitleBar.Paint(this);
     }
 
     // ---- aspetto: ogni scelta si vede subito, e se annulli torna tutto com'era ----
     void Changed()
     {
         Theme.Apply();
-        PaintTitleBar();
+        TitleBar.Paint(this);
         foreach (var (p, tile) in presetTiles)
         {
             bool on = p.Id == Settings.Current.Theme;
@@ -359,6 +353,7 @@ public partial class SettingsWindow : Window
         st.HolderKeepDays = K24.IsChecked == true ? 0 : K7.IsChecked == true ? 7 : 30;
         st.BeatDance = FBeat.IsChecked == true;
         st.RemindOn = FRemind.IsChecked == true;
+        st.TrophiesOn = FTrophies.IsChecked == true;
         st.NightSleep = FSleep.IsChecked == true;
         st.LensOn = LensCb.IsChecked == true;
         if (Theme.TryParse(LensHex.Text) != null) st.LensColor = LensHex.Text.Trim();
@@ -373,6 +368,50 @@ public partial class SettingsWindow : Window
         Startup.Set(AutoStart.IsChecked == true);
         st.Save();
         DialogResult = true;
+    }
+
+    // ---- esporta e importa ----
+    void Say(string text)
+    {
+        DataStatus.Text = text;
+        DataStatus.Visibility = Visibility.Visible;
+    }
+
+    void Export_Click(object s, RoutedEventArgs e)
+    {
+        var d = new Microsoft.Win32.SaveFileDialog
+        {
+            FileName = $"YourLittleFriend-{DateTime.Now:yyyy-MM-dd}.zip", Filter = Loc.L("Dati di YourLittleFriend|*.zip", "YourLittleFriend data|*.zip"),
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+        };
+        if (d.ShowDialog(this) != true) return;
+        try
+        {
+            DataFile.Export(d.FileName, KeysCb.IsChecked == true);
+            Say(Loc.L($"Salvato in {d.FileName}", $"Saved to {d.FileName}"));
+        }
+        catch (Exception ex) { Say(Loc.L("Non sono riuscito a salvarlo: ", "I couldn't save it: ") + ex.Message); }
+    }
+
+    void Import_Click(object s, RoutedEventArgs e)
+    {
+        var d = new Microsoft.Win32.OpenFileDialog { Filter = Loc.L("Dati di YourLittleFriend|*.zip", "YourLittleFriend data|*.zip") };
+        if (d.ShowDialog(this) == true) ImportFrom(d.FileName);
+    }
+
+    void ImportFrom(string file)
+    {
+        try
+        {
+            var data = DataFile.Read(file);
+            if (Ask.Show(this, Loc.L("Importa i dati", "Import data"), Loc.L("Sostituisco i dati di adesso?", "Replace the current data?"),
+                         Loc.L("Al loro posto ci saranno quelli del file e l'app si riavvia. Dei dati di adesso resta una copia nella cartella dell'app.",
+                               "The ones from the file will take their place and the app will restart. A copy of the current data stays in the app's folder."),
+                         Loc.L("Importa", "Import"), Loc.L("Annulla", "Cancel")) != true) return;
+            DataFile.Apply(data);
+            App.Restart();
+        }
+        catch (Exception ex) { Say(ex.Message); }
     }
 
     void Cancel_Click(object s, RoutedEventArgs e) => DialogResult = false;

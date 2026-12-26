@@ -108,13 +108,19 @@ public partial class MainWindow : Window
         weather.Start();
         _ = LoadWeather();
         // reazioni di sistema: batteria scarica e cpu che scalda
-        watch.Tick += (_, _) => CheckSystem();
+        watch.Tick += (_, _) =>
+        {
+            if (Settings.Current.Quiet && ++quietMinutes == 60) Trophies.Add("hush");
+            CheckSystem();
+        };
         watch.Start();
         // promemoria: ogni dieci secondi si guarda se è l'ora. quello scaduto mentre l'app era chiusa scatta al primo giro
         var remind = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
         remind.Tick += (_, _) => { if (Settings.Current.RemindOn) Reminders.Tick(); };
         remind.Start();
         Reminders.Due += r => Dispatcher.BeginInvoke(new Action(() => ShowReminder(r)));
+        Trophies.Unlocked += t => Dispatcher.BeginInvoke(new Action(() => OnTrophy(t)));
+        trophyWait.Tick += (_, _) => { trophyWait.Stop(); TellTrophies(); };
         Reminders.Changed += () => Dispatcher.BeginInvoke(new Action(UpdateRemindIcon));
         Actions.ToHolder = paths => Holder.AddFiles(paths);   // lo screenshot lo mette nel portafile
         UpdateRemindIcon();
@@ -143,7 +149,12 @@ public partial class MainWindow : Window
             Icon = "\uE708", IsCheckable = true, IsChecked = Settings.Current.Quiet, Header = Loc.L("Non disturbare", "Do not disturb")
         };
         quietItem.Click += (_, _) => ApplyQuiet(quietItem.IsChecked);
-        ((ContextMenu)Resources["Menu"]).Items.Insert(1, quietItem);
+        trophyItem = new MenuItem { Icon = " ", Tag = Geometry.Parse(Trophies.Cup), Header = Loc.L("Trofei", "Trophies") };
+        trophyItem.Click += (_, _) => OpenTrophies();
+        var menu = (ContextMenu)Resources["Menu"];
+        menu.Items.Insert(1, trophyItem);
+        menu.Items.Insert(2, quietItem);
+        ApplyTrophies();
         MiniMascot.Quiet = BigMascot.Quiet = Settings.Current.Quiet;
         MiniMascot.SleepAtNight = BigMascot.SleepAtNight = Settings.Current.NightSleep;
         Closed += (_, _) => { beat.Dispose(); App.Quit(); };
@@ -287,6 +298,7 @@ public partial class MainWindow : Window
             if (pos < .3) BigMascot.Cheer();
             if (DateTime.UtcNow - lastOpen > TimeSpan.FromHours(1)) { MiniMascot.Wave(); BigMascot.Wave(); }   // riaperto dopo un'ora: saluta con la mano
             lastOpen = DateTime.UtcNow;
+            Trophies.Opened(DateTime.Now, sky);
             if (UpdatePending && !updateAsked) Dispatcher.BeginInvoke(new Action(AskUpdate));   // c'è un aggiornamento: te lo chiede appena apri il notch
             Jelly(1, 150, false);
             if (pendingReaction != MascotReaction.None)
@@ -327,8 +339,85 @@ public partial class MainWindow : Window
         Settings.Current.Save();
         MiniMascot.Quiet = BigMascot.Quiet = on;
         if (on) { pendingReaction = MascotReaction.None; UpdateBadge(); }
+        quietMinutes = 0;
         ApplyBeat();   // senza ballo non serve stare ad ascoltare la musica
         UpdateMood();
+        if (!on) Dispatcher.BeginInvoke(new Action(AskMissed));   // dopo che il menu si è chiuso
+    }
+
+    // appena si spegne "non disturbare": se nel frattempo è arrivato qualcosa, si chiede se lo si vuole vedere
+    void AskMissed()
+    {
+        var list = Missed.List();
+        if (list.Count == 0) { Missed.Clear(); return; }
+        var yes = Ask.Show(null, Actions.AppName, Loc.L("Vuoi vedere cosa ti sei perso?", "Want to see what you missed?"),
+                           Loc.L($"Mentre era acceso Non disturbare: {Missed.Sum(list)}.", $"While Do not disturb was on: {Missed.Sum(list)}."),
+                           Loc.L("Sì, fammi vedere", "Yes, show me"), Loc.L("No, grazie", "No, thanks"));
+        if (App.Quitting) return;   // l'app si è chiusa con la domanda aperta: la si rifà la prossima volta
+        Missed.Clear();
+        if (yes != true) return;
+        if (list.Any(i => i.Kind == "trophy")) { MiniMascot.Party(); BigMascot.Party(); }
+        Missed.Window(list).Show();
+    }
+
+    // ---- trofei ----
+    readonly MenuItem trophyItem;
+    readonly List<Trophy> freshTrophies = new();
+    readonly DispatcherTimer trophyWait = new() { Interval = TimeSpan.FromMilliseconds(1200) };   // quelli presi insieme fanno una notifica sola
+    TrophiesWindow? trophies;
+    WeatherKind? sky;      // che tempo fa adesso (vuoto = non si sa)
+    int quietMinutes;      // da quanti minuti è acceso "non disturbare"
+
+    void OnTrophy(Trophy t)
+    {
+        if (Settings.Current.Quiet) { Missed.Add("trophy", t.Id); return; }
+        freshTrophies.Add(t);
+        trophyWait.Stop();
+        trophyWait.Start();
+    }
+
+    void TellTrophies()
+    {
+        var list = freshTrophies.ToList();
+        freshTrophies.Clear();
+        if (Settings.Current.Quiet) { foreach (var t in list) Missed.Add("trophy", t.Id); return; }   // acceso in quest'attimo
+        if (list.Count == 0) return;
+        MiniMascot.Party();
+        BigMascot.Party();
+        var gifts = string.Join(Loc.L(" e ", " and "), list.Where(t => t.Gear != "").Select(t => Gear.Gift(t.Gear)));
+        var gift = gifts == "" ? "" : Loc.L($"Hai ottenuto {gifts} per la mascotte!", $"You got {gifts} for the mascotte!");
+        bool one = list.Count == 1;
+        Toast.Show(one ? Loc.L("🏆 Trofeo sbloccato", "🏆 Trophy unlocked") : Loc.L($"🏆 {list.Count} trofei sbloccati", $"🏆 {list.Count} trophies unlocked"),
+                   one ? $"{list[0].Name} · {list[0].Desc}" : string.Join(", ", list.Select(t => t.Name)),
+                   gift,
+                   Trophies.BadgeFile(list[0]), () => Dispatcher.BeginInvoke(new Action(OpenTrophies)));
+    }
+
+    void OpenTrophies()
+    {
+        if (!Settings.Current.TrophiesOn) return;
+        if (trophies != null) { trophies.Activate(); return; }
+        trophies = new TrophiesWindow();
+        trophies.GearChanged += () => { MiniMascot.RefreshLook(); BigMascot.RefreshLook(); };
+        trophies.Closed += (_, _) =>
+        {
+            trophies = null;
+            // l'app chiusa nel notch sta ferma e non ripulirebbe da sola: la memoria della finestra si libera subito
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => GC.Collect(2, GCCollectionMode.Aggressive, true, true)));
+        };
+        trophies.Show();
+        trophies.Activate();
+    }
+
+    // all'avvio e dopo le impostazioni: la voce nel menu, e quello che avevi già scelto (tema, bolla, posizione) vale
+    void ApplyTrophies()
+    {
+        var st = Settings.Current;
+        trophyItem.Visibility = st.TrophiesOn ? Visibility.Visible : Visibility.Collapsed;
+        if (!st.TrophiesOn) { trophies?.Close(); return; }
+        if (st.Theme != "dark") Trophies.Add("stylist");
+        if (st.Style == "bubble") Trophies.Add("bubble");
+        if ((st.NotchX ?? st.NotchY ?? st.BubbleX ?? st.BubbleY) != null) Trophies.Add("mover");
     }
 
     // ---- reazioni di sistema: batteria scarica e cpu che scalda ----
@@ -644,6 +733,7 @@ public partial class MainWindow : Window
             LayoutRects();
             RenderSpring();
             Settings.Current.Save();   // così la ritrovi dove l'hai lasciata
+            Trophies.Add("mover");
             if (opens) Jelly(Root.IsMouseOver ? 1.1 : 1);
             hold.Stop();
             hold.Start();
@@ -726,6 +816,7 @@ public partial class MainWindow : Window
         l.Closed += (_, _) => { lens = null; hold.Stop(); hold.Start(); };   // finita la lente, se il mouse non è sul notch si richiude come al solito
         lens = l;
         l.Show();
+        Trophies.Add("snoop");
     }
 
     bool DragActive => Environment.TickCount64 - dragSeen < 600;
@@ -813,12 +904,14 @@ public partial class MainWindow : Window
     // è scattato un promemoria: l'omino si agita, si apre sulla chat e resta scritto lì
     void ShowReminder(Reminder r)
     {
+        if (Settings.Current.Quiet) { Missed.Add("reminder", r.Text); return; }   // non disturbare: te lo dico quando lo spegni
+        Trophies.Add("ontime");
         System.Media.SystemSounds.Exclamation.Play();   // lo stesso tipo di avviso di windows
         MiniMascot.Cheer();
         BigMascot.Cheer();
         ShowTab(1);
         SetOpen(true);
-        ChatOut.Show("🔔 " + r.Text);
+        ChatOut.Show(Loc.L("🔔 Promemoria: ", "🔔 Reminder: ") + r.Text);
     }
 
     void Tab_Click(object s, RoutedEventArgs e) => ShowTab(int.Parse((string)((Button)s).Tag));
@@ -835,9 +928,12 @@ public partial class MainWindow : Window
     void Settings_Click(object s, RoutedEventArgs e)
     {
         hold.Stop();
+        var theme = Settings.Current.Theme;
         var w = new SettingsWindow();
         if (w.ShowDialog() == true)
         {
+            if (Settings.Current.Theme != theme) Trophies.Add("stylist");
+            ApplyTrophies();
             if (w.LanguageChanged) { App.Restart(); return; }
             GreetTitle.Text = Loc.L($"Ciao {Settings.Current.Name}!", $"Hi {Settings.Current.Name}!");
             local.Clear();   // il prompt di sistema contiene il nome
@@ -871,7 +967,7 @@ public partial class MainWindow : Window
             if (musicUp && on == iconOn && p.Title == lastTitle && p.Artist == lastArtist && (cover != null || coverTries >= 4)) return;
             if (p.Title != lastTitle || (cover == null && coverTries < 4))
             {
-                if (p.Title != lastTitle) { lastTitle = p.Title; coverTries = 0; }
+                if (p.Title != lastTitle) { lastTitle = p.Title; coverTries = 0; Trophies.Add("dj"); }
                 coverTries++;
                 cover = await LoadCover(p.Thumbnail);
                 ApplyCover();
@@ -1030,6 +1126,7 @@ public partial class MainWindow : Window
         var st = Settings.Current;
         if (!st.WeatherOn || st.Lat is not double lat || st.Lon is not double lon)
         {
+            sky = null;
             WeatherBox.Visibility = Visibility.Collapsed;
             MiniMascot.Weather = BigMascot.Weather = WeatherMood.None;
             MiniMascot.Windy = BigMascot.Windy = false;
@@ -1055,6 +1152,7 @@ public partial class MainWindow : Window
             if (d.RootElement.TryGetProperty("daily", out var daily))
                 range = $"↑{Deg(daily.GetProperty("temperature_2m_max")[0].GetDouble())} ↓{Deg(daily.GetProperty("temperature_2m_min")[0].GetDouble())}";
             WIcon.Set(kind);
+            sky = kind;
             WTemp.Text = Deg(t);
             WDesc.Text = desc;
             WDetail.Text = string.IsNullOrEmpty(st.City) ? range : $"{range} · {st.City}";
@@ -1069,7 +1167,8 @@ public partial class MainWindow : Window
 
     // ---- ia ----
     // esegue una richiesta all'ia: la mascotte lavora, la risposta compare man mano, alla fine sorride
-    async Task Stream(SmokeText box, Func<Task> work)
+    // true = è andata bene
+    async Task<bool> Stream(SmokeText box, Func<Task> work)
     {
         busy++;
         UpdateMood();
@@ -1080,6 +1179,7 @@ public partial class MainWindow : Window
         finally { busy--; UpdateMood(); }
         box.Flush();
         if (ok) Cheer();
+        return ok;
     }
 
     // immagine: va all'ia scelta (sul pc o online), senza strumenti, così un'immagine non può far partire azioni
@@ -1114,7 +1214,9 @@ public partial class MainWindow : Window
         var q = ChatIn.Text.Trim();
         if (q == "") return;
         ChatIn.Clear();
-        await Stream(ChatOut, () => LocalChat(q, ChatOut));
+        if (!await Stream(ChatOut, () => LocalChat(q, ChatOut))) return;
+        Trophies.Add("hello");
+        Trophies.Add("chatty");
     }
 
     // chat con llm locale (ollama) + azioni sul pc. le azioni sensibili passano dal popup di conferma.

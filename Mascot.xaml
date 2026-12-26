@@ -106,6 +106,9 @@
           <Rectangle Canvas.Left="80.5" Canvas.Top="57.5" Width="12" Height="1" Fill="{DynamicResource MascotEyeBrush}" Opacity="0.45"/>
         </Canvas>
 
+        <!-- accessorio vinto con un trofeo: lo disegna Gear.cs, solo se c'è -->
+        <Canvas x:Name="GearBox" Width="100" Height="100" Visibility="Collapsed"/>
+
         <!-- meteo: ombrello (sopra la testa) e gocce che cadono ai lati -->
         <Canvas x:Name="RainDrops" Width="100" Height="100" Visibility="Collapsed">
           <Rectangle x:Name="R1" Canvas.Left="9" Canvas.Top="20" Width="1.8" Height="6" RadiusX="0.9" RadiusY="0.9" Fill="#7FB8FF" Opacity="0"/>

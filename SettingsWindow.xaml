@@ -5,6 +5,9 @@
         Title="YourLittleFriend" Icon="icon.ico" Width="900" Height="660" MinWidth="720" MinHeight="420" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource FgBrush}" FontFamily="Segoe UI" FontSize="14" Topmost="True">
   <Window.Resources>
+    <ResourceDictionary>
+    <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="ScrollBars.xaml"/></ResourceDictionary.MergedDictionaries>
+
     <!-- voce del menu a sinistra: l'icona sta in Tag -->
     <Style x:Key="NavItem" TargetType="ListBoxItem">
       <Setter Property="Foreground" Value="{DynamicResource FgBrush}"/>
@@ -178,42 +181,7 @@
       <Setter Property="TextAlignment" Value="Right"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
-
-    <!-- barra di scorrimento sottile: quella di windows è chiara anche nei temi scuri -->
-    <Style x:Key="ScrollSide" TargetType="RepeatButton">
-      <Setter Property="Focusable" Value="False"/>
-      <Setter Property="IsTabStop" Value="False"/>
-      <Setter Property="Template">
-        <Setter.Value><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></Setter.Value>
-      </Setter>
-    </Style>
-    <Style TargetType="ScrollBar">
-      <Style.Triggers>
-        <Trigger Property="Orientation" Value="Vertical">
-          <Setter Property="Width" Value="10"/>
-          <Setter Property="MinWidth" Value="10"/>
-          <Setter Property="Template">
-            <Setter.Value>
-              <ControlTemplate TargetType="ScrollBar">
-                <Track x:Name="PART_Track" IsDirectionReversed="True">
-                  <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource ScrollSide}" Command="ScrollBar.PageUpCommand"/></Track.DecreaseRepeatButton>
-                  <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource ScrollSide}" Command="ScrollBar.PageDownCommand"/></Track.IncreaseRepeatButton>
-                  <Track.Thumb>
-                    <Thumb>
-                      <Thumb.Template>
-                        <ControlTemplate TargetType="Thumb">
-                          <Border Background="Transparent"><Border Margin="2,0" CornerRadius="3" Background="{DynamicResource FgDimBrush}" Opacity="0.6"/></Border>
-                        </ControlTemplate>
-                      </Thumb.Template>
-                    </Thumb>
-                  </Track.Thumb>
-                </Track>
-              </ControlTemplate>
-            </Setter.Value>
-          </Setter>
-        </Trigger>
-      </Style.Triggers>
-    </Style>
+    </ResourceDictionary>
   </Window.Resources>
 
   <Grid>
@@ -262,6 +230,17 @@
               </StackPanel>
             </local:SettingRow>
             <local:SettingRow x:Name="RowAuto" Icon="&#xE7E8;"><CheckBox x:Name="AutoStart" Style="{StaticResource Switch}"/></local:SettingRow>
+            <!-- esporta e importa i dati -->
+            <local:SettingRow x:Name="RowData" Icon="&#xE8AB;" Stacked="True">
+              <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                  <Button x:Name="BExport" Style="{StaticResource Pill}" Click="Export_Click"/>
+                  <Button x:Name="BImport" Style="{StaticResource Pill}" Margin="0" Click="Import_Click"/>
+                </StackPanel>
+                <TextBlock x:Name="DataStatus" TextWrapping="Wrap" FontSize="12.5" Margin="0,8,0,0" Foreground="{DynamicResource FgDimBrush}" Visibility="Collapsed"/>
+              </StackPanel>
+            </local:SettingRow>
+            <local:SettingRow x:Name="RowKeys" Icon="&#xE8D7;"><CheckBox x:Name="KeysCb" Style="{StaticResource Switch}"/></local:SettingRow>
           </StackPanel>
 
           <!-- intelligenza artificiale: il modello sul pc oppure la tua chiave api, per qualunque servizio -->
@@ -345,6 +324,7 @@
             <local:SettingRow x:Name="RowWiki" Icon="&#xE82D;"><CheckBox x:Name="FWiki" Style="{StaticResource Switch}"/></local:SettingRow>
             <local:SettingRow x:Name="RowWeather" Icon="&#xE706;"><CheckBox x:Name="FWeather" Style="{StaticResource Switch}"/></local:SettingRow>
             <local:SettingRow x:Name="RowRemind" Icon="&#xEA8F;"><CheckBox x:Name="FRemind" Style="{StaticResource Switch}"/></local:SettingRow>
+            <local:SettingRow x:Name="RowTrophies" Icon="&#xE734;"><CheckBox x:Name="FTrophies" Style="{StaticResource Switch}"/></local:SettingRow>
           </StackPanel>
 
           <!-- omino -->

@@ -219,7 +219,7 @@ public static class Actions
                     new[] { Loc.L($"avvio: {target}", $"I launch: {target}") }, true,
                     Sync(() =>
                     {
-                        try { Open(target); return Loc.L($"aperto {n}", $"opened {n}"); }
+                        try { Open(target); Trophies.Add("doer"); return Loc.L($"aperto {n}", $"opened {n}"); }
                         catch (Exception ex)
                         {
                             return Loc.L($"non riesco ad aprire «{n}»: {ex.Message}", $"I can't open «{n}»: {ex.Message}");
@@ -386,16 +386,23 @@ public static class Actions
             {
                 var q = S("query");
                 return new(Loc.L($"cerco «{q}» sul web", $"searching «{q}» on the web"), Array.Empty<string>(), false,
-                    () => Settings.Current.WebSearch
-                        ? Web.Search(q)
-                        : Task.FromResult(Loc.L("la ricerca sul web è disattivata nelle impostazioni", "web search is turned off in the settings")));
+                    async () =>
+                    {
+                        if (Settings.Current.WebSearch)
+                        {
+                            var found = await Web.Search(q);
+                            Trophies.Add("curious");
+                            return found;
+                        }
+                        return Loc.L("la ricerca sul web è disattivata nelle impostazioni", "web search is turned off in the settings");
+                    });
             }
             case "search_web":
             {
                 var q = S("query");
                 var url = "https://www.google.com/search?q=" + Uri.EscapeDataString(q);
                 return new(Loc.L($"cercare «{q}» su google", $"search «{q}» on google"), new[] { Loc.L("apro il browser predefinito", "I open the default browser"), url }, true,
-                    Sync(() => { Open(url); return Loc.L("ricerca aperta", "search opened"); }));
+                    Sync(() => { Open(url); Trophies.Add("curious"); return Loc.L("ricerca aperta", "search opened"); }));
             }
             case "pc_power":
             {

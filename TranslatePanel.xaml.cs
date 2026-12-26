@@ -88,10 +88,12 @@ public partial class TranslatePanel : UserControl
         BGo.IsEnabled = false;
         Info.Text = "";
         Output.Show("…");
+        var to = dstLang;   // mentre aspetti la risposta puoi cambiare lingua
         try
         {
-            var (result, engine, detected) = await Translator.Translate(text, srcLang, dstLang);
+            var (result, engine, detected) = await Translator.Translate(text, srcLang, to);
             lastResult = result;
+            Trophies.AddNew("polyglot", to);
             Output.Show("");
             Output.Append(result + " ");
             Output.Flush();

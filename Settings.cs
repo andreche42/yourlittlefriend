@@ -40,6 +40,9 @@ public class Settings
     public bool BeatDance { get; set; } = true;   // l'omino balla a tempo, ascoltando quello che esce dalle casse
     public bool RemindOn { get; set; } = true;    // promemoria: l'omino te li ricorda
 
+    public bool TrophiesOn { get; set; } = true;  // trofei: si sbloccano usando l'app
+    public string Gear { get; set; } = "";        // accessorio della mascotte vinto con un trofeo (vuoto = niente)
+
     public bool Quiet { get; set; }                 // non disturbare: niente ballo, meteo o reazioni, e l'omino sta fermo
     public bool NightSleep { get; set; } = true;    // di notte l'omino dorme (palpebre, z z z, respiro lento): si può spegnere
     public int HolderKeepDays { get; set; } = 30;   // dopo quanti giorni spariscono le cose nel portafile (0 = 24 ore)
@@ -93,12 +96,19 @@ public class Settings
         return s;
     }
 
-    public void Save()
+    public void Save() => Write(FilePath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+
+    // dopo un'importazione i dati nuovi sono già su disco: fino al riavvio nessuno deve scriverci sopra quelli vecchi
+    internal static bool Frozen { get; set; }
+
+    // tutti i file di dati dell'app si scrivono da qui
+    internal static void Write(string path, string text)
     {
+        if (Frozen) return;
         try
         {
             Directory.CreateDirectory(Dir);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+            File.WriteAllText(path, text);
         }
         catch { }
     }

@@ -61,6 +61,7 @@ public partial class WikiPanel : UserControl
             url = page.Url;
             Article.Visibility = Visibility.Visible;
             Scroll.ScrollToTop();
+            Trophies.AddNew("wiki", page.Title);
         }
         catch { Status.Text = Loc.L("Non riesco a collegarmi a Wikipedia (sei offline?).", "I can't reach Wikipedia (are you offline?)."); }
         finally { busy = false; }
