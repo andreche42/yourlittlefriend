@@ -23,6 +23,15 @@ public static class Gear
         _ => ""
     };
 
+    // con l'articolo, per la notifica: "hai ottenuto le cuffie"
+    public static string Gift(string id) => id switch
+    {
+        "gradcap" or "nightcap" or "bowtie" => Loc.L("il ", "a "),
+        "crown" => Loc.L("la ", "a "),
+        "glasses" => Loc.L("gli ", ""),
+        _ => Loc.L("le ", "")
+    } + Name(id);
+
     // quello che la mascotte ha addosso adesso (vuoto = niente): vale solo se il suo trofeo c'è
     public static string Worn
     {

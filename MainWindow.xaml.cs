@@ -384,12 +384,12 @@ public partial class MainWindow : Window
         if (list.Count == 0) return;
         MiniMascot.Party();
         BigMascot.Party();
-        var gifts = list.Where(t => t.Gear != "").Select(t => Gear.Name(t.Gear)).ToList();
-        var gift = gifts.Count == 0 ? "" : Loc.L(" Per la mascotte: ", " For the mascotte: ") + string.Join(", ", gifts) + ".";
+        var gifts = string.Join(Loc.L(" e ", " and "), list.Where(t => t.Gear != "").Select(t => Gear.Gift(t.Gear)));
+        var gift = gifts == "" ? "" : Loc.L($"Hai ottenuto {gifts} per la mascotte!", $"You got {gifts} for the mascotte!");
         bool one = list.Count == 1;
         Toast.Show(one ? Loc.L("🏆 Trofeo sbloccato", "🏆 Trophy unlocked") : Loc.L($"🏆 {list.Count} trofei sbloccati", $"🏆 {list.Count} trophies unlocked"),
-                   string.Join(", ", list.Select(t => t.Name)),
-                   ((one ? list[0].Desc + "." : "") + gift).Trim(),
+                   one ? $"{list[0].Name} · {list[0].Desc}" : string.Join(", ", list.Select(t => t.Name)),
+                   gift,
                    Trophies.BadgeFile(list[0]), () => Dispatcher.BeginInvoke(new Action(OpenTrophies)));
     }
 
