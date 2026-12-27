@@ -120,6 +120,7 @@ public partial class MainWindow : Window
         remind.Start();
         Reminders.Due += r => Dispatcher.BeginInvoke(new Action(() => ShowReminder(r)));
         Trophies.Unlocked += t => Dispatcher.BeginInvoke(new Action(() => OnTrophy(t)));
+        dragEnd.Tick += (_, _) => { if (DragActive) return; dragEnd.Stop(); BigMascot.Calm(); };   // te ne sei andato senza lasciare niente: richiude la bocca
         bellShake.Tick += (_, _) => BellTick();
         trophyWait.Tick += (_, _) => { trophyWait.Stop(); TellTrophies(); };
         Reminders.Changed += () => Dispatcher.BeginInvoke(new Action(UpdateRemindIcon));
@@ -1430,13 +1431,14 @@ public partial class MainWindow : Window
         hold.Stop();
         SetOpen(true);
         if (tab != 2 && tab != 3) ShowTab(Settings.Current.HolderOn ? 3 : 2);
+        Tempt(e);
     }
 
     void OnDragOver(object s, DragEventArgs e)
     {
         bool ok = CanDrop(e);
         e.Effects = ok ? DragDropEffects.Copy : DragDropEffects.None;
-        if (ok) dragSeen = Environment.TickCount64;
+        if (ok) { dragSeen = Environment.TickCount64; Tempt(e); }
         e.Handled = true;
     }
 
@@ -1451,16 +1453,61 @@ public partial class MainWindow : Window
             {
                 var st = Settings.Current;
                 if ((tab == 2 && st.AskFileOn) || !st.HolderOn) SetFile(f[0]);
-                else { Holder.AddFiles(f); ShowTab(3); }
+                else { Holder.AddFiles(f); ShowTab(3); Feed(e); }
             }
             else if (Settings.Current.HolderOn && tab != 2 && DropText(e) is string t && !string.IsNullOrWhiteSpace(t))
             {
                 Holder.AddText(t);
                 ShowTab(3);
+                Feed(e);
             }
         }
         hold.Stop();
         hold.Start();
+    }
+
+    // ---- l'omino mangia quello che metti nel portafile ----
+    readonly DispatcherTimer dragEnd = new() { Interval = TimeSpan.FromMilliseconds(250) };
+
+    // la bocca, nelle coordinate del contenuto del notch
+    Point MouthAt() => BigMascot.TranslatePoint(new Point(BigMascot.ActualWidth * .5, BigMascot.ActualHeight * .61), (UIElement)Root.Child);
+
+    // stai portando qualcosa verso il portafile: più ti avvicini all'omino, più spalanca la bocca
+    void Tempt(DragEventArgs e)
+    {
+        if (tab == 2) { BigMascot.Calm(); return; }   // nella scheda + il file non finisce nel portafile
+        var d = e.GetPosition((UIElement)Root.Child) - MouthAt();
+        BigMascot.Hungry(1 - .65 * Smooth((d.Length - 50) / 330));
+        dragEnd.Start();
+    }
+
+    // lasciato nel portafile: un foglietto vola in bocca e l'omino mastica
+    void Feed(DragEventArgs e)
+    {
+        dragEnd.Stop();
+        if (Settings.Current.Quiet) return;
+        var area = (Grid)Root.Child;
+        Point from = e.GetPosition(area), to = MouthAt();
+        var size = new ScaleTransform(1, 1);
+        var move = new TranslateTransform(from.X, from.Y);
+        var paper = new System.Windows.Shapes.Path
+        {
+            Data = Geometry.Parse("M-11,-14 H5 L11,-8 V14 H-11 Z M5,-14 V-8 H11 M-6,-2 H6 M-6,3 H6 M-6,8 H2"),
+            Fill = Brushes.White, Stroke = new SolidColorBrush(Color.FromRgb(0x5B, 0x61, 0x6E)), StrokeThickness = 1.4, StrokeLineJoin = PenLineJoin.Round,
+            IsHitTestVisible = false, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+            RenderTransform = new TransformGroup { Children = { size, move } }
+        };
+        area.Children.Add(paper);
+        BigMascot.Hungry(1);
+        var ms = TimeSpan.FromMilliseconds(320);
+        var ease = new SineEase { EasingMode = EasingMode.EaseIn };
+        var shrink = new DoubleAnimation(1, .3, ms) { EasingFunction = ease };
+        var x = new DoubleAnimation(to.X, ms) { EasingFunction = ease };
+        x.Completed += (_, _) => { area.Children.Remove(paper); BigMascot.Chew(); };
+        size.BeginAnimation(ScaleTransform.ScaleXProperty, shrink);
+        size.BeginAnimation(ScaleTransform.ScaleYProperty, shrink);
+        move.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(to.Y, ms) { EasingFunction = ease });
+        move.BeginAnimation(TranslateTransform.XProperty, x);
     }
 
     void SetFile(string path)
