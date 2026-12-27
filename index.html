@@ -7,6 +7,38 @@
 <meta name="description" id="meta-desc" content="YourLittleFriend è un piccolo amico animato che vive nel notch o in una bolla sul tuo schermo Windows: home con meteo e musica integrata, chat IA, calcolatrice e portafile con appunti. Leggerissimo: circa 30–40 MB di RAM a riposo.">
 <link rel="icon" type="image/png" href="icona-sito.png">
 <title>YourLittleFriend — un piccolo amico nel tuo PC</title>
+<!-- anteprima quando si condivide il link (Discord, WhatsApp, Telegram...).
+     I bot non eseguono JavaScript: testi fissi e indirizzi completi -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YourLittleFriend">
+<meta property="og:url" content="https://andreche42.github.io/yourlittlefriend/">
+<meta property="og:title" content="YourLittleFriend — un piccolo amico nel tuo PC">
+<meta property="og:description" content="Un piccolo amico animato per Windows 10 e 11: meteo e musica, chat IA, calcolatrice, promemoria e portafile, tutto nel notch o in una bolla. Gratuito e leggerissimo.">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://andreche42.github.io/yourlittlefriend/anteprima-link.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Il logo di YourLittleFriend con tre schermate del programma: trofei, calcolatrice e musica">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  /* lingua: prima la scelta fatta col tastino IT/EN, poi quella del browser,
+     altrimenti inglese. Se non è l'italiano (la lingua scritta nella pagina)
+     il testo resta nascosto finché non è tradotto, così non lampeggia */
+  (function () {
+    var root = document.documentElement, saved = null;
+    try { saved = localStorage.getItem('ylf-lang'); } catch (e) {}
+    var wanted = [saved].concat(navigator.languages || navigator.language || []).map(function (l) {
+      return String(l).slice(0, 2).toLowerCase();
+    });
+    root.lang = wanted.filter(function (l) { return l === 'it' || l === 'en'; })[0] || 'en';
+    if (root.lang !== 'it') {
+      root.classList.add('translating');
+      setTimeout(function () { root.classList.remove('translating'); }, 2000);
+    }
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
@@ -29,6 +61,7 @@
     }
   }
   *{box-sizing:border-box}
+  html.translating body{visibility:hidden}
   html{scroll-behavior:smooth;overflow-x:hidden;overflow-x:clip}
   body{
     margin:0; background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
@@ -1235,8 +1268,14 @@
   }
 
   document.querySelectorAll('.lang-toggle button').forEach(function (btn) {
-    btn.addEventListener('click', function () { applyLang(btn.getAttribute('data-lang')); });
+    btn.addEventListener('click', function () {
+      applyLang(btn.getAttribute('data-lang'));
+      try { localStorage.setItem('ylf-lang', lang); } catch (e) {}
+    });
   });
+  /* la lingua di partenza la decide lo script in cima alla pagina */
+  if (document.documentElement.lang !== lang) applyLang(document.documentElement.lang);
+  document.documentElement.classList.remove('translating');
 
   /* ----- animazioni allo scroll: le robe salgono quando le raggiungi -----
      Ogni elemento segnato parte nascosto e spostato (vedi .reveal nel CSS);
