@@ -21,7 +21,7 @@ public class SmokeText : WrapPanel
         Children.Clear();
         buf.Clear();
         placeholder = true;
-        Children.Add(new TextBlock { Text = text });
+        Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap });
     }
 
     // aggiunge un pezzo di testo: le parole complete compaiono subito, l'ultima aspetta lo spazio (o Flush)

@@ -95,7 +95,7 @@ public partial class SettingsWindow : Window
         RowTr.Text(Loc.L("Traduttore", "Translator"), Loc.L("Le chiavi si mettono nella sezione Traduttore", "Keys go in the Translator section"));
         RowWiki.Text("Wikipedia");
         RowWeather.Text(Loc.L("Meteo nella home", "Weather on the home"), Loc.L("La città si sceglie in Generale", "Pick the city in General"));
-        RowRemind.Text(Loc.L("Promemoria", "Reminders"), Loc.L("La mascotte te li ricorda", "The mascotte reminds you"));
+        RowRemind.Text(Loc.L("Promemoria", "Reminders"), Loc.L("Suonano finché non apri il notch o la bolla", "They ring until you open the notch or the bubble"));
         FChat.IsChecked = st.ChatOn; FHolder.IsChecked = st.HolderOn; FAsk.IsChecked = st.AskFileOn;
         FCalc.IsChecked = st.CalcOn; FTr.IsChecked = st.TranslateOn; FWiki.IsChecked = st.WikiOn; FWeather.IsChecked = st.WeatherOn;
         FRemind.IsChecked = st.RemindOn;
