@@ -650,7 +650,7 @@ public partial class Mascot : UserControl
         for (int i = 0; i < 6; i++)
         {
             double side = i % 2 == 0 ? -1 : 1, ms = 520 + rnd.Next(260);
-            var bit = Oval(50 + side * 5, 65, 1.3 + rnd.NextDouble(), 1.3, "#FFFFFF");
+            var bit = Oval(50 + side * 5, 65, 1.7 + rnd.NextDouble(), 1.7, "#FFFFFF");
             bit.SetResourceReference(Shape.FillProperty, "AccentBrush");
             bit.Opacity = 0;
             var fall = new TranslateTransform();
