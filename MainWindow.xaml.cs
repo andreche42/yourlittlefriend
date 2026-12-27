@@ -120,6 +120,8 @@ public partial class MainWindow : Window
         remind.Start();
         Reminders.Due += r => Dispatcher.BeginInvoke(new Action(() => ShowReminder(r)));
         Trophies.Unlocked += t => Dispatcher.BeginInvoke(new Action(() => OnTrophy(t)));
+        dragEnd.Tick += (_, _) => { if (DragActive) return; dragEnd.Stop(); BigMascot.Calm(); };   // te ne sei andato senza lasciare niente: richiude la bocca
+        bellShake.Tick += (_, _) => BellTick();
         trophyWait.Tick += (_, _) => { trophyWait.Stop(); TellTrophies(); };
         Reminders.Changed += () => Dispatcher.BeginInvoke(new Action(UpdateRemindIcon));
         Actions.ToHolder = paths => Holder.AddFiles(paths);   // lo screenshot lo mette nel portafile
@@ -157,7 +159,7 @@ public partial class MainWindow : Window
         ApplyTrophies();
         MiniMascot.Quiet = BigMascot.Quiet = Settings.Current.Quiet;
         MiniMascot.SleepAtNight = BigMascot.SleepAtNight = Settings.Current.NightSleep;
-        Closed += (_, _) => { beat.Dispose(); App.Quit(); };
+        Closed += (_, _) => { alarm.Stop(); beat.Dispose(); App.Quit(); };
     }
 
     // ---- apri / chiudi ----
@@ -255,6 +257,7 @@ public partial class MainWindow : Window
         if (double.IsNaN(Left) || Math.Abs(Left - winLeft) > .01) Left = winLeft;
         if (double.IsNaN(Top) || Math.Abs(Top - winTop) > .01) Top = winTop;
         PlaceRipple();
+        PlaceBell();
         ApplyFullSize();
         // il notch staccato dal bordo alto diventa una pillola con il suo contorno
         if (IsFloating != floating) { floating = IsFloating; Theme.ApplyOutline(); }
@@ -295,12 +298,14 @@ public partial class MainWindow : Window
         target = o ? 1 : 0;
         if (o)
         {
+            alarm.Stop();   // aprire il notch zittisce la suoneria
             if (pos < .3) BigMascot.Cheer();
             if (DateTime.UtcNow - lastOpen > TimeSpan.FromHours(1)) { MiniMascot.Wave(); BigMascot.Wave(); }   // riaperto dopo un'ora: saluta con la mano
             lastOpen = DateTime.UtcNow;
             Trophies.Opened(DateTime.Now, sky);
             if (UpdatePending && !updateAsked) Dispatcher.BeginInvoke(new Action(AskUpdate));   // c'è un aggiornamento: te lo chiede appena apri il notch
             Jelly(1, 150, false);
+            if (!DragActive) TellReminders();   // se stai portando un file non ti cambia scheda: la campanellina resta, te lo dice alla prossima apertura
             if (pendingReaction != MascotReaction.None)
             {
                 // c'era una reazione (batteria, cpu): la fa vedere un secondo, poi torna com'era
@@ -319,6 +324,7 @@ public partial class MainWindow : Window
         }
         else
         {
+            alarm.Stop();
             Voice.Stop();   // il microfono non resta acceso quando il notch si chiude
             expandOverride = null;
             wikiSearched = false;   // la prossima volta si riapre normale
@@ -338,7 +344,12 @@ public partial class MainWindow : Window
         Settings.Current.Quiet = on;
         Settings.Current.Save();
         MiniMascot.Quiet = BigMascot.Quiet = on;
-        if (on) { pendingReaction = MascotReaction.None; UpdateBadge(); }
+        if (on)
+        {
+            pendingReaction = MascotReaction.None;
+            UpdateBadge();
+            MissReminders();   // se stava suonando smette: te lo dico quando lo spegni
+        }
         quietMinutes = 0;
         ApplyBeat();   // senza ballo non serve stare ad ascoltare la musica
         UpdateMood();
@@ -578,6 +589,7 @@ public partial class MainWindow : Window
         Grip.Visibility = ex > .95 && pos > .95 ? Visibility.Visible : Visibility.Collapsed;
 
         double mini = 1 - Smooth(pc / .3);           // la mascotte piccola sfuma via mentre si apre
+        if (bell != null) bell.Opacity = mini;
         MiniMascot.Opacity = mini;
         MiniMascot.Visibility = mini > .01 ? Visibility.Visible : Visibility.Collapsed;
         Shine.Opacity = IsBubble ? .22 * mini : 0;
@@ -901,17 +913,128 @@ public partial class MainWindow : Window
         BRemind.ToolTip = Loc.L($"promemoria {Reminders.When(next.At)}: {next.Text}{more}", $"reminder {Reminders.When(next.At)}: {next.Text}{more}");
     }
 
-    // è scattato un promemoria: l'omino si agita, si apre sulla chat e resta scritto lì
+    // ---- promemoria che suonano ----
+    // il notch non si apre da solo: suona e fa vibrare una campanellina. aprendolo smette, e in chat c'è scritto cosa dovevi fare
+    readonly Alarm alarm = new();
+    readonly DispatcherTimer bellShake = new();
+    Viewbox? bell;       // c'è solo finché serve
+    int ringLeft;        // quante vibrazioni mancano prima che la suoneria smetta da sola (circa un minuto)
+    NativePoint ringAt;  // dov'era il mouse quando ha iniziato a suonare col notch già aperto
+
     void ShowReminder(Reminder r)
     {
-        if (Settings.Current.Quiet) { Missed.Add("reminder", r.Text); return; }   // non disturbare: te lo dico quando lo spegni
+        if (!Reminders.Rung.Contains(r)) return;   // ne sono scattati più insieme: li ha già detti il primo
+        if (Settings.Current.Quiet) { MissReminders(); return; }   // non disturbare: te lo dico quando lo spegni
         Trophies.Add("ontime");
-        System.Media.SystemSounds.Exclamation.Play();   // lo stesso tipo di avviso di windows
-        MiniMascot.Cheer();
-        BigMascot.Cheer();
+        Cheer();
+        if (Settings.Current.RemindClassic)   // come prima: il suono di windows, e si apre da solo sulla chat
+        {
+            System.Media.SystemSounds.Exclamation.Play();
+            TellReminders();
+            SetOpen(true);
+            return;
+        }
+        alarm.Start(Settings.Current.Ringtone);
+        ringLeft = 60;
+        if (isOpen && !DragActive)
+        {
+            GetCursorPos(out ringAt);
+            TellReminders();   // è già aperto: lo scrive subito, e smette di suonare appena muovi il mouse lì sopra o scrivi
+        }
+        UpdateBell();
+        bellShake.Interval = TimeSpan.FromSeconds(1);
+        bellShake.Start();
+    }
+
+    // scrive in chat quelli scattati e non ancora letti
+    void TellReminders()
+    {
+        if (Reminders.Rung.Count == 0) return;
         ShowTab(1);
-        SetOpen(true);
-        ChatOut.Show(Loc.L("🔔 Promemoria: ", "🔔 Reminder: ") + r.Text);
+        ChatOut.Show(string.Join("\n", Reminders.Rung.Select(r => Loc.L("🔔 Promemoria: ", "🔔 Reminder: ") + r.Text)));
+        if (ChatOut.Children[0] is TextBlock t) t.TextWrapping = TextWrapping.Wrap;   // quelli lunghi vanno a capo
+        Reminders.Seen();
+        UpdateBell();
+    }
+
+    void MissReminders()
+    {
+        foreach (var r in Reminders.Rung) Missed.Add("reminder", r.Text);
+        Reminders.Seen();
+        alarm.Stop();
+        UpdateBell();
+    }
+
+    // col notch già aperto: un tasto o un movimento vero del mouse vuol dire che ci sei
+    protected override void OnPreviewMouseMove(MouseEventArgs e)
+    {
+        base.OnPreviewMouseMove(e);
+        if (!alarm.Ringing || !isOpen) return;
+        GetCursorPos(out var c);
+        if (Math.Abs(c.X - ringAt.X) + Math.Abs(c.Y - ringAt.Y) > 6) alarm.Stop();
+    }
+
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        base.OnPreviewKeyDown(e);
+        if (isOpen) alarm.Stop();
+    }
+
+    void UpdateBell()
+    {
+        var root = (Grid)Content;
+        if (Reminders.Rung.Count == 0)
+        {
+            if (bell != null) { root.Children.Remove(bell); bell = null; }
+            if (!alarm.Ringing) bellShake.Stop();
+            return;
+        }
+        if (bell != null) return;
+        var shape = new System.Windows.Shapes.Path
+        {
+            Data = Geometry.Parse("M12,2.5 A1.7,1.7 0 0 1 13.7,4.2 C16.6,5 18,7.4 18,10.4 C18,14.6 19.8,16 19.8,17.4 H4.2 C4.2,16 6,14.6 6,10.4 C6,7.4 7.4,5 10.3,4.2 A1.7,1.7 0 0 1 12,2.5 Z M9.6,19 H14.4 A2.4,2.4 0 0 1 9.6,19 Z"),
+            Fill = new SolidColorBrush(Color.FromRgb(0xFF, 0xC8, 0x3D)), Stroke = new SolidColorBrush(Color.FromRgb(0x9A, 0x62, 0x00)), StrokeThickness = 1, StrokeLineJoin = PenLineJoin.Round
+        };
+        bell = new Viewbox
+        {
+            Child = new Canvas { Width = 24, Height = 24, Children = { shape } }, IsHitTestVisible = false,
+            HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, RenderTransformOrigin = new Point(.5, .15),
+            RenderTransform = new TransformGroup { Children = { new RotateTransform(), BobTr } },   // galleggia insieme alla bolla
+            Opacity = isOpen ? 0 : 1
+        };
+        root.Children.Add(bell);
+        PlaceBell();
+        ShakeBell();
+    }
+
+    // nel notch sta in fondo a destra, sulla bolla sta sul bordo in alto a destra
+    void PlaceBell()
+    {
+        if (bell == null) return;
+        var c = closedRect;
+        double s = IsBubble ? Clamp(c.Width * .34, 22, 40) : 20;
+        Place(bell, IsBubble ? new Rect(c.X + c.Width * .85 - s / 2, c.Y + c.Height * .15 - s / 2, s, s) : new Rect(c.Right - s - 8, c.Y + (c.Height - s) / 2, s, s));
+    }
+
+    // vibra a scatti: un'animazione senza fine terrebbe windows a ridisegnare anche quando è ferma
+    void ShakeBell()
+    {
+        if (bell == null || isOpen) return;
+        var k = new DoubleAnimationUsingKeyFrames();
+        for (int i = 0; i <= 14; i++)
+            k.KeyFrames.Add(new LinearDoubleKeyFrame(i is 0 or 14 ? 0 : i % 2 == 0 ? -20 : 20, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(i * 50))));
+        ((TransformGroup)bell.RenderTransform).Children[0].BeginAnimation(RotateTransform.AngleProperty, k);
+    }
+
+    void BellTick()
+    {
+        if (alarm.Ringing && --ringLeft <= 0) alarm.Stop();
+        if (!alarm.Ringing)
+        {
+            if (bell == null) { bellShake.Stop(); return; }
+            bellShake.Interval = TimeSpan.FromSeconds(4);   // nessuno ha aperto: resta la campanellina, che si fa notare ogni tanto
+        }
+        ShakeBell();
     }
 
     void Tab_Click(object s, RoutedEventArgs e) => ShowTab(int.Parse((string)((Button)s).Tag));
@@ -938,6 +1061,7 @@ public partial class MainWindow : Window
             GreetTitle.Text = Loc.L($"Ciao {Settings.Current.Name}!", $"Hi {Settings.Current.Name}!");
             local.Clear();   // il prompt di sistema contiene il nome
             ApplyFeatures();
+            if (!Settings.Current.RemindOn) { Reminders.Seen(); alarm.Stop(); UpdateBell(); }
             Holder.PurgeNow();   // se hai cambiato la scadenza del portafile, quello che è scaduto sparisce subito
             Theme.Apply();   // il contorno dipende dalla forma (la bolla ha sempre il suo)
             MiniMascot.RefreshLook(); BigMascot.RefreshLook();   // cappellino di Natale
@@ -1307,13 +1431,14 @@ public partial class MainWindow : Window
         hold.Stop();
         SetOpen(true);
         if (tab != 2 && tab != 3) ShowTab(Settings.Current.HolderOn ? 3 : 2);
+        Tempt(e);
     }
 
     void OnDragOver(object s, DragEventArgs e)
     {
         bool ok = CanDrop(e);
         e.Effects = ok ? DragDropEffects.Copy : DragDropEffects.None;
-        if (ok) dragSeen = Environment.TickCount64;
+        if (ok) { dragSeen = Environment.TickCount64; Tempt(e); }
         e.Handled = true;
     }
 
@@ -1328,16 +1453,61 @@ public partial class MainWindow : Window
             {
                 var st = Settings.Current;
                 if ((tab == 2 && st.AskFileOn) || !st.HolderOn) SetFile(f[0]);
-                else { Holder.AddFiles(f); ShowTab(3); }
+                else { Holder.AddFiles(f); ShowTab(3); Feed(e); }
             }
             else if (Settings.Current.HolderOn && tab != 2 && DropText(e) is string t && !string.IsNullOrWhiteSpace(t))
             {
                 Holder.AddText(t);
                 ShowTab(3);
+                Feed(e);
             }
         }
         hold.Stop();
         hold.Start();
+    }
+
+    // ---- l'omino mangia quello che metti nel portafile ----
+    readonly DispatcherTimer dragEnd = new() { Interval = TimeSpan.FromMilliseconds(250) };
+
+    // la bocca, nelle coordinate del contenuto del notch
+    Point MouthAt() => BigMascot.TranslatePoint(new Point(BigMascot.ActualWidth * .5, BigMascot.ActualHeight * .61), (UIElement)Root.Child);
+
+    // stai portando qualcosa verso il portafile: più ti avvicini all'omino, più spalanca la bocca
+    void Tempt(DragEventArgs e)
+    {
+        if (tab == 2) { BigMascot.Calm(); return; }   // nella scheda + il file non finisce nel portafile
+        var d = e.GetPosition((UIElement)Root.Child) - MouthAt();
+        BigMascot.Hungry(1 - .65 * Smooth((d.Length - 50) / 330));
+        dragEnd.Start();
+    }
+
+    // lasciato nel portafile: un foglietto vola in bocca e l'omino mastica
+    void Feed(DragEventArgs e)
+    {
+        dragEnd.Stop();
+        if (Settings.Current.Quiet) return;
+        var area = (Grid)Root.Child;
+        Point from = e.GetPosition(area), to = MouthAt();
+        var size = new ScaleTransform(1, 1);
+        var move = new TranslateTransform(from.X, from.Y);
+        var paper = new System.Windows.Shapes.Path
+        {
+            Data = Geometry.Parse("M-11,-14 H5 L11,-8 V14 H-11 Z M5,-14 V-8 H11 M-6,-2 H6 M-6,3 H6 M-6,8 H2"),
+            Fill = Brushes.White, Stroke = new SolidColorBrush(Color.FromRgb(0x5B, 0x61, 0x6E)), StrokeThickness = 1.4, StrokeLineJoin = PenLineJoin.Round,
+            IsHitTestVisible = false, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+            RenderTransform = new TransformGroup { Children = { size, move } }
+        };
+        area.Children.Add(paper);
+        BigMascot.Hungry(1);
+        var ms = TimeSpan.FromMilliseconds(320);
+        var ease = new SineEase { EasingMode = EasingMode.EaseIn };
+        var shrink = new DoubleAnimation(1, .3, ms) { EasingFunction = ease };
+        var x = new DoubleAnimation(to.X, ms) { EasingFunction = ease };
+        x.Completed += (_, _) => { area.Children.Remove(paper); BigMascot.Chew(); };
+        size.BeginAnimation(ScaleTransform.ScaleXProperty, shrink);
+        size.BeginAnimation(ScaleTransform.ScaleYProperty, shrink);
+        move.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(to.Y, ms) { EasingFunction = ease });
+        move.BeginAnimation(TranslateTransform.XProperty, x);
     }
 
     void SetFile(string path)
