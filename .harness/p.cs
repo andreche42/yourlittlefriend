@@ -41,7 +41,7 @@ static class P {
 
   U(()=>{src.Topmost=true;src.Topmost=false;src.Activate();return 0;}); S(400);
   Remind("uno"); Remind("due che e molto lungo e deve andare a capo perche altrimenti in chat non si leggerebbe tutto quanto il testo del promemoria fino alla fine"); Wait(()=>Ring,12000); U(()=>{w.GetType().GetField("ringLeft",F).SetValue(w,2);return 0;}); Ok("smette da sola",Wait(()=>!Ring,5000)); Ok("campanella resta",Bell&&!Open);
-  Drag(CX,60); S(500); Ok("trascino: portafile e campanella resta",Open&&Tab==3&&Bell); Drop(); S(500); Ok("file nel portafile",J("holder.json").Contains("compiti")); Shot("holder",192,0,640,180); Away();
+  Drag(CX,15); S(700); Shot("drag",192,0,640,180); Ok("trascino: portafile e campanella resta",Open&&Tab==3&&Bell); Drop(); S(500); Ok("file nel portafile",J("holder.json").Contains("compiti")); Shot("holder",192,0,640,180); Away();
   SetCursorPos(CX,15); S(900); Ok("chat due",Chat.Contains("uno")&&Chat.Contains("fine")&&!Bell); Shot("long",192,0,640,180); Away();
  }
 }
