@@ -927,7 +927,7 @@ public partial class MainWindow : Window
         if (Settings.Current.Quiet) { MissReminders(); return; }   // non disturbare: te lo dico quando lo spegni
         Trophies.Add("ontime");
         Cheer();
-        alarm.Start();
+        alarm.Start(Settings.Current.Ringtone);
         ringLeft = 60;
         if (isOpen && !DragActive)
         {

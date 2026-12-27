@@ -324,6 +324,7 @@
             <local:SettingRow x:Name="RowWiki" Icon="&#xE82D;"><CheckBox x:Name="FWiki" Style="{StaticResource Switch}"/></local:SettingRow>
             <local:SettingRow x:Name="RowWeather" Icon="&#xE706;"><CheckBox x:Name="FWeather" Style="{StaticResource Switch}"/></local:SettingRow>
             <local:SettingRow x:Name="RowRemind" Icon="&#xEA8F;"><CheckBox x:Name="FRemind" Style="{StaticResource Switch}"/></local:SettingRow>
+            <local:SettingRow x:Name="RowRing" Icon="&#xE8D6;" Stacked="True"><WrapPanel x:Name="RingBox" Margin="0,0,0,-6"/></local:SettingRow>
             <local:SettingRow x:Name="RowTrophies" Icon="&#xE734;"><CheckBox x:Name="FTrophies" Style="{StaticResource Switch}"/></local:SettingRow>
           </StackPanel>
 

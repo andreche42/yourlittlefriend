@@ -99,6 +99,18 @@ public partial class SettingsWindow : Window
         FChat.IsChecked = st.ChatOn; FHolder.IsChecked = st.HolderOn; FAsk.IsChecked = st.AskFileOn;
         FCalc.IsChecked = st.CalcOn; FTr.IsChecked = st.TranslateOn; FWiki.IsChecked = st.WikiOn; FWeather.IsChecked = st.WeatherOn;
         FRemind.IsChecked = st.RemindOn;
+        RowRing.Text(Loc.L("Suoneria dei promemoria", "Reminder ringtone"), Loc.L("Premi un nome per ascoltarla", "Press a name to hear it"));
+        ring = Array.Exists(Alarm.Tunes, t => t.Id == st.Ringtone) ? st.Ringtone : Alarm.Tunes[0].Id;
+        foreach (var t in Alarm.Tunes)
+        {
+            var b = new RadioButton
+            {
+                Style = (Style)FindResource("Choice"), GroupName = "ring", Content = Loc.L(t.It, t.En), IsChecked = t.Id == ring, Margin = new Thickness(0, 0, 6, 6)
+            };
+            b.Click += (_, _) => { ring = t.Id; preview.Start(t.Id, false); };   // la fa sentire una volta
+            RingBox.Children.Add(b);
+        }
+        Closed += (_, _) => preview.Stop();
         RowTrophies.Text(Loc.L("Trofei", "Trophies"), Loc.L("Se li spegni non si contano e non arrivano notifiche. Quelli che hai restano", "When off, nothing is counted and no notifications arrive. The ones you have stay"));
         FTrophies.IsChecked = st.TrophiesOn;
         K24.Content = Loc.L("24 ore", "24 hours");
@@ -172,6 +184,8 @@ public partial class SettingsWindow : Window
     }
 
     // ---- modifiche non salvate ----
+    string ring;                       // la suoneria scelta
+    readonly Alarm preview = new();    // per ascoltarla
     readonly string start;   // com'erano i comandi all'apertura
 
     // tutto quello che "Salva" scriverebbe. l'aspetto e l'ia online si confrontano a parte
@@ -179,7 +193,7 @@ public partial class SettingsWindow : Window
         NameIn.Text.Trim(), CityIn.Text.Trim(), REn.IsChecked, AutoStart.IsChecked,
         RApiAi.IsChecked, WebCb.IsChecked, UpdCb.IsChecked,
         RBubble.IsChecked, BubbleSl.Value, resetPos,
-        FChat.IsChecked, FHolder.IsChecked, FAsk.IsChecked, FCalc.IsChecked, FTr.IsChecked, FWiki.IsChecked, FWeather.IsChecked, FRemind.IsChecked, FTrophies.IsChecked,
+        FChat.IsChecked, FHolder.IsChecked, FAsk.IsChecked, FCalc.IsChecked, FTr.IsChecked, FWiki.IsChecked, FWeather.IsChecked, FRemind.IsChecked, ring, FTrophies.IsChecked,
         K24.IsChecked, K7.IsChecked, K30.IsChecked,
         FBeat.IsChecked, FSleep.IsChecked,
         LensCb.IsChecked, LensHex.Text.Trim(), LensSizeSl.Value, LensZoomSl.Value,
@@ -353,6 +367,7 @@ public partial class SettingsWindow : Window
         st.HolderKeepDays = K24.IsChecked == true ? 0 : K7.IsChecked == true ? 7 : 30;
         st.BeatDance = FBeat.IsChecked == true;
         st.RemindOn = FRemind.IsChecked == true;
+        st.Ringtone = ring;
         st.TrophiesOn = FTrophies.IsChecked == true;
         st.NightSleep = FSleep.IsChecked == true;
         st.LensOn = LensCb.IsChecked == true;

@@ -39,6 +39,7 @@ public class Settings
     public bool WeatherOn { get; set; } = true;
     public bool BeatDance { get; set; } = true;   // l'omino balla a tempo, ascoltando quello che esce dalle casse
     public bool RemindOn { get; set; } = true;    // promemoria: l'omino te li ricorda
+    public string Ringtone { get; set; } = "bell"; // la suoneria dei promemoria (vedi Alarm.Tunes)
 
     public bool TrophiesOn { get; set; } = true;  // trofei: si sbloccano usando l'app
     public string Gear { get; set; } = "";        // accessorio della mascotte vinto con un trofeo (vuoto = niente)
