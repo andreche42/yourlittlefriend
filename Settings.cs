@@ -39,6 +39,7 @@ public class Settings
     public bool WeatherOn { get; set; } = true;
     public bool BeatDance { get; set; } = true;   // l'omino balla a tempo, ascoltando quello che esce dalle casse
     public bool RemindOn { get; set; } = true;    // promemoria: l'omino te li ricorda
+    public bool RemindClassic { get; set; }        // i promemoria come prima della 2.3.0: suono di windows e si apre da solo
     public string Ringtone { get; set; } = "bell"; // la suoneria dei promemoria (vedi Alarm.Tunes)
 
     public bool TrophiesOn { get; set; } = true;  // trofei: si sbloccano usando l'app

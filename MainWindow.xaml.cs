@@ -927,6 +927,13 @@ public partial class MainWindow : Window
         if (Settings.Current.Quiet) { MissReminders(); return; }   // non disturbare: te lo dico quando lo spegni
         Trophies.Add("ontime");
         Cheer();
+        if (Settings.Current.RemindClassic)   // come prima: il suono di windows, e si apre da solo sulla chat
+        {
+            System.Media.SystemSounds.Exclamation.Play();
+            TellReminders();
+            SetOpen(true);
+            return;
+        }
         alarm.Start(Settings.Current.Ringtone);
         ringLeft = 60;
         if (isOpen && !DragActive)

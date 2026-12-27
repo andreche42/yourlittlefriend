@@ -196,6 +196,7 @@
       <ListBoxItem x:Name="NLook" Tag="&#xE790;"/>
       <ListBoxItem x:Name="NShape" Tag="&#xE7C2;"/>
       <ListBoxItem x:Name="NFeat" Tag="&#xE71D;"/>
+      <ListBoxItem x:Name="NRemind" Tag="&#xEA8F;"/>
       <ListBoxItem x:Name="NMascot" Tag="&#xE76E;"/>
       <ListBoxItem x:Name="NLens" Tag="&#xE71E;"/>
       <ListBoxItem x:Name="NTr" Tag="&#xE8C1;"/>
@@ -323,9 +324,19 @@
             <local:SettingRow x:Name="RowTr" Icon="&#xE8C1;"><CheckBox x:Name="FTr" Style="{StaticResource Switch}"/></local:SettingRow>
             <local:SettingRow x:Name="RowWiki" Icon="&#xE82D;"><CheckBox x:Name="FWiki" Style="{StaticResource Switch}"/></local:SettingRow>
             <local:SettingRow x:Name="RowWeather" Icon="&#xE706;"><CheckBox x:Name="FWeather" Style="{StaticResource Switch}"/></local:SettingRow>
-            <local:SettingRow x:Name="RowRemind" Icon="&#xEA8F;"><CheckBox x:Name="FRemind" Style="{StaticResource Switch}"/></local:SettingRow>
-            <local:SettingRow x:Name="RowRing" Icon="&#xE8D6;" Stacked="True"><WrapPanel x:Name="RingBox" Margin="0,0,0,-6"/></local:SettingRow>
             <local:SettingRow x:Name="RowTrophies" Icon="&#xE734;"><CheckBox x:Name="FTrophies" Style="{StaticResource Switch}"/></local:SettingRow>
+          </StackPanel>
+
+          <!-- promemoria -->
+          <StackPanel Visibility="Collapsed">
+            <local:SettingRow x:Name="RowRemind" Icon="&#xEA8F;"><CheckBox x:Name="FRemind" Style="{StaticResource Switch}"/></local:SettingRow>
+            <local:SettingRow x:Name="RowWay" Icon="&#xE916;" Stacked="True">
+              <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="WRing" Style="{StaticResource Choice}" GroupName="way"/>
+                <RadioButton x:Name="WClassic" Style="{StaticResource Choice}" GroupName="way" Margin="0"/>
+              </StackPanel>
+            </local:SettingRow>
+            <local:SettingRow x:Name="RowRing" Icon="&#xE8D6;" Stacked="True"><WrapPanel x:Name="RingBox" Margin="0,0,0,-6"/></local:SettingRow>
           </StackPanel>
 
           <!-- omino -->

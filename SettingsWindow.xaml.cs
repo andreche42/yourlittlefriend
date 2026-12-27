@@ -33,6 +33,7 @@ public partial class SettingsWindow : Window
         NLook.Content = Loc.L("Aspetto", "Look");
         NShape.Content = Loc.L("Forma e posizione", "Shape and position");
         NFeat.Content = Loc.L("Funzioni", "Features");
+        NRemind.Content = Loc.L("Promemoria", "Reminders");
         NMascot.Content = "Mascotte";
         NLens.Content = Loc.L("Lente", "Magnifier");
         NTr.Content = Loc.L("Traduttore", "Translator");
@@ -95,10 +96,36 @@ public partial class SettingsWindow : Window
         RowTr.Text(Loc.L("Traduttore", "Translator"), Loc.L("Le chiavi si mettono nella sezione Traduttore", "Keys go in the Translator section"));
         RowWiki.Text("Wikipedia");
         RowWeather.Text(Loc.L("Meteo nella home", "Weather on the home"), Loc.L("La città si sceglie in Generale", "Pick the city in General"));
-        RowRemind.Text(Loc.L("Promemoria", "Reminders"), Loc.L("Suonano finché non apri il notch o la bolla", "They ring until you open the notch or the bubble"));
         FChat.IsChecked = st.ChatOn; FHolder.IsChecked = st.HolderOn; FAsk.IsChecked = st.AskFileOn;
         FCalc.IsChecked = st.CalcOn; FTr.IsChecked = st.TranslateOn; FWiki.IsChecked = st.WikiOn; FWeather.IsChecked = st.WeatherOn;
+        RowTrophies.Text(Loc.L("Trofei", "Trophies"), Loc.L("Se li spegni non si contano e non arrivano notifiche. Quelli che hai restano", "When off, nothing is counted and no notifications arrive. The ones you have stay"));
+        FTrophies.IsChecked = st.TrophiesOn;
+        K24.Content = Loc.L("24 ore", "24 hours");
+        K7.Content = Loc.L("7 giorni", "7 days");
+        K30.Content = Loc.L("30 giorni", "30 days");
+        K24.IsChecked = st.HolderKeepDays <= 0;
+        K7.IsChecked = st.HolderKeepDays == 7;
+        K30.IsChecked = K24.IsChecked != true && K7.IsChecked != true;
+
+        // promemoria
+        RowRemind.Text(Loc.L("Attiva i promemoria", "Turn reminders on"), Loc.L("Chiedili in chat: \"ricordami alle 18 di chiamare mamma\"", "Ask in the chat: \"remind me at 6 pm to call mom\""));
         FRemind.IsChecked = st.RemindOn;
+        WRing.Content = Loc.L("Suoneria e campanellina", "Ringtone and bell");
+        WClassic.Content = Loc.L("Come prima", "Like before");
+        WClassic.IsChecked = st.RemindClassic;
+        WRing.IsChecked = !st.RemindClassic;
+        void ShowWay()
+        {
+            bool old = WClassic.IsChecked == true;
+            RowWay.Text(Loc.L("Quando è l'ora", "When it's time"), old
+                ? Loc.L("Fa il suono di Windows e si apre da solo sulla chat", "Plays the Windows sound and opens by itself on the chat")
+                : Loc.L("Suona e vibra una campanellina finché non apri tu il notch o la bolla", "It rings and a little bell shakes until you open the notch or the bubble"));
+            RowRing.Visibility = old ? Visibility.Collapsed : Visibility.Visible;   // col modo di prima la suoneria non si usa
+            if (old) preview.Stop();
+        }
+        WRing.Checked += (_, _) => ShowWay();
+        WClassic.Checked += (_, _) => ShowWay();
+        ShowWay();
         RowRing.Text(Loc.L("Suoneria dei promemoria", "Reminder ringtone"), Loc.L("Premi un nome per ascoltarla", "Press a name to hear it"));
         ring = Array.Exists(Alarm.Tunes, t => t.Id == st.Ringtone) ? st.Ringtone : Alarm.Tunes[0].Id;
         foreach (var t in Alarm.Tunes)
@@ -111,14 +138,6 @@ public partial class SettingsWindow : Window
             RingBox.Children.Add(b);
         }
         Closed += (_, _) => preview.Stop();
-        RowTrophies.Text(Loc.L("Trofei", "Trophies"), Loc.L("Se li spegni non si contano e non arrivano notifiche. Quelli che hai restano", "When off, nothing is counted and no notifications arrive. The ones you have stay"));
-        FTrophies.IsChecked = st.TrophiesOn;
-        K24.Content = Loc.L("24 ore", "24 hours");
-        K7.Content = Loc.L("7 giorni", "7 days");
-        K30.Content = Loc.L("30 giorni", "30 days");
-        K24.IsChecked = st.HolderKeepDays <= 0;
-        K7.IsChecked = st.HolderKeepDays == 7;
-        K30.IsChecked = K24.IsChecked != true && K7.IsChecked != true;
 
         // mascotte
         RowBeat.Text(Loc.L("Balla a tempo", "Dances on the beat"), Loc.L("Ascolta quello che esce dalle casse", "Listens to what comes out of the speakers"));
@@ -193,7 +212,7 @@ public partial class SettingsWindow : Window
         NameIn.Text.Trim(), CityIn.Text.Trim(), REn.IsChecked, AutoStart.IsChecked,
         RApiAi.IsChecked, WebCb.IsChecked, UpdCb.IsChecked,
         RBubble.IsChecked, BubbleSl.Value, resetPos,
-        FChat.IsChecked, FHolder.IsChecked, FAsk.IsChecked, FCalc.IsChecked, FTr.IsChecked, FWiki.IsChecked, FWeather.IsChecked, FRemind.IsChecked, ring, FTrophies.IsChecked,
+        FChat.IsChecked, FHolder.IsChecked, FAsk.IsChecked, FCalc.IsChecked, FTr.IsChecked, FWiki.IsChecked, FWeather.IsChecked, FRemind.IsChecked, WClassic.IsChecked, ring, FTrophies.IsChecked,
         K24.IsChecked, K7.IsChecked, K30.IsChecked,
         FBeat.IsChecked, FSleep.IsChecked,
         LensCb.IsChecked, LensHex.Text.Trim(), LensSizeSl.Value, LensZoomSl.Value,
@@ -367,6 +386,7 @@ public partial class SettingsWindow : Window
         st.HolderKeepDays = K24.IsChecked == true ? 0 : K7.IsChecked == true ? 7 : 30;
         st.BeatDance = FBeat.IsChecked == true;
         st.RemindOn = FRemind.IsChecked == true;
+        st.RemindClassic = WClassic.IsChecked == true;
         st.Ringtone = ring;
         st.TrophiesOn = FTrophies.IsChecked == true;
         st.NightSleep = FSleep.IsChecked == true;
