@@ -16,9 +16,6 @@ public static class Reminders
 
     public static List<Reminder> All { get; } = Load();
 
-    // già scattati ma non ancora letti: restano anche nel file, così se il pc si spegne prima che tu li legga risuonano alla riaccensione
-    public static List<Reminder> Rung { get; } = new();
-
     // scatta quando è l'ora: la finestra lo fa vedere all'omino
     public static event Action<Reminder>? Due;
 
@@ -39,7 +36,7 @@ public static class Reminders
     public static void Save()
     {
         List<Reminder> copy;
-        lock (Sync) copy = Rung.Concat(All).ToList();
+        lock (Sync) copy = All.ToList();
         Settings.Write(FilePath, JsonSerializer.Serialize(copy));
     }
 
@@ -85,22 +82,10 @@ public static class Reminders
             due = All.Where(r => r.At <= now).ToList();
             if (due.Count == 0) return;
             All.RemoveAll(r => due.Contains(r));
-            Rung.AddRange(due);
         }
         Save();
         Changed?.Invoke();
         foreach (var r in due) Due?.Invoke(r);
-    }
-
-    // letti (o messi fra le cose perse): non servono più
-    public static void Seen()
-    {
-        lock (Sync)
-        {
-            if (Rung.Count == 0) return;
-            Rung.Clear();
-        }
-        Save();
     }
 
     // legge l'ora da quello che ha scritto l'utente, in italiano e in inglese:
