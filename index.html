@@ -29,12 +29,12 @@
     }
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;overflow-x:hidden;overflow-x:clip}
   body{
     margin:0; background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
     color:var(--ink); font-family:"Nunito",system-ui,sans-serif;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-    overflow-x:hidden;
+    overflow-x:hidden;overflow-x:clip;
   }
   button,a{min-height:2.25rem}
   .wrap{max-width:1080px;margin:0 auto;padding:0 20px 72px;position:relative}
@@ -95,7 +95,11 @@
   }
   .btn-ghost:hover{transform:translateY(-2px)}
   .btn-ghost svg{width:22px;height:22px;flex:none}
-  .microcopy{margin-top:16px;font-weight:800;color:var(--dim);font-size:.98rem}
+  .microcopy{
+    margin-top:16px;font-weight:800;color:var(--dim);font-size:.98rem;
+    display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+    text-align:center;row-gap:2px;
+  }
   .microcopy span{white-space:nowrap}
   .microcopy .dot{color:var(--accent);margin:0 6px}
 
@@ -281,7 +285,7 @@
   /* ---------- Novità v2.1.0: restyling ---------- */
   .v21-badge{font-family:"Nunito",system-ui,sans-serif;display:block;width:max-content;margin:0 auto 14px;background:var(--accent);color:#fff;font-weight:900;font-size:.92rem;padding:7px 18px;border-radius:999px;box-shadow:0 8px 20px rgba(58,107,255,.35)}
   .v21-card{background:var(--card);border:2px solid var(--line);border-radius:36px;box-shadow:var(--shadow);padding:38px 40px}
-  .v21-points{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;font-weight:800;line-height:1.55;color:var(--dim)}
+  .v21-points{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;font-weight:800;line-height:1.55;color:var(--dim)}
   .v21-points li{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:13px 17px}
   .v21-points strong{color:var(--ink)}
   @media (max-width:560px){.v21-card{padding:30px 24px}}
@@ -300,7 +304,7 @@
   .ram-icon svg{width:52px;height:52px}
   .ram-big{
     font-family:"Baloo 2",sans-serif;font-weight:800;line-height:.95;
-    font-size:clamp(3.4rem,9vw,5.2rem);color:#d6336c;letter-spacing:-.01em;
+    font-size:clamp(2.9rem,9vw,5.2rem);color:#d6336c;letter-spacing:-.01em;
   }
   .ram-unit{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.35rem;color:var(--dim);margin-top:4px}
   .ram-text{flex:1 1 320px;min-width:min(320px,100%)}
@@ -321,7 +325,7 @@
   }
 
   /* ---------- funzioni ---------- */
-  .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+  .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px}
   .feature{
     background:var(--card);border:2px solid var(--line);border-radius:var(--radius);
     padding:26px 26px 24px;box-shadow:var(--shadow);
@@ -334,7 +338,7 @@
   .feature p{margin:0;color:var(--dim);font-weight:700;line-height:1.6}
 
   /* ---------- passi ---------- */
-  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;counter-reset:step}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px;counter-reset:step}
   .step{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
   .step .num{
     width:46px;height:46px;border-radius:50%;background:var(--accent);color:#fff;
@@ -356,7 +360,8 @@
   .link-card .badge{width:56px;height:56px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff}
   .link-card .badge svg{width:28px;height:28px}
   .link-card .badge .mascot{width:40px}
-  .link-card b{font-family:"Baloo 2",sans-serif;font-size:1.25rem;display:block;line-height:1.15}
+  .link-card>span{min-width:0}
+  .link-card b{font-family:"Baloo 2",sans-serif;font-size:1.25rem;display:block;line-height:1.15;overflow-wrap:anywhere}
   .link-card small{color:var(--dim);font-weight:800}
   .link-card .arrow{margin-left:auto;font-size:1.4rem;color:var(--dim);font-weight:900}
 
@@ -371,6 +376,9 @@
   footer{text-align:center;margin-top:56px;color:var(--dim);font-weight:800;line-height:1.7}
   footer a{color:var(--accent);text-decoration:none}
   @media (max-width:560px){
+    h1{font-size:clamp(2.05rem,10.5vw,2.7rem)}
+    .btn-download,.btn-ghost{max-width:100%}
+    .xmas-badge,.v21-badge{max-width:100%}
     .notch{padding:10px 12px 14px}
     .notch-tabs button,.notch-tabs .tab-ico{padding:8px}
     .notch-tabs svg{width:20px;height:20px}
@@ -755,7 +763,7 @@
   </section>
 
   <footer>
-    <span data-i18n="footer">YourLittleFriend è un progetto open source di Andre, con licenza AGPL-3.0.</span><br>
+    <span data-i18n="footer">YourLittleFriend è un progetto open source di andreche42, con licenza AGPL-3.0.</span><br>
     <a href="https://github.com/andreche42/yourlittlefriend">github.com/andreche42/yourlittlefriend</a>
   </footer>
 </div>
@@ -881,7 +889,7 @@
       l3: "i video corti · @yourlittlefriendapp",
       finalTitle: "pronto a farti un piccolo amico?",
       finalP: "È gratuito, è open source, usa solo circa 30–40 MB di RAM a riposo e vive in alto sul tuo schermo senza dare fastidio — finché non parte la musica, allora balla.",
-      footer: "YourLittleFriend è un progetto open source di Andre, con licenza AGPL-3.0.",
+      footer: "YourLittleFriend è un progetto open source di andreche42, con licenza AGPL-3.0.",
       tabsLabel: "Schede del notch",
       tabLabels: { home: "Home", chat: "Chat IA", calcolatrice: "Calcolatrice", portafile: "Portafile e appunti" },
       stateLabels: { normale: "normale", felice: "felice", musica: "balla con la musica", sole: "c'è il sole", pioggia: "piove", freddo: "fa freddo", sonno: "è notte", pensa: "sta pensando" },
@@ -980,7 +988,7 @@
       l3: "the short videos · @yourlittlefriendapp",
       finalTitle: "ready to make a little friend?",
       finalP: "It's free, it's open source, it uses only about 30–40 MB of RAM at rest and it lives at the top of your screen without bothering you — until the music starts, then it dances.",
-      footer: "YourLittleFriend is an open source project by Andre, licensed under AGPL-3.0.",
+      footer: "YourLittleFriend is an open source project by andreche42, licensed under AGPL-3.0.",
       tabsLabel: "Notch tabs",
       tabLabels: { home: "Home", chat: "AI chat", calcolatrice: "Calculator", portafile: "File shelf and notes" },
       stateLabels: { normale: "normal", felice: "happy", musica: "dancing to the music", sole: "it's sunny", pioggia: "it's raining", freddo: "it's cold", sonno: "it's night", pensa: "thinking" },
