@@ -101,6 +101,9 @@ incolla un immagine e la LLM locale leggerà l'immagine per OCR o guarderà l'im
 ### timer di windows
 quando c'è un timer di windows in corso l'omino lo mostra e ti avvisa quando scade, oltre al suono di windows.
 
+### installer ridisegnato
+l'installer avrà lo stesso stile dell'app, al posto delle finestre classiche di windows.
+
 ---
 
 ## guide
