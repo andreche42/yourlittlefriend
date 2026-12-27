@@ -99,7 +99,6 @@ public partial class Mascot : UserControl
             quiet = value;
             if (value)
             {
-                if (Eating) StopEating();
                 walking = false;
                 dance.Stop();
                 Rot.BeginAnimation(RotateTransform.AngleProperty, null);
@@ -189,7 +188,6 @@ public partial class Mascot : UserControl
         coolEnd.Tick += (_, _) => { coolEnd.Stop(); cool = false; Apply(); };
         armEnd.Tick += (_, _) => ArmDone();
         pokeEnd.Tick += (_, _) => { pokeEnd.Stop(); if (mode == MascotMode.Dance && !cheering) Apply(); };   // se stava ballando, il dondolio riparte
-        chewEnd.Tick += (_, _) => { StopEating(); Cheer(); };
         dance.Tick += (_, _) => TickDance();
         reactionEnd.Tick += (_, _) => { reactionEnd.Stop(); reaction = MascotReaction.None; Apply(); };
         IsVisibleChanged += (_, e) =>
@@ -263,7 +261,7 @@ public partial class Mascot : UserControl
         bool wasDancing = dance.IsEnabled;
         // se si sta ancora ballando il dondolio non si tocca: altrimenti ogni rinfresco della finestra
         // lo faceva ripartire dal centro (era il "reset" che si vedeva)
-        bool keepDancing = mode == MascotMode.Dance && !cheering && !quiet && !Eating && reaction == MascotReaction.None;
+        bool keepDancing = mode == MascotMode.Dance && !cheering && !quiet && reaction == MascotReaction.None;
         if (!keepDancing) dance.Stop();
         Tr.BeginAnimation(TranslateTransform.YProperty, null);
         Rot.BeginAnimation(RotateTransform.AngleProperty, null);
@@ -273,7 +271,6 @@ public partial class Mascot : UserControl
         Tr.Y = 0;
         Sc.BeginAnimation(ScaleTransform.ScaleYProperty, null);
         EyeTr.BeginAnimation(TranslateTransform.XProperty, null);
-        EyeTr.Y = 0;
         PallinoTr.BeginAnimation(TranslateTransform.XProperty, null);
         PallinoTr.BeginAnimation(TranslateTransform.YProperty, null);
         PallinoSc.BeginAnimation(ScaleTransform.ScaleXProperty, null);
@@ -294,9 +291,6 @@ public partial class Mascot : UserControl
         ScaredEyes.Visibility = scared ? Visibility.Visible : Visibility.Collapsed;
         Cheeks.Opacity = cheering ? 1 : 0;
         Dots.Visibility = !cheering && mode == MascotMode.Working ? Visibility.Visible : Visibility.Collapsed;
-
-        // sta mangiando: viene prima di tutto il resto
-        if (Eating && !quiet) { PlayEating(); return; }
 
         // reazione di sistema (cpu calda, batteria scarica): un momento e poi torna com'era
         if (reaction != MascotReaction.None && !quiet)
@@ -499,7 +493,7 @@ public partial class Mascot : UserControl
             if (Math.Abs(v - danceMs) < 15) return;   // differenze minime: il dondolio non si tocca
             danceMs = v;
             if (v > 0) danceTarget = v;               // nuovo tempo: il ballo ci arriva piano, senza ripartire da capo
-            if (v > 0 && mode == MascotMode.Dance && !cheering && !Eating && !dance.IsEnabled) ApplyDance();
+            if (v > 0 && mode == MascotMode.Dance && !cheering && !dance.IsEnabled) ApplyDance();
         }
     }
 
@@ -596,108 +590,6 @@ public partial class Mascot : UserControl
         pokeEnd.Start();
     }
 
-    // ---- mangia quello che metti nel portafile ----
-    // la bocca si disegna solo quando serve e poi sparisce: a riposo non pesa niente
-    readonly DispatcherTimer chewEnd = new() { Interval = TimeSpan.FromMilliseconds(1500) };
-    readonly ScaleTransform maw = new(0, 0, 50, 61);
-    bool hungry, chewing;
-    double mawOpen;
-    bool Eating => hungry || chewing;
-
-    // bocca aperta: da 0 (chiusa) a 1 (spalancata)
-    public void Hungry(double open)
-    {
-        if (quiet) return;
-        if (!hungry)
-        {
-            chewEnd.Stop();
-            cheerEnd.Stop();
-            chewing = cheering = false;
-            hungry = true;
-            mawOpen = 0;
-            maw.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-            maw.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-            MawBox.Children.Clear();
-            var mouth = new Canvas { RenderTransform = maw };
-            mouth.Children.Add(Oval(50, 61, 11.5, 8.5, "#4A1420"));
-            mouth.Children.Add(Oval(50, 66, 7, 3.2, "#FF7B8E"));   // la lingua
-            MawBox.Children.Add(mouth);
-            Apply();
-        }
-        if (Math.Abs(open - mawOpen) < .04) return;
-        mawOpen = open;
-        var to = new DoubleAnimation(open, TimeSpan.FromMilliseconds(140));
-        maw.BeginAnimation(ScaleTransform.ScaleXProperty, to);
-        maw.BeginAnimation(ScaleTransform.ScaleYProperty, to);
-    }
-
-    // niente da mangiare: richiude la bocca
-    public void Calm()
-    {
-        if (!hungry) return;
-        StopEating();
-        Apply();
-    }
-
-    // l'ha preso: mastica, con le briciole che cadono, e poi è contento
-    public void Chew()
-    {
-        if (quiet || !hungry) return;
-        hungry = false;
-        chewing = true;
-        chewEnd.Stop();
-        chewEnd.Start();
-        for (int i = 0; i < 6; i++)
-        {
-            double side = i % 2 == 0 ? -1 : 1, ms = 520 + rnd.Next(260);
-            var bit = Oval(50 + side * 5, 65, 1.7 + rnd.NextDouble(), 1.7, "#FFFFFF");
-            bit.SetResourceReference(Shape.FillProperty, "AccentBrush");
-            bit.Opacity = 0;
-            var fall = new TranslateTransform();
-            bit.RenderTransform = fall;
-            var delay = TimeSpan.FromMilliseconds(i * 170);
-            fall.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, side * (8 + rnd.Next(18)), TimeSpan.FromMilliseconds(ms)) { BeginTime = delay });
-            fall.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, 24, TimeSpan.FromMilliseconds(ms)) { BeginTime = delay, EasingFunction = new BackEase { EasingMode = EasingMode.EaseIn, Amplitude = .5 } });
-            var fade = Keys(false, (0, 1), (ms * .7, 1), (ms, 0));
-            fade.BeginTime = delay;
-            bit.BeginAnimation(OpacityProperty, fade);
-            MawBox.Children.Add(bit);
-        }
-        Apply();
-    }
-
-    void StopEating()
-    {
-        chewEnd.Stop();
-        hungry = chewing = false;
-        maw.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-        maw.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-        MawBox.Children.Clear();
-        MawBox.Visibility = Visibility.Collapsed;
-    }
-
-    void PlayEating()
-    {
-        GoHome();
-        MawBox.Visibility = Visibility.Visible;
-        Eyes.Visibility = chewing ? Visibility.Collapsed : Visibility.Visible;
-        HappyEyes.Visibility = chewing ? Visibility.Visible : Visibility.Collapsed;
-        ScaredEyes.Visibility = Lids.Visibility = Mouth.Visibility = Dots.Visibility = Visibility.Collapsed;
-        Cheeks.Opacity = chewing ? 1 : 0;
-        if (!chewing) { EyeTr.Y = -3; return; }   // gli occhi fanno posto alla bocca
-        maw.BeginAnimation(ScaleTransform.ScaleXProperty, Keys(true, (0, .5), (130, .62), (260, .5)));
-        maw.BeginAnimation(ScaleTransform.ScaleYProperty, Keys(true, (0, .12), (130, .55), (260, .12)));
-        Sc.BeginAnimation(ScaleTransform.ScaleYProperty, Keys(true, (0, .95), (130, 1.02), (260, .95)));
-    }
-
-    static Ellipse Oval(double cx, double cy, double rx, double ry, string hex)
-    {
-        var e = new Ellipse { Width = 2 * rx, Height = 2 * ry, Fill = new SolidColorBrush(Theme.TryParse(hex)!.Value) };
-        Canvas.SetLeft(e, cx - rx);
-        Canvas.SetTop(e, cy - ry);
-        return e;
-    }
-
     // ---- reazioni di sistema ----
     readonly DispatcherTimer reactionEnd = new() { Interval = TimeSpan.FromMilliseconds(2000) };
     MascotReaction reaction;
@@ -739,7 +631,7 @@ public partial class Mascot : UserControl
     {
         if (napTime != IsSleepTime) Apply();   // è scattata l'ora del sonno (o è finita): si addormenta o si sveglia subito
         if (walking && DateTime.UtcNow > walkUntil) walking = false;
-        if (mode != MascotMode.Idle || cheering || walking || quiet || Eating || reaction != MascotReaction.None) return;
+        if (mode != MascotMode.Idle || cheering || walking || quiet || reaction != MascotReaction.None) return;
         // con la paura, il freddo, il sonno o il volo sta fermo: ci pensano già le animazioni del tempo
         if (weather is WeatherMood.Storm or WeatherMood.Snow || (weather == WeatherMood.Night && sleepAtNight && napTime) || (weather == WeatherMood.Rain && windy)) return;
         switch (rnd.Next(4))
