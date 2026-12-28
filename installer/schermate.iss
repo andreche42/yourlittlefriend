@@ -64,6 +64,7 @@ function SetTimer(Wnd, Id, Elapse, Proc: Longword): Longword; external 'SetTimer
 function KillTimer(Wnd, Id: Longword): Longword; external 'KillTimer@user32.dll stdcall';
 function GetCursorPos(var P: TPoint): Boolean; external 'GetCursorPos@user32.dll stdcall';
 function WindowFromPoint(X, Y: Longint): Longword; external 'WindowFromPoint@user32.dll stdcall';
+function SetWindowPos(Wnd: Longword; After: Longint; X, Y, W, H: Longint; Flags: Longword): Boolean; external 'SetWindowPos@user32.dll stdcall';
 function DwmSetWindowAttribute(Wnd, Attr: Longword; var Value: Longword; Size: Longword): Longint;
   external 'DwmSetWindowAttribute@dwmapi.dll stdcall delayload';
 
@@ -705,6 +706,8 @@ begin
   Host.Caption := M('ByeWindowTitle');
   Host.ClientWidth := Px(WinW);
   Host.ClientHeight := Px(WinH);
+  // davanti a tutto, come le finestre dell'app: altrimenti quelle la coprono (-1 = HWND_TOPMOST, $13 = senza spostarla né attivarla)
+  SetWindowPos(Host.Handle, -1, 0, 0, 0, 0, $13);
   SetArrayLength(Hots, 0);
   Cover := Box(Host, 0, 0, WinW, WinH, ColWindow);
   Cover.BringToFront;
