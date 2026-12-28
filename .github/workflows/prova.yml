@@ -1,0 +1,26 @@
+name: prova
+on: { push: { branches: ['claude/project-thread-jtukbq'] } }
+permissions: { contents: write }
+jobs:
+  prova:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - shell: pwsh
+        continue-on-error: true
+        run: |
+          (Get-Content Count.cs -Raw).Replace('https://yourlittlefriend.INDIRIZZO.workers.dev','http://localhost:8799') | Set-Content Count.cs
+          $a = Get-Content App.xaml.cs -Raw
+          $a = $a.Replace("        if (!fresh) Hello();", "        if (Environment.GetEnvironmentVariable(`"YLF_SET`") == `"1`") { new SettingsWindow().ShowDialog(); Count.Sync(); return; }`n        if (!fresh) Hello();")
+          Set-Content App.xaml.cs $a
+          Start-Job { cd $using:PWD; New-Item -ItemType Directory C:\w -Force; cd C:\w; npm i wrangler } | Out-Null
+          dotnet build yourlittlefriend.csproj -c Release -o C:\app
+          Get-Job | Wait-Job | Out-Null
+          powershell -ExecutionPolicy Bypass -File prova\prova.ps1 *>&1 | Tee-Object prova\esito.txt
+      - shell: bash
+        run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add prova/*.png prova/esito.txt; git commit -m "esito [skip ci]"; git push
