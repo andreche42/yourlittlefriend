@@ -43,9 +43,13 @@
           <local:ApiPanel x:Name="Api" Visibility="Collapsed"/>
         </StackPanel>
       </ScrollViewer>
-      <!-- 4: fine -->
+      <!-- 4: farsi contare tra chi usa l'app -->
       <StackPanel x:Name="P4" Visibility="Collapsed">
         <TextBlock x:Name="T4" TextWrapping="Wrap"/>
+      </StackPanel>
+      <!-- 5: fine -->
+      <StackPanel x:Name="P5" Visibility="Collapsed">
+        <TextBlock x:Name="T5" TextWrapping="Wrap"/>
       </StackPanel>
     </Grid>
 

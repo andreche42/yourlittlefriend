@@ -2,7 +2,7 @@
 ![Project Logo](https://i.postimg.cc/nLwcdMWd/210751.jpg)
 
 ![AGPLV3 License](https://img.shields.io/badge/License-AGPL_v3-blue.svg) ![Windows](https://img.shields.io/badge/Windows-11-59bdff?style=flat&logo=windows&logoColor=white) ![Windows](https://img.shields.io/badge/Windows-10-0078D6?style=flat&logo=windows&logoColor=white) ![C#](https://img.shields.io/badge/C%23-239120?style=flat&logo=unity&logoColor=purple) ![Ollama](https://img.shields.io/badge/ollama-%23000000.svg?style=for-the-badge&logo=ollama&logoColor=white)
-[![YourLittleFriend website](badge.svg)](https://andreche42.github.io/yourlittlefriend/)
+[![YourLittleFriend website](badge.svg)](https://andreche42.github.io/yourlittlefriend/) ![users](https://yourlittlefriend.INDIRIZZO.workers.dev/badge.svg?lang=en)
 <a href="https://buildforpeople.dev/p/yourlittlefriend"><picture><source media="(prefers-color-scheme: dark)" srcset="https://buildforpeople.dev/badge/yourlittlefriend.svg"><img src="https://buildforpeople.dev/badge/yourlittlefriend.svg?theme=light" alt="Listed on BuildForPeople" width="190" height="36"></picture></a>
 
 YourLittleFriend is a little buddy in your pc's notch or in a bubble (windows). it opens when you hover over it with the mouse.
@@ -30,6 +30,7 @@ Italian version: [README.md](https://github.com/andreche42/yourlittlefriend/blob
 - **Christmas theme**: limited edition that shows up among the themes from December 1 to January 6. dark green background, red accent, warm white text and a Santa hat on the little guy. on January 7, if it is still selected, the app goes back to Night by itself
 - **updates**: a few minutes after launch the app checks by itself whether there's a new version (red dot on the little guy, and it asks you whether to update). it downloads, verifies the file and updates silently, then restarts. it can be turned off from the settings
 - **what's new**: when the app restarts after an update, a little window opens by itself with everything that changed in this version, taken from the release notes and shown only in the language you chose
+- **count me** (only if you want): at the end of the first start, or after an update, the app asks if you want to be counted among the people who use it. if you say yes it sends the counter a made-up random code, and nothing else: no name, version or information about the pc. the number is shown on the website and at the top of this page. turn it on or off whenever you want from settings → *info and updates*; if you turn it off you're removed from the count
 - **do not disturb**: from the right click menu (or from the ⚙) you turn on "do not disturb": no dancing, no weather emotions, no reactions and no listening to music. the little guy stays still and only blinks; trophies and reminders stay silent too: when you turn it off everything goes back to how it was and, if something arrived in the meantime, it asks if you want to see it
 - **trophies**: 24 of them, each with its own icon, earned by using the app (some are secret). see them from right click (or ⚙) → *Trophies*. when you get one a windows notification arrives and the little guy celebrates; six trophies give him something to wear. you can turn them off in the settings
 - **export and import your data**: from the settings (General) you save settings, trophies, reminders, file holder and calculations in a single .zip file, to keep or to bring to another pc. API keys stay out unless you ask for them
@@ -71,6 +72,7 @@ on first launch the app asks you for:
 2. whether you want to **import the data** you had exported (the .zip file): in that case it already has everything and skips the other questions
 3. your **city** for the weather (you can skip)
 4. the **ai**: the guided setup immediately checks whether ollama is already installed and which models you already have: if it finds one you like you use it right away, without downloading anything. otherwise it downloads ollama by itself (without leaving windows open) and the model. you can use the recommended model or write your own: the app checks whether your pc (ram and disk space) can handle it. you can also skip and do it later
+5. if you want to **be counted** among the people who use it (anonymous, you can say no)
 
 in the settings there's also the **Ollama** section: you see whether it's on, you start or stop it (with a progress bar while it starts), you see the status of the model in use (installed / in memory), you load the model into memory to get the first answer right away and you unload the active models from memory. it updates by itself every two seconds.
 
@@ -88,6 +90,9 @@ every pull request produces the installer as an artifact to try it out. to publi
     git push origin 1.1.3
 
 the tag may or may not have the "v" in front. if you create the release by hand from github, the build attaches the installer by itself (with the right version) without touching the title and notes. a tag with a hyphen (`-beta`) created by the build comes out as a **pre-release**. the version appears in the settings, under "info and updates".
+
+## the people counter (for those who maintain the project)
+it lives in the `contatore` folder and runs for free on [cloudflare workers](https://developers.cloudflare.com/workers/). it only keeps the random codes of the people who said yes, and gives the number to the website (`/persone`) and to the badge (`/badge.svg`). to try it on your pc: `npx wrangler dev` inside that folder.
 
 ## ❤️‍🩹 Help us
 have any suggestions or tips? go wild! open an issue on this repo and tell us everything. we'll do our best to bring your ideas to life. if you can code (even using ai agents) open a pull request (PR)

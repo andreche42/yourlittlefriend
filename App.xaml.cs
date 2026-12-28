@@ -36,12 +36,21 @@ public partial class App : Application
         var main = new MainWindow();
         MainWindow = main;
         main.Show();
-        if (!fresh) WhatsNew();   // se l'app è appena stata aggiornata: cosa c'è di nuovo
+        if (!fresh) Hello();
+        else Count.Sync();
+    }
+
+    // se l'app è appena stata aggiornata: cosa c'è di nuovo. poi, se non l'ho mai chiesto, se vuole essere contato
+    async void Hello()
+    {
+        await WhatsNew();
+        if (Settings.Current.CountMe == null) { await Task.Delay(1500); Count.Offer(); }
+        else Count.Sync();
     }
 
     // prima apertura dopo un aggiornamento: si aprono le note della release di questa versione,
     // solo nella lingua scelta. se la release non ha note (o si è offline) non si apre niente.
-    async void WhatsNew()
+    async Task WhatsNew()
     {
         var st = Settings.Current;
         var seen = st.LastVersion;
