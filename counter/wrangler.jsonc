@@ -4,6 +4,7 @@
   "main": "index.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  "preview_urls": false,
   // niente registri: chi si collega non si salva da nessuna parte
   "observability": { "enabled": false },
   "durable_objects": { "bindings": [{ "name": "CONTATORE", "class_name": "Contatore" }] },
