@@ -451,12 +451,19 @@ public partial class SettingsWindow : Window
 
     void Cancel_Click(object s, RoutedEventArgs e) => DialogResult = false;
 
-    void Uninstall_Click(object s, RoutedEventArgs e)
+    async void Uninstall_Click(object s, RoutedEventArgs e)
     {
-        if (!App.Uninstall())
+        if (App.Uninstall() is not { } p)
+        {
             Ask.Show(this, Actions.AppName, Loc.L("Non c'è nulla da disinstallare", "There's nothing to uninstall"),
                      Loc.L("Questa copia non è stata installata con l'installer: basta cancellare la cartella.",
                            "This copy wasn't installed with the installer: just delete its folder."), "OK", "");
+            return;
+        }
+        // finché la domanda è aperta sta davanti a questa finestra, e non se ne apre una seconda. se si annulla torna tutto com'era
+        BUninstall.IsEnabled = Topmost = false;
+        await p.WaitForExitAsync();
+        BUninstall.IsEnabled = Topmost = true;
     }
 
     protected override void OnClosing(CancelEventArgs e)

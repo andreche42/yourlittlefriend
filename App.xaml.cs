@@ -82,16 +82,11 @@ public partial class App : Application
         Quit();
     }
 
-    static Process? uninstaller;
-
     // apre il disinstallatore dell'installer (unins000.exe): la conferma la chiede lui, e solo dopo il sì chiude l'app.
-    // false se l'app non è stata installata con l'installer
-    public static bool Uninstall()
+    // null se l'app non è stata installata con l'installer
+    public static Process? Uninstall()
     {
         var unins = Path.Combine(Path.GetDirectoryName(Environment.ProcessPath) ?? "", "unins000.exe");
-        if (!File.Exists(unins)) return false;
-        if (uninstaller is { HasExited: false }) return true;   // la domanda è già aperta: due insieme darebbero errore
-        uninstaller = Process.Start(new ProcessStartInfo(unins, "/SILENT /CHIEDI") { UseShellExecute = false });
-        return true;
+        return File.Exists(unins) ? Process.Start(new ProcessStartInfo(unins, "/SILENT /CHIEDI") { UseShellExecute = false }) : null;
     }
 }
