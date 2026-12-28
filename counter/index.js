@@ -59,12 +59,16 @@ function connessione(ip) {
   return tutti.slice(0, 4).join(":");
 }
 
+// stesse misure e stesso aspetto degli altri badge del README (shields.io, stile "flat"), con l'icona a sinistra
+const LARGHEZZE = { utenti: 32.2, users: 29.7 };   // in Verdana 11, come fa shields
 function badge(quante, inglese) {
   const etichetta = inglese ? "users" : "utenti";
   const numero = quante === null ? "?" : quante.toLocaleString(inglese ? "en" : "it");
-  const a = 12 + etichetta.length * 6.6, b = 12 + numero.length * 7, tot = Math.round(a + b);
-  const scritta = (x, s) => `<text x="${x}" y="15" fill="#010101" fill-opacity=".3" aria-hidden="true">${s}</text><text x="${x}" y="14">${s}</text>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${tot}" height="20" role="img" aria-label="${etichetta}: ${numero}"><title>${etichetta}: ${numero}</title><linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><clipPath id="r"><rect width="${tot}" height="20" rx="3" fill="#fff"/></clipPath><g clip-path="url(#r)"><rect width="${a}" height="20" fill="#555"/><rect x="${a}" width="${tot - a}" height="20" fill="#3a6bff"/><rect width="${tot}" height="20" fill="url(#s)"/></g><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">${scritta(a / 2, etichetta)}${scritta(a + (tot - a) / 2, numero)}</g></svg>`;
+  const largaE = LARGHEZZE[etichetta], largoN = [...numero].reduce((t, c) => t + (/\d/.test(c) ? 7 : 4), 0);
+  const a = Math.round(largaE + 27), tot = a + Math.round(largoN + 10);
+  const scritta = (x, s, l) => ["150\" fill=\"#010101\" fill-opacity=\".3\" aria-hidden=\"true", "140"]
+    .map(y => `<text x="${x * 10}" y="${y}" transform="scale(.1)" textLength="${l * 10}">${s}</text>`).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${tot}" height="20" role="img" aria-label="${etichetta}: ${numero}"><title>${etichetta}: ${numero}</title><linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><clipPath id="r"><rect width="${tot}" height="20" rx="3" fill="#fff"/></clipPath><g clip-path="url(#r)"><rect width="${a}" height="20" fill="#555"/><rect x="${a}" width="${tot - a}" height="20" fill="#3a6bff"/><rect width="${tot}" height="20" fill="url(#s)"/></g><g fill="#fff"><circle cx="10" cy="7.2" r="2.7"/><path d="M4.8 15.6a5.2 4.7 0 0 1 10.4 0z"/><path d="M14.2 4.7a2.4 2.4 0 1 1 0 4.7 4 4 0 0 0 0-4.7zM15.2 10.5a4.6 4.4 0 0 1 3.6 4.4h-2a6.6 6.6 0 0 0-1.6-4.4z"/></g><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">${scritta(21.5 + largaE / 2, etichetta, largaE)}${scritta(a + (tot - a) / 2, numero, largoN)}</g></svg>`;
 }
 
 export default {
