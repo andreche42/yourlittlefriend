@@ -26,7 +26,9 @@ public partial class App : Application
         bool fresh = !Settings.Current.Onboarded;
         if (fresh)
         {
-            new OnboardingWindow().ShowDialog();   // primo avvio
+            var hello = new OnboardingWindow();   // primo avvio
+            hello.ShowDialog();
+            if (hello.Imported) { Restart(); return; }   // i dati importati si leggono ripartendo
             Settings.Current.LastVersion = App.Version;   // appena installata: non c'è niente di nuovo da raccontare
             Settings.Current.Save();
         }
@@ -75,7 +77,7 @@ public partial class App : Application
     // riavvia l'app (serve dopo il cambio di lingua)
     public static void Restart()
     {
-        try { single?.ReleaseMutex(); } catch { }
+        try { single?.ReleaseMutex(); single?.Dispose(); } catch { }   // se resta aperto, la copia nuova crede che ce ne sia già una
         Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true });
         Quit();
     }

@@ -97,7 +97,8 @@ public static class DataFile
     }
 
     // mette i dati al posto di quelli di adesso (di cui resta una copia). dopo l'app va riavviata: fino ad allora non salva più niente
-    public static void Apply(Content c)
+    // ritocca: per cambiare qualcosa nelle impostazioni del file prima di salvarle. restituisce le impostazioni salvate
+    public static Settings Apply(Content c, Action<Settings>? ritocca = null)
     {
         Export(BackupPath, true);
 
@@ -110,6 +111,7 @@ public static class DataFile
         if (!raw.ContainsKey(nameof(Settings.LibreKey)) && st.LibreUrl == now.LibreUrl) st.LibreKey = now.LibreKey;
         st.Onboarded = true;
         st.LastVersion = App.Version;   // niente "cosa c'è di nuovo" per colpa di un file vecchio
+        ritocca?.Invoke(st);
 
         Settings.Frozen = true;
         try
@@ -128,6 +130,7 @@ public static class DataFile
                 File.WriteAllText(In(f), text);
             }
             File.WriteAllText(In("settings.json"), JsonSerializer.Serialize(st, new JsonSerializerOptions { WriteIndented = true }));
+            return st;
         }
         catch { Settings.Frozen = false; throw; }
     }
