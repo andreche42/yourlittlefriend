@@ -1,6 +1,6 @@
 {
   // il nome deve restare uguale a quello del Worker su Cloudflare
-  "name": "contatore",
+  "name": "counter",
   "main": "index.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
