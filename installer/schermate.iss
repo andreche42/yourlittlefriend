@@ -19,6 +19,8 @@ const
   FrameMs = 70;
 
 type
+  TMood = (Waving, Eating, Jumping);
+
   // un pulsante disegnato: l'immagine normale e quella col mouse sopra
   THotButton = record
     Button: TBitmapButton;
@@ -52,13 +54,19 @@ var
   NextClick: TNotifyEvent;
   TimerId: Longword;
   Tick, LastFrame: Integer;
+  Mood: TMood;                      // cosa sta facendo l'omino
+  Mascot: TBitmapImage;             // l'omino della schermata che si vede
+  AskForm: TSetupForm;              // disinstallazione: la finestra della domanda e quella dei saluti
+  YesButton, NoButton: Integer;
+  HiddenYes, HiddenNo, HiddenEnter: TNewButton;
 
-function SetTimer(Wnd, Id, Elapse, Proc: Longword): Longword; external 'SetTimer@user32.dll stdcall setuponly';
-function KillTimer(Wnd, Id: Longword): Longword; external 'KillTimer@user32.dll stdcall setuponly';
-function GetCursorPos(var P: TPoint): Boolean; external 'GetCursorPos@user32.dll stdcall setuponly';
-function WindowFromPoint(X, Y: Longint): Longword; external 'WindowFromPoint@user32.dll stdcall setuponly';
+function SetTimer(Wnd, Id, Elapse, Proc: Longword): Longword; external 'SetTimer@user32.dll stdcall';
+function KillTimer(Wnd, Id: Longword): Longword; external 'KillTimer@user32.dll stdcall';
+function GetCursorPos(var P: TPoint): Boolean; external 'GetCursorPos@user32.dll stdcall';
+function WindowFromPoint(X, Y: Longint): Longword; external 'WindowFromPoint@user32.dll stdcall';
+function SetWindowPos(Wnd: Longword; After: Longint; X, Y, W, H: Longint; Flags: Longword): Boolean; external 'SetWindowPos@user32.dll stdcall';
 function DwmSetWindowAttribute(Wnd, Attr: Longword; var Value: Longword; Size: Longword): Longint;
-  external 'DwmSetWindowAttribute@dwmapi.dll stdcall delayload setuponly';
+  external 'DwmSetWindowAttribute@dwmapi.dll stdcall delayload';
 
 // un testo nella lingua scelta (vedi [CustomMessages])
 function M(const Name: String): String;
@@ -250,6 +258,12 @@ end;
 
 procedure Press(I: Integer);
 begin
+  if AskForm <> nil then
+  begin
+    // come un clic (WM_COMMAND) sul pulsante nascosto che chiude la finestra
+    if I = YesButton then PostMessage(AskForm.Handle, $111, 0, HiddenYes.Handle) else PostMessage(AskForm.Handle, $111, 0, HiddenNo.Handle);
+    Exit;
+  end;
   if I = ItButton then PickLanguage('it')
   else if I = EnButton then PickLanguage('en')
   else if I = FolderButton then ChangeFolder()
@@ -273,7 +287,8 @@ begin
     end;
 end;
 
-// Invio preme il pulsante "Avanti" nascosto: se però ci si è spostati con Tab su un altro pulsante, vale quello
+// Invio preme il pulsante "Avanti" nascosto: se però ci si è spostati con Tab su un altro pulsante, vale quello.
+// nella disinstallazione un pulsante scelto c'è sempre
 procedure EnterKey(Sender: TObject);
 var
   I: Integer;
@@ -284,7 +299,8 @@ begin
       Press(I);
       Exit;
     end;
-  GoNext();
+  if AskForm = nil then
+    GoNext();
 end;
 
 // ---- omino e mouse ----
@@ -298,13 +314,13 @@ function MascotFrame(): Integer;
 var
   T: Integer;
 begin
-  if Progress.Box.Visible then
+  if Mood = Eating then
   begin
     // mangia i file: 9-16 il foglio cade in bocca, 17-24 mastica
     T := Tick mod 16;
     Result := 9 + T;
   end
-  else if Done.Box.Visible then
+  else if Mood = Jumping then
   begin
     // salta contento, poi un attimo di pausa
     T := Tick mod 20;
@@ -324,16 +340,14 @@ end;
 procedure DrawMascot();
 var
   F: Integer;
-  Where: TBitmapImage;
 begin
+  if Mascot = nil then
+    Exit;
   F := MascotFrame();
   if F = LastFrame then
     Exit;
   LastFrame := F;
-  if Progress.Box.Visible then Where := Progress.Mascot
-  else if Done.Box.Visible then Where := Done.Mascot
-  else Where := Options.Mascot;
-  LoadPng(Where.PngImage, FrameName(F));
+  LoadPng(Mascot.PngImage, FrameName(F));
 end;
 
 procedure CheckMouse();
@@ -357,7 +371,18 @@ begin
   end;
 end;
 
+// l'omino da muovere, e cosa fa
+procedure SetMascot(const S: TScreen; NewMood: TMood);
+begin
+  Mascot := S.Mascot;
+  Mood := NewMood;
+  Tick := 0;
+  LastFrame := -1;
+  DrawMascot();
+end;
+
 procedure ChangeLanguage(); forward;
+procedure FollowUninstall(); forward;
 
 procedure OnTimer(Wnd, Msg, Id, Time: Longword);
 begin
@@ -367,6 +392,8 @@ begin
     Tick := Tick + 1;
     DrawMascot();
     CheckMouse();
+    if IsUninstaller then
+      FollowUninstall();
   except
     // è solo grafica: se qualcosa va storto l'installazione deve andare avanti lo stesso
     KillTimer(0, TimerId);
@@ -458,18 +485,13 @@ begin
   InstallButton := Hot(Options.Box, 'tasto-pieno', 'tasto-pieno-su', Action, Action, 410, 466, 120, 34, 14, ColAccentText);
 end;
 
-procedure BuildProgress(const Old: String);
+// la scheda con la percentuale e la barra
+procedure BuildBar(const Icon, Title: String);
 var
   C: TPanel;
-  Title: String;
   L: TLabel;
 begin
-  if (Old = '') or Older then
-    Title := M('WorkingTitle')
-  else
-    Title := M('UpdatingTitle');
-  Progress := Screen(150, Title, M('WorkingNote'), 9);
-  C := Card(Progress.Box, 290, 92, 'scheda-alta', #$E896, M('EatingFiles'), '', L);
+  C := Card(Progress.Box, 290, 92, 'scheda-alta', Icon, Title, '', L);
   PercentText := Text(C, '0%', 392, 17, 90, 22, 15, ColDim, False, taRightJustify);
   // la barra: due punte tonde e in mezzo un rettangolo
   Picture(C, 'punta-vuota', 472, 58, 10, 10);
@@ -479,6 +501,18 @@ begin
   // la punta che avanza sta in un pannellino: le immagini da sole finirebbero sotto ai pannelli
   BarTip := Box(C, 18, 58, 10, 10, ColPanel);
   BarEnd := Picture(BarTip, 'punta-avanti', 0, 0, 10, 10);
+end;
+
+procedure BuildProgress(const Old: String);
+var
+  Title: String;
+begin
+  if (Old = '') or Older then
+    Title := M('WorkingTitle')
+  else
+    Title := M('UpdatingTitle');
+  Progress := Screen(150, Title, M('WorkingNote'), 9);
+  BuildBar(#$E896, M('EatingFiles'));
   CancelProgress := Hot(Progress.Box, 'tasto-grigio', 'tasto-grigio-su', M('Cancel'), M('Cancel'), 410, 466, 120, 34, 14, ColText);
 end;
 
@@ -512,7 +546,6 @@ procedure BuildCover();
 begin
   SetArrayLength(Hots, 0);
   FolderButton := -1;
-  LastFrame := -1;
   Cover := Box(WizardForm, 0, 0, WinW, WinH, ColWindow);
   Cover.BringToFront;
   BuildOptions(OldVersion);
@@ -529,6 +562,7 @@ begin
   Before := Cover;
   BuildCover();
   Options.Box.Visible := True;
+  SetMascot(Options, Waving);
   if Lang = 'it' then
     WizardForm.ActiveControl := Hots[ItButton].Button
   else
@@ -536,9 +570,19 @@ begin
   Before.Free;
 end;
 
-procedure BuildScreens(const Old: String; StartNow, DesktopNow: Boolean);
+// barra del titolo dello stesso colore della finestra (windows 11), come TitleBar.cs
+procedure ColorTitleBar();
 var
   Color: Longword;
+begin
+  try
+    Color := ColWindow;
+    DwmSetWindowAttribute(Host.Handle, 35, Color, 4);
+  except
+  end;
+end;
+
+procedure BuildScreens(const Old: String; StartNow, DesktopNow: Boolean);
 begin
   Ui := True;
   Host := WizardForm;
@@ -557,12 +601,7 @@ begin
   NextClick := WizardForm.NextButton.OnClick;
   WizardForm.NextButton.OnClick := @EnterKey;
 
-  // barra del titolo dello stesso colore della finestra (windows 11), come TitleBar.cs
-  try
-    Color := ColWindow;
-    DwmSetWindowAttribute(WizardForm.Handle, 35, Color, 4);
-  except
-  end;
+  ColorTitleBar();
   TimerId := SetTimer(0, 0, FrameMs, CreateCallback(@OnTimer));
 end;
 
@@ -583,9 +622,9 @@ begin
     WizardForm.CancelButton.Left := Px(WinW - 95);
     Exit;
   end;
-  Tick := 0;
-  LastFrame := -1;
-  DrawMascot();
+  if Progress.Box.Visible then SetMascot(Progress, Eating)
+  else if Done.Box.Visible then SetMascot(Done, Jumping)
+  else SetMascot(Options, Waving);
   // tornando a una versione più vecchia Invio annulla: si va avanti solo scegliendolo
   if Options.Box.Visible and Older then
     WizardForm.ActiveControl := Hots[CancelOptions].Button
@@ -636,28 +675,118 @@ begin
   if TimerId <> 0 then
     KillTimer(0, TimerId);
   TimerId := 0;
+  Mascot := nil;
 end;
 
-// la finestra della disinstallazione: l'omino che saluta. l'immagine sta nella cartella dell'app (unins000.png)
-procedure BuildGoodbye();
+// ---- disinstallazione ----
+// tre finestre uguali, una al posto dell'altra: la domanda, l'avanzamento (sopra a quella di Inno) e i saluti.
+// le immagini stanno nella cartella dell'app, che sta per sparire: prima di tutto si copiano in quella temporanea
+
+function CopyPictures(): Boolean;
 var
-  Image: TBitmapImage;
+  From: String;
+  F: TFindRec;
 begin
-  Host := UninstallProgressForm;
-  Host.ClientWidth := Px(440);
-  Host.ClientHeight := Px(230);
-  Cover := Box(Host, 0, 0, 440, 230, ColWindow);
-  Cover.BringToFront;
-  Image := TBitmapImage.Create(Host);
-  Image.Parent := Cover;
-  Image.Stretch := True;
-  Image.SetBounds(Px(165), Px(20), Px(110), Px(110));
-  Image.BackColor := ColWindow;
+  From := ExpandConstant('{app}\disinstalla\');
+  Result := FindFirst(From + '*.png', F);
+  if Result then
   try
-    Image.PngImage.LoadFromFile(ExpandConstant('{app}\unins000.png'));
-  except
-    Image.Visible := False;
+    repeat
+      Result := CopyFile(From + F.Name, ExpandConstant('{tmp}\') + F.Name, False) and Result;
+    until not FindNext(F);
+  finally
+    FindClose(F);
   end;
-  Text(Cover, M('ByeTitle'), 10, 138, 420, 34, 24, ColText, True, taCenter);
-  Text(Cover, M('ByeNote'), 10, 174, 420, 24, 14, ColDim, False, taCenter);
+end;
+
+procedure StartScreen(Form: TSetupForm);
+begin
+  StopScreens();
+  Host := Form;
+  Host.Caption := M('ByeWindowTitle');
+  Host.ClientWidth := Px(WinW);
+  Host.ClientHeight := Px(WinH);
+  // davanti a tutto, come le finestre dell'app: altrimenti quelle la coprono (-1 = HWND_TOPMOST, $13 = senza spostarla né attivarla)
+  SetWindowPos(Host.Handle, -1, 0, 0, 0, 0, $13);
+  SetArrayLength(Hots, 0);
+  Cover := Box(Host, 0, 0, WinW, WinH, ColWindow);
+  Cover.BringToFront;
+  ColorTitleBar();
+  TimerId := SetTimer(0, 0, FrameMs, CreateCallback(@OnTimer));
+end;
+
+// i pulsanti veri che chiudono la finestra: stanno fuori, li premono quelli disegnati
+function HiddenButton(Answer: Integer): TNewButton;
+begin
+  Result := TNewButton.Create(Host);
+  Result.Parent := Host;
+  Result.ModalResult := Answer;
+  HideOld(Result);
+end;
+
+// mostra una finestra e aspetta un clic. Esc e la x valgono come "Annulla"
+function RunScreen(const S: TScreen; NewMood: TMood; First: Integer): Boolean;
+begin
+  HiddenYes := HiddenButton(mrOk);
+  HiddenNo := HiddenButton(mrCancel);
+  HiddenNo.Cancel := True;
+  HiddenEnter := HiddenButton(mrNone);
+  HiddenEnter.Default := True;
+  HiddenEnter.OnClick := @EnterKey;
+  S.Box.Visible := True;
+  SetMascot(S, NewMood);
+  AskForm.ActiveControl := Hots[First].Button;
+  try
+    Result := AskForm.ShowModal() = mrOk;
+  finally
+    Mascot := nil;
+    SetArrayLength(Hots, 0);
+    AskForm.Free;
+    AskForm := nil;
+  end;
+end;
+
+function AskGoodbye(): Boolean;
+var
+  S: TScreen;
+  L: TLabel;
+begin
+  AskForm := CreateCustomForm(ScaleX(WinW), ScaleY(WinH), False, False);
+  StartScreen(AskForm);
+  S := Screen(150, M('LeaveTitle'), M('LeaveNote'), 0);
+  Card(S.Box, 290, 56, 'scheda', #$E74D, M('LeaveData'), M('LeaveDataNote'), L);
+  Card(S.Box, 352, 56, 'scheda', #$E8B7, M('LeaveModels'), M('LeaveModelsNote'), L);
+  NoButton := Hot(S.Box, 'tasto-grigio', 'tasto-grigio-su', M('Cancel'), M('Cancel'), 282, 466, 120, 34, 14, ColText);
+  YesButton := Hot(S.Box, 'tasto-pieno', 'tasto-pieno-su', M('LeaveNow'), M('LeaveNow'), 410, 466, 120, 34, 14, ColAccentText);
+  Result := RunScreen(S, Waving, NoButton);   // Invio annulla: si disinstalla solo scegliendolo
+end;
+
+procedure BuildGoodbye();
+begin
+  StartScreen(UninstallProgressForm);
+  Progress := Screen(150, M('ByeTitle'), M('ByeNote'), 9);
+  BuildBar(#$E74D, M('ByeFiles'));
+  Progress.Box.Visible := True;
+  SetMascot(Progress, Eating);
+end;
+
+// la barra segue quella di Inno, che sta sotto
+procedure FollowUninstall();
+begin
+  if (AskForm = nil) and (Mascot <> nil) then
+    ShowProgress(UninstallProgressForm.ProgressBar.Position, UninstallProgressForm.ProgressBar.Max);
+end;
+
+// qui la finestra di Inno non c'è già più
+procedure SayGoodbye(Clean: Boolean);
+var
+  S: TScreen;
+  Note: String;
+begin
+  AskForm := CreateCustomForm(ScaleX(WinW), ScaleY(WinH), False, False);
+  StartScreen(AskForm);
+  if Clean then Note := M('GoneNote') else Note := M('GoneAlmostNote');
+  S := Screen(150, M('GoneTitle'), Note, 0);
+  YesButton := Hot(S.Box, 'tasto-pieno', 'tasto-pieno-su', M('GoneNow'), M('GoneNow'), 410, 466, 120, 34, 14, ColAccentText);
+  RunScreen(S, Waving, YesButton);
 end;

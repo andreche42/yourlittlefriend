@@ -451,17 +451,19 @@ public partial class SettingsWindow : Window
 
     void Cancel_Click(object s, RoutedEventArgs e) => DialogResult = false;
 
-    void Uninstall_Click(object s, RoutedEventArgs e)
+    async void Uninstall_Click(object s, RoutedEventArgs e)
     {
-        var ask = MessageBox.Show(
-            Loc.L($"Vuoi davvero disinstallare {Actions.AppName}?\n\nOllama e i modelli scaricati restano sul PC (puoi toglierli da Impostazioni di Windows).",
-                  $"Do you really want to uninstall {Actions.AppName}?\n\nOllama and the downloaded models stay on your PC (you can remove them from Windows Settings)."),
-            Actions.AppName, MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (ask != MessageBoxResult.Yes) return;
-        if (!App.Uninstall())
-            MessageBox.Show(Loc.L("Questa copia non è stata installata con l'installer, quindi non c'è nulla da disinstallare: basta cancellare la cartella.",
-                                  "This copy wasn't installed with the installer, so there's nothing to uninstall: just delete its folder."),
-                            Actions.AppName, MessageBoxButton.OK, MessageBoxImage.Information);
+        if (App.Uninstall() is not { } p)
+        {
+            Ask.Show(this, Actions.AppName, Loc.L("Non c'è nulla da disinstallare", "There's nothing to uninstall"),
+                     Loc.L("Questa copia non è stata installata con l'installer: basta cancellare la cartella.",
+                           "This copy wasn't installed with the installer: just delete its folder."), "OK", "");
+            return;
+        }
+        // finché la domanda è aperta sta davanti a questa finestra, e non se ne apre una seconda. se si annulla torna tutto com'era
+        BUninstall.IsEnabled = Topmost = false;
+        await p.WaitForExitAsync();
+        BUninstall.IsEnabled = Topmost = true;
     }
 
     protected override void OnClosing(CancelEventArgs e)
