@@ -68,8 +68,9 @@ download `YourLittleFriend-setup-x.y.z.exe` from the [releases](../../releases) 
 on first launch the app asks you for:
 
 1. your **name**
-2. your **city** for the weather (you can skip)
-3. the **ai**: the guided setup immediately checks whether ollama is already installed and which models you already have: if it finds one you like you use it right away, without downloading anything. otherwise it downloads ollama by itself (without leaving windows open) and the model. you can use the recommended model or write your own: the app checks whether your pc (ram and disk space) can handle it. you can also skip and do it later
+2. whether you want to **import the data** you had exported (the .zip file): in that case it already has everything and skips the other questions
+3. your **city** for the weather (you can skip)
+4. the **ai**: the guided setup immediately checks whether ollama is already installed and which models you already have: if it finds one you like you use it right away, without downloading anything. otherwise it downloads ollama by itself (without leaving windows open) and the model. you can use the recommended model or write your own: the app checks whether your pc (ram and disk space) can handle it. you can also skip and do it later
 
 in the settings there's also the **Ollama** section: you see whether it's on, you start or stop it (with a progress bar while it starts), you see the status of the model in use (installed / in memory), you load the model into memory to get the first answer right away and you unload the active models from memory. it updates by itself every two seconds.
 
