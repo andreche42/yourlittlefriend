@@ -15,6 +15,8 @@ DefaultDirName={userappdata}\YourLittleFriend
 DisableProgramGroupPage=yes
 ; installazione per l'utente corrente, senza chiedere i permessi di amministratore
 PrivilegesRequired=lowest
+; l'app gira solo su windows 10 e 11: su quelli più vecchi l'installer lo dice e si ferma (il testo è in [Messages])
+MinVersion=10.0
 OutputDir=..\dist
 ; il file dell'installer si chiama come l'app, con le maiuscole giuste
 OutputBaseFilename=YourLittleFriend-setup-{#AppVersion}
@@ -43,6 +45,10 @@ UninstallDisplayIcon={app}\YourLittleFriend.exe
 ; la prima è quella di riserva, per chi ha windows in un'altra lingua
 Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
+
+[Messages]
+italian.WindowsVersionNotSupported=YourLittleFriend funziona solo su Windows 10 e 11.%n%nQuesto PC ha una versione più vecchia, quindi non installo niente.
+english.WindowsVersionNotSupported=YourLittleFriend only works on Windows 10 and 11.%n%nThis PC has an older version, so nothing will be installed.
 
 [CustomMessages]
 ; ogni testo c'è nelle due lingue con il suo nome (it_ / en_), così la lingua si può cambiare mentre l'installer è aperto: li legge la funzione M
