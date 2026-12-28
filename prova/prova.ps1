@@ -1,4 +1,4 @@
-Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Windows.Forms,System.Drawing
+﻿Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Windows.Forms,System.Drawing
 $A=[System.Windows.Automation.AutomationElement]; $root=$A::RootElement
 $sf="$env:APPDATA\yourlittlefriend\settings.json"; $U='http://localhost:8799/persone'
 function Serv { $script:w = Start-Process cmd -ArgumentList '/c',"npx wrangler dev --config $PWD\contatore\wrangler.jsonc --port 8799 --persist-to C:\w\st > C:\w\log.txt 2>&1" -WorkingDirectory C:\w -PassThru -WindowStyle Hidden
