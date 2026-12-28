@@ -1,0 +1,11 @@
+{
+  // il nome deve restare uguale a quello del Worker su Cloudflare
+  "name": "yourlittlefriend",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // niente registri: chi si collega non si salva da nessuna parte
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "CONTATORE", "class_name": "Contatore" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Contatore"] }]
+}
