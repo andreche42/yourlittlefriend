@@ -109,6 +109,8 @@ public static class DataFile
         if (!raw.ContainsKey(nameof(Settings.ApiKey)) && st.ApiProvider == now.ApiProvider && st.ApiBase == now.ApiBase) st.ApiKey = now.ApiKey;
         if (!raw.ContainsKey(nameof(Settings.DeepLKey))) st.DeepLKey = now.DeepLKey;
         if (!raw.ContainsKey(nameof(Settings.LibreKey)) && st.LibreUrl == now.LibreUrl) st.LibreKey = now.LibreKey;
+        // se qui ha già scelto se farsi contare vale la scelta di qui, col suo codice: il file non deve toccarla
+        if (now.CountMe != null || now.CountId != "") (st.CountMe, st.CountId, st.Counted) = (now.CountMe, now.CountId, now.Counted);
         st.Onboarded = true;
         st.LastVersion = App.Version;   // niente "cosa c'è di nuovo" per colpa di un file vecchio
         ritocca?.Invoke(st);

@@ -3,7 +3,7 @@
 
 <a href="https://buildforpeople.dev/p/yourlittlefriend"><picture><source media="(prefers-color-scheme: dark)" srcset="https://buildforpeople.dev/badge/yourlittlefriend.svg"><img src="https://buildforpeople.dev/badge/yourlittlefriend.svg?theme=light" alt="Listed on BuildForPeople" width="190" height="36"></picture></a> ![AGPLV3 License](https://img.shields.io/badge/License-AGPL_v3-blue.svg) ![Windows](https://img.shields.io/badge/Windows-11-59bdff?style=flat&logo=windows&logoColor=white) ![Windows](https://img.shields.io/badge/Windows-10-0078D6?style=flat&logo=windows&logoColor=white)
  ![C#](https://img.shields.io/badge/C%23-239120?style=flat&logo=unity&logoColor=purple) ![Ollama](https://img.shields.io/badge/ollama-%23000000.svg?style=flat&logo=ollama&logoColor=white)
-[![YourLittleFriend website](badge.svg)](https://andreche42.github.io/yourlittlefriend/)
+[![YourLittleFriend website](badge.svg)](https://andreche42.github.io/yourlittlefriend/) ![utenti](https://counter.yourlittlefriend.workers.dev/badge.svg)
 
 YourLittleFriend è un piccolo amico nel notch del pc o in una bolla (windows). si apre quando ci passi sopra col mouse.
 
@@ -30,6 +30,7 @@ English translation: [README-english.md](https://github.com/andreche42/yourlittl
 - **tema di Natale**: edizione limitata che compare tra i temi dal 1 dicembre al 6 gennaio. sfondo verde scuro, colore acceso rosso, testo bianco caldo e il cappellino da Babbo Natale sull'omino. il 7 gennaio, se è ancora selezionato, l'app torna da sola a Notte
 - **aggiornamenti**: qualche minuto dopo l'avvio l'app controlla da sola se c'è una versione nuova (pallino rosso sull'omino, e ti chiede se aggiornare). scarica, verifica il file e si aggiorna in silenzio, poi riparte. si può spegnere dalle impostazioni
 - **cosa c'è di nuovo**: quando l'app riparte dopo un aggiornamento si apre da sola una finestrella con tutto quello che è cambiato in questa versione, preso dalle note della release e mostrato solo nella lingua che hai scelto
+- **contami** (solo se vuoi): alla fine del primo avvio, o dopo un aggiornamento, l'app ti chiede se vuoi essere contato tra chi la usa. se dici sì manda al contatore un codice inventato a caso, e nient'altro: niente nome, versione o informazioni sul pc. il numero si vede sul sito e qui in alto. lo accendi e lo spegni quando vuoi da impostazioni → *info e aggiornamenti*, e se lo spegni vieni tolto dal conteggio
 - **non disturbare**: dal menu del tasto destro (o dal ⚙) attivi “non disturbare”: niente ballo, niente emozioni del meteo, niente reazioni e niente ascolto della musica. l'omino resta fermo e sbatte solo le palpebre; nemmeno trofei e promemoria si fanno sentire: quando lo togli torna tutto come prima e, se nel frattempo è arrivato qualcosa, ti chiede se vuoi vederlo
 - **trofei**: 24, ognuno con la sua icona, si prendono usando l'app (alcuni sono segreti). li vedi da tasto destro (o ⚙) → *Trofei*. quando ne prendi uno arriva una notifica di windows e l'omino festeggia; sei trofei regalano un accessorio da fargli indossare. si possono spegnere dalle impostazioni
 - **esporta e importa i dati**: dalle impostazioni (Generale) salvi impostazioni, trofei, promemoria, portafile e calcoli in un solo file .zip, da tenere o da portare su un altro pc. le chiavi API restano fuori, a meno che non lo chieda tu
@@ -71,6 +72,7 @@ al primo avvio l'app ti chiede:
 2. se vuoi **importare i dati** che avevi esportato (il file .zip): in quel caso ha già tutto e le altre domande non te le fa
 3. la tua **città** per il meteo (puoi saltare)
 4. l'**ia**: l'installazione guidata controlla subito se ollama è già installato e quali modelli hai già: se ne trovi uno che ti va bene lo usi al volo, senza scaricare niente. altrimenti scarica da sola ollama (senza lasciare finestre aperte) e il modello. puoi usare il modello consigliato oppure scriverne uno tuo: l'app controlla se il tuo pc (ram e spazio su disco) ce la fa. puoi anche saltare e farlo dopo
+5. se vuoi **essere contato** tra le persone che la usano (anonimo, puoi dire di no)
 
 nelle impostazioni c'è anche la sezione **Ollama**: vedi se è acceso, lo avvii o lo fermi (con barra di progresso mentre parte), vedi lo stato del modello in uso (installato / in memoria), carichi il modello in memoria per avere subito la prima risposta e scarichi dalla memoria i modelli attivi. si aggiorna da sola ogni due secondi.
 
@@ -89,6 +91,9 @@ ogni pull request produce l'installer come artifact per provarlo. per pubblicare
     git push origin 1.1.3
 
 il tag può avere o no la "v" davanti. se crei la release a mano da github, la build allega da sola l'installer (con la versione giusta) senza toccare titolo e note. un tag con il trattino (`-beta`) creato dalla build esce come **pre-release**. la versione compare nelle impostazioni, in "info e aggiornamenti".
+
+## il contatore delle persone (per chi mantiene il progetto)
+sta nella cartella `counter` e gira gratis su [cloudflare workers](https://developers.cloudflare.com/workers/). tiene solo i codici casuali di chi ha detto sì e dà il numero al sito (`/persone`) e al badge (`/badge.svg`). per provarlo sul tuo pc: `npx wrangler dev` dentro quella cartella.
 
 ## ❤️‍🩹 Aiutaci
 hai suggerimenti o consigli? sbizzarrisciti! apri un issue su questa repo e dicci tutto. faremmo il possibile per portare le tue idee in vita. se sai programmare (anche usando agenti AI) apri una pull request (PR)

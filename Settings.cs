@@ -23,6 +23,10 @@ public class Settings
     public bool Onboarded { get; set; }
     public bool WebSearch { get; set; } = true;   // l'ia può cercare su internet
     public bool AutoUpdate { get; set; } = true;  // controlla da solo se ci sono aggiornamenti
+    // "contami" tra le persone che usano l'app (vedi Count.cs)
+    public bool? CountMe { get; set; }            // null = non gliel'ho ancora chiesto
+    public string CountId { get; set; } = "";     // il codice a caso che il contatore conosce (vuoto = nessuno)
+    public bool Counted { get; set; }             // il contatore l'ha ricevuto
     public string Theme { get; set; } = "dark";
     public string Accent { get; set; } = "";       // colore principale personalizzato (vuoto = quello del tema)
     public string MascotColor { get; set; } = ""; // colore dell'omino personalizzato (vuoto = quello del tema)

@@ -6,8 +6,9 @@ namespace YourLittleFriend;
 // domanda con due risposte, con i colori dell'app
 public static class Ask
 {
+    // enter: Invio vale come il pulsante principale (no per le domande che si aprono da sole, magari mentre si scrive altrove)
     // true = pulsante principale, false = l'altro, null = chiusa con la x o con Esc
-    public static bool? Show(Window? owner, string title, string head, string text, string yes, string no)
+    public static bool? Show(Window? owner, string title, string head, string text, string yes, string no, bool enter = true)
     {
         bool? choice = null;
         var w = new Window
@@ -26,7 +27,7 @@ public static class Ask
         var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 18, 0, 0) };
         Button B(string label, string style, bool value)
         {
-            var b = new Button { Content = label, Style = (Style)w.FindResource(style), Margin = new Thickness(8, 0, 0, 0), IsDefault = value };
+            var b = new Button { Content = label, Style = (Style)w.FindResource(style), Margin = new Thickness(8, 0, 0, 0), IsDefault = value && enter };
             b.Click += (_, _) => { choice = value; w.Close(); };
             return b;
         }

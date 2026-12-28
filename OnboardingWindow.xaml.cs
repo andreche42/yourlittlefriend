@@ -3,7 +3,7 @@ using System.Windows;
 
 namespace YourLittleFriend;
 
-// primo avvio: nome, dati di prima da importare (se ci sono), città (si può saltare) e installazione guidata di ollama + modello
+// primo avvio: nome, dati di prima da importare (se ci sono), città (si può saltare) e installazione guidata di ollama + modello, e se vuole farsi contare
 public partial class OnboardingWindow : Window
 {
     int page;
@@ -47,26 +47,28 @@ public partial class OnboardingWindow : Window
         P2.Visibility = p == 2 ? Visibility.Visible : Visibility.Collapsed;
         P3.Visibility = p == 3 ? Visibility.Visible : Visibility.Collapsed;
         P4.Visibility = p == 4 ? Visibility.Visible : Visibility.Collapsed;
+        P5.Visibility = p == 5 ? Visibility.Visible : Visibility.Collapsed;
         BNext.Visibility = p == 3 ? Visibility.Collapsed : Visibility.Visible;
-        BSkip.Visibility = p is 1 or 2 or 3 ? Visibility.Visible : Visibility.Collapsed;
+        BSkip.Visibility = p is 1 or 2 or 3 or 4 ? Visibility.Visible : Visibility.Collapsed;
         switch (p)
         {
             case 0: Heading.Text = Loc.L("Benvenuto!", "Welcome!"); BNext.Content = Loc.L("Avanti", "Next"); break;
             case 1: Heading.Text = Loc.L("I tuoi dati", "Your data"); BNext.Content = Loc.L("Importa…", "Import…"); BSkip.Content = Loc.L("No, vai avanti", "No, go on"); break;
             case 2: Heading.Text = Loc.L("Il meteo", "The weather"); BNext.Content = Loc.L("Avanti", "Next"); BSkip.Content = Loc.L("Salta", "Skip"); CityIn.Focus(); break;
             case 3: Heading.Text = Loc.L("Il mio cervello", "My brain"); BSkip.Content = Loc.L("Salta per ora", "Skip for now"); break;
-            case 4 when imported != null:
+            case 4: Heading.Text = Loc.L("Un'ultima cosa", "One last thing"); T4.Text = Count.Title + "\n\n" + Count.Text; BNext.Content = Count.Yes; BSkip.Content = Count.No; break;
+            case 5 when imported != null:
                 Heading.Text = Loc.L("Bentornato!", "Welcome back!");
-                T4.Text = Loc.L($"Ecco fatto, {imported.Name}! Ho rimesso a posto i tuoi dati. Passa il mouse sul notch in alto per aprirmi.",
+                T5.Text = Loc.L($"Ecco fatto, {imported.Name}! Ho rimesso a posto i tuoi dati. Passa il mouse sul notch in alto per aprirmi.",
                                 $"That's it, {imported.Name}! Your data is back in place. Hover over the notch at the top to open me.");
                 if (NoAi(imported))
-                    T4.Text += Loc.L("\n\nSu questo PC l'IA va ancora preparata: lo fai dalle impostazioni (⚙) → Intelligenza artificiale.",
+                    T5.Text += Loc.L("\n\nSu questo PC l'IA va ancora preparata: lo fai dalle impostazioni (⚙) → Intelligenza artificiale.",
                                      "\n\nThe AI still needs to be set up on this PC: do it from the settings (⚙) → Artificial intelligence.");
                 BNext.Content = Loc.L("Iniziamo!", "Let's go!");
                 break;
-            case 4:
+            case 5:
                 Heading.Text = Loc.L("Tutto pronto!", "All set!");
-                T4.Text = Loc.L($"Ecco fatto, {Settings.Current.Name}! Passa il mouse sul notch in alto per aprirmi. Puoi cambiare tutto dalle impostazioni (⚙).",
+                T5.Text = Loc.L($"Ecco fatto, {Settings.Current.Name}! Passa il mouse sul notch in alto per aprirmi. Puoi cambiare tutto dalle impostazioni (⚙).",
                                 $"That's it, {Settings.Current.Name}! Hover over the notch at the top to open me. You can change everything in the settings (⚙).");
                 BNext.Content = Loc.L("Iniziamo!", "Let's go!");
                 break;
@@ -93,7 +95,7 @@ public partial class OnboardingWindow : Window
                 if (NameIn.Text.Trim() != "" || st.Name == "") st.Name = Settings.Current.Name;
                 st.Language = Settings.Current.Language;
             });
-            GoTo(4);
+            GoTo(5);
         }
         catch (Exception ex) { ImportStatus.Text = ex.Message; }
     }
@@ -121,8 +123,9 @@ public partial class OnboardingWindow : Window
                 CityStatus.Text = "";
                 GoTo(3);
                 break;
-            case 4 when Imported: DialogResult = true; break;   // è già tutto su disco
-            case 4:
+            case 4: st.CountMe = true; GoTo(5); break;
+            case 5 when Imported: DialogResult = true; break;   // è già tutto su disco
+            case 5:
                 if (RApi.IsChecked == true) { st.ApiProvider = Api.SelectedId; Api.Apply(); }
                 st.Onboarded = true;
                 st.Save();
@@ -131,7 +134,11 @@ public partial class OnboardingWindow : Window
         }
     }
 
-    void Skip_Click(object s, RoutedEventArgs e) => GoTo(page + 1);
+    void Skip_Click(object s, RoutedEventArgs e)
+    {
+        if (page == 4) Settings.Current.CountMe = false;
+        GoTo(page + 1);
+    }
 
     protected override void OnClosing(CancelEventArgs e)
     {

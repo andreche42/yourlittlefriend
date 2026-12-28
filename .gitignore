@@ -3,6 +3,7 @@ obj/
 .vs/
 dist/
 publish/
+.wrangler/
 
 # anteprime generate mentre si lavora (non fanno parte del progetto)
 preview-*.png

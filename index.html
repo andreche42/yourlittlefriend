@@ -397,6 +397,13 @@
   .link-card b{font-family:"Baloo 2",sans-serif;font-size:1.25rem;display:block;line-height:1.15;overflow-wrap:anywhere}
   .link-card small{color:var(--dim);font-weight:800}
   .link-card .arrow{margin-left:auto;font-size:1.4rem;color:var(--dim);font-weight:900}
+  /* quante persone usano l'app: compare solo se il contatore risponde */
+  .people{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;margin:18px auto 0;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 20px;box-shadow:var(--shadow);font-weight:800}
+  .people[hidden]{display:none}
+  .people b{color:var(--accent);font-size:1.15em;font-variant-numeric:tabular-nums}
+  .people i{flex:none;width:9px;height:9px;border-radius:50%;background:#2fbf71;animation:live 2s ease-out infinite}
+  @keyframes live{from{box-shadow:0 0 0 0 rgba(47,191,113,.5)}to{box-shadow:0 0 0 9px rgba(47,191,113,0)}}
+  @media (prefers-reduced-motion:reduce){.people i{animation:none}}
   .listed-on{display:block;width:max-content;margin:24px auto 0;transition:transform .2s ease}
   .listed-on:hover{transform:translateY(-2px)}
   .listed-on img{display:block}
@@ -546,6 +553,7 @@
       </a>
     </div>
     <p class="microcopy"><span data-i18n="free">Gratuito</span><span class="dot">•</span><span data-i18n="noAdmin">niente permessi di amministratore</span><span class="dot">•</span><span data-i18n="windows">Windows 10 e 11</span></p>
+    <p class="people" id="people" hidden><i aria-hidden="true"></i><span id="people-text"></span></p>
   </header>
 
   <!-- demo interattiva -->
@@ -879,6 +887,8 @@
       hello: "ciao! sono il tuo piccolo amico",
       howFeels: "come si sente l'omino?",
       themeQ: "e il tema del notch? nel programma ce ne sono sei, più il Natale a edizione limitata",
+      peopleOne: "{n} persona ha usato YourLittleFriend",
+      peopleMany: "{n} persone hanno usato YourLittleFriend",
       xmasBadge: "Novità · v1.1.9",
       xmasTitle: "è arrivato il tema Natale 🎄",
       xmasSub: "Un tema a edizione limitata per le feste, con il cappellino da Babbo Natale per l'omino.",
@@ -982,6 +992,8 @@
       hello: "hi! I'm your little friend",
       howFeels: "how is the little guy feeling?",
       themeQ: "and the notch theme? the program has six, plus the limited-edition Christmas one",
+      peopleOne: "{n} person has used YourLittleFriend",
+      peopleMany: "{n} people have used YourLittleFriend",
       xmasBadge: "New · v1.1.9",
       xmasTitle: "the Christmas theme is here 🎄",
       xmasSub: "A limited-edition theme for the holidays, with a Santa hat for the little guy.",
@@ -1280,6 +1292,7 @@
       btn.setAttribute('aria-pressed', btn.getAttribute('data-lang') === lang ? 'true' : 'false');
     });
     refreshThemeLabels();
+    showPeople();
     var prevState = notch.getAttribute('data-state');
     showTab(currentTab);
     setState(prevState);
@@ -1359,6 +1372,27 @@
       items.forEach(function (el) { io.observe(el); });
     });
   })();
+
+  /* quante persone usano l'app: il numero arriva dal contatore (cartella counter della repo)
+     e si aggiorna da solo finché la pagina è in vista. se non risponde non si vede niente */
+  var people = null;
+  function showPeople() {
+    if (!people) return;
+    var n = '<b>' + people.toLocaleString(lang) + '</b>';
+    document.getElementById('people-text').innerHTML = (people === 1 ? t().peopleOne : t().peopleMany).replace('{n}', n);
+    document.getElementById('people').hidden = false;
+  }
+  function loadPeople() {
+    if (document.hidden) return;
+    fetch('https://counter.yourlittlefriend.workers.dev/persone').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !Number.isInteger(d.persone)) return;
+      people = d.persone;
+      if (people > 0) showPeople(); else document.getElementById('people').hidden = true;
+    }).catch(function () {});
+  }
+  loadPeople();
+  setInterval(loadPeople, 15000);
+  document.addEventListener('visibilitychange', loadPeople);
 
   /* orologio della barra delle applicazioni */
   function tickClock() {

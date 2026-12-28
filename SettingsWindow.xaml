@@ -380,6 +380,7 @@
           <StackPanel Visibility="Collapsed">
             <local:SettingRow x:Name="RowVersion" Icon="&#xE946;"/>
             <local:SettingRow x:Name="RowUpd" Icon="&#xE895;"><CheckBox x:Name="UpdCb" Style="{StaticResource Switch}"/></local:SettingRow>
+            <local:SettingRow x:Name="RowCount" Icon="&#xE716;"><CheckBox x:Name="CountCb" Style="{StaticResource Switch}"/></local:SettingRow>
             <local:SettingRow x:Name="RowUninstall" Icon="&#xE74D;">
               <Button x:Name="BUninstall" Style="{StaticResource Pill}" Margin="0" Background="#4A1F1F" Foreground="#FFB4B4" Click="Uninstall_Click"/>
             </local:SettingRow>

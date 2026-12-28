@@ -173,6 +173,10 @@ public partial class SettingsWindow : Window
         RowVersion.Text(Actions.AppName, Loc.L($"Versione {App.Version}", $"Version {App.Version}"));
         RowUpd.Text(Loc.L("Controlla da solo se ci sono aggiornamenti", "Check for updates on its own"), Loc.L("Qualche minuto dopo l'avvio", "A few minutes after start"));
         UpdCb.IsChecked = st.AutoUpdate;
+        RowCount.Text(Loc.L($"Contami tra chi usa {Actions.AppName}", $"Count me among {Actions.AppName} users"),
+                      Loc.L("È anonimo: parte solo un codice a caso, niente su di te o sul PC. Se lo spegni ti tolgo dal conteggio.",
+                            "It's anonymous: only a random code is sent, nothing about you or your PC. If you turn it off, you're removed from the count."));
+        CountCb.IsChecked = st.CountMe == true;
         RowUninstall.Text(Loc.L($"Disinstalla {Actions.AppName}", $"Uninstall {Actions.AppName}"), Loc.L("Ollama e i modelli scaricati restano sul PC", "Ollama and the downloaded models stay on your PC"));
         BUninstall.Content = Loc.L("Disinstalla", "Uninstall");
 
@@ -210,7 +214,7 @@ public partial class SettingsWindow : Window
     // tutto quello che "Salva" scriverebbe. l'aspetto e l'ia online si confrontano a parte
     string State() => string.Join("\n",
         NameIn.Text.Trim(), CityIn.Text.Trim(), REn.IsChecked, AutoStart.IsChecked,
-        RApiAi.IsChecked, WebCb.IsChecked, UpdCb.IsChecked,
+        RApiAi.IsChecked, WebCb.IsChecked, UpdCb.IsChecked, CountCb.IsChecked,
         RBubble.IsChecked, BubbleSl.Value, resetPos,
         FChat.IsChecked, FHolder.IsChecked, FAsk.IsChecked, FCalc.IsChecked, FTr.IsChecked, FWiki.IsChecked, FWeather.IsChecked, FRemind.IsChecked, WClassic.IsChecked, ring, FTrophies.IsChecked,
         K24.IsChecked, K7.IsChecked, K30.IsChecked,
@@ -378,6 +382,8 @@ public partial class SettingsWindow : Window
         st.Language = lang;
         st.WebSearch = WebCb.IsChecked == true;
         st.AutoUpdate = UpdCb.IsChecked == true;
+        bool countChanged = (CountCb.IsChecked == true) != (st.CountMe == true);
+        if (countChanged) st.CountMe = CountCb.IsChecked == true;
         st.Style = RBubble.IsChecked == true ? "bubble" : "notch";
         st.BubbleSize = BubbleSl.Value;
         if (resetPos) st.NotchX = st.NotchY = st.BubbleX = st.BubbleY = null;
@@ -402,6 +408,7 @@ public partial class SettingsWindow : Window
         st.LibreKey = LibreKeyIn.Text.Trim();
         Startup.Set(AutoStart.IsChecked == true);
         st.Save();
+        if (countChanged) Count.Sync();
         DialogResult = true;
     }
 
