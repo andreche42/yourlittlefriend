@@ -1,6 +1,6 @@
 name: prova
 on: { push: { branches: ['claude/project-thread-jtukbq'] } }
-permissions: { contents: write }
+permissions: { contents: read }
 jobs:
   prova:
     runs-on: windows-latest
@@ -21,6 +21,4 @@ jobs:
           Get-Job | Wait-Job | Out-Null
           powershell -ExecutionPolicy Bypass -File prova\prova.ps1 *>&1 | Tee-Object prova\esito.txt
       - shell: bash
-        run: |
-          git config user.name bot; git config user.email bot@users.noreply.github.com
-          git add prova/*.png prova/esito.txt; git commit -m "esito [skip ci]"; git push
+        run: for f in prova/*.png; do echo "IMG $(basename $f) $(base64 -w0 $f)"; done
