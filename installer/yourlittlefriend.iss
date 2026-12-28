@@ -60,10 +60,36 @@ it_WorkingNote=Ci vuole meno di un minuto
 en_WorkingNote=It takes less than a minute
 it_UndoingNote=Rimetto tutto com'era…
 en_UndoingNote=Putting everything back…
-it_ByeTitle=Ciao ciao!
-en_ByeTitle=Bye bye!
-it_ByeNote=Sto togliendo YourLittleFriend dal PC…
-en_ByeNote=Removing YourLittleFriend from your PC…
+it_ByeWindowTitle=Disinstallazione di YourLittleFriend
+en_ByeWindowTitle=Uninstall YourLittleFriend
+it_LeaveTitle=Mi disinstalli davvero?
+en_LeaveTitle=Really uninstall me?
+it_LeaveNote=Tolgo YourLittleFriend da questo PC
+en_LeaveNote=I'll remove YourLittleFriend from this PC
+it_LeaveData=Impostazioni e trofei se ne vanno
+en_LeaveData=Settings and trophies go away
+it_LeaveDataNote=Per tenerli, prima esporta i dati dalle impostazioni
+en_LeaveDataNote=To keep them, export your data from the settings first
+it_LeaveModels=Ollama e i modelli restano sul PC
+en_LeaveModels=Ollama and its models stay on your PC
+it_LeaveModelsNote=Puoi toglierli dalle impostazioni di Windows
+en_LeaveModelsNote=You can remove them from Windows Settings
+it_LeaveNow=Disinstalla
+en_LeaveNow=Uninstall
+it_ByeTitle=Sto disinstallando…
+en_ByeTitle=Uninstalling…
+it_ByeNote=Ci vuole un attimo
+en_ByeNote=It only takes a moment
+it_ByeFiles=La mascotte porta via i file
+en_ByeFiles=The mascot is clearing the files away
+it_GoneTitle=Ciao ciao!
+en_GoneTitle=Bye bye!
+it_GoneNote=YourLittleFriend non è più sul PC. Se ti manco, mi reinstalli quando vuoi
+en_GoneNote=YourLittleFriend is off your PC. If you miss me, you can reinstall me anytime
+it_GoneAlmostNote=Qualche file è rimasto nella cartella dell'app: puoi cancellarla a mano
+en_GoneAlmostNote=Some files are still in the app's folder: you can delete it yourself
+it_GoneNow=Chiudi
+en_GoneNow=Close
 it_StopTitle=Vuoi fermare l'installazione?
 en_StopTitle=Do you want to stop the installation?
 it_StopText=Puoi riaprire l'installer quando vuoi.
@@ -145,7 +171,12 @@ Name: "desktopicon"; Description: "{cm:en_DesktopTask}"
 ; (solidbreak qui sotto): altrimenti per leggerne una bisogna prima scompattare tutta l'app, e la finestra ci mette mezzo minuto ad aprirsi
 Source: "grafica\*.png"; Flags: dontcopy noencryption
 Source: "..\publish\*"; DestDir: "{app}"; Flags: solidbreak ignoreversion recursesubdirs createallsubdirs
-Source: "grafica\omino-piccolo.png"; DestDir: "{app}"; DestName: "unins000.png"; Flags: ignoreversion
+; quelle della disinstallazione invece devono restare nel PC, vicino all'app
+Source: "grafica\*.png"; Excludes: "omino-25.png,omino-26.png,omino-27.png,omino-28.png,omino-29.png,omino-30.png,omino-31.png,omino-32.png,omino-piccolo.png,scelta-*,acceso.png,spento*"; DestDir: "{app}\disinstalla"; Flags: ignoreversion
+
+[InstallDelete]
+; l'immagine della disinstallazione della 3.0.0
+Type: files; Name: "{app}\unins000.png"
 
 [Icons]
 Name: "{userprograms}\YourLittleFriend"; Filename: "{app}\YourLittleFriend.exe"
@@ -178,6 +209,7 @@ const
 var
   TasksAdjusted: Boolean;
   HadStartup: Boolean;
+  Asking: Boolean;   // disinstallazione: si chiede conferma e alla fine si saluta
 
 #include "schermate.iss"
 
@@ -285,6 +317,8 @@ procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
   begin
+    // da "App installate" di windows: /SILENT toglie le finestrelle di Inno, /CHIEDI mette le nostre (vedi InitializeUninstall)
+    RegWriteStringValue(HKCU, UninstallKey, 'UninstallString', '"' + ExpandConstant('{uninstallexe}') + '" /SILENT /CHIEDI');
     RenameFile(ExpandConstant('{userprograms}\yourlittlefriend.lnk'), ExpandConstant('{userprograms}\YourLittleFriend.lnk'));
     RenameFile(ExpandConstant('{autodesktop}\yourlittlefriend.lnk'), ExpandConstant('{autodesktop}\YourLittleFriend.lnk'));
   end;
@@ -322,14 +356,57 @@ begin
   end;
 end;
 
+// ---- disinstallazione ----
+// le finestrelle di Inno (la domanda e "è stato rimosso") non si possono ridisegnare: si evitano con /SILENT, e con /CHIEDI compaiono
+// le nostre. così lo lanciano windows e l'app. solo /SILENT o /VERYSILENT, senza /CHIEDI, toglie tutto senza domande
+
+function HasParam(const Name: String): Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 1 to ParamCount do
+    if CompareText(ParamStr(I), Name) = 0 then
+      Result := True;
+end;
+
 function InitializeUninstall(): Boolean;
+var
+  R: Integer;
 begin
   ReadLanguage();
-  CloseApp();
+  // aperto a mano dalla cartella (unins000.exe): si riapre da solo nel modo giusto
+  if (not UninstallSilent) and Exec(ExpandConstant('{uninstallexe}'), '/SILENT /CHIEDI', '', SW_SHOW, ewNoWait, R) then
+  begin
+    Result := False;
+    Exit;
+  end;
+  Ui := CopyPictures() and not HasParam('/VERYSILENT');
+  Asking := HasParam('/CHIEDI') and not HasParam('/VERYSILENT');
   Result := True;
+  if Asking then
+    if Ui then
+      Result := AskGoodbye()
+    else
+      Result := MsgBox(M('LeaveTitle'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;
 end;
 
 procedure InitializeUninstallProgressForm();
 begin
-  BuildGoodbye();
+  if Ui then
+    BuildGoodbye();
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  // l'app si chiude solo dopo il sì
+  if CurUninstallStep = usUninstall then
+    CloseApp();
+  if Ui and Asking and (CurUninstallStep = usPostUninstall) then
+    SayGoodbye(not FileExists(ExpandConstant('{app}\YourLittleFriend.exe')));
+end;
+
+procedure DeinitializeUninstall();
+begin
+  StopScreens();
 end;
