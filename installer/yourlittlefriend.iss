@@ -90,6 +90,14 @@ it_AgainNote=La versione %1 è già installata. Le tue impostazioni restano come
 en_AgainNote=Version %1 is already installed. Your settings stay as they are
 it_AgainNow=Reinstalla
 en_AgainNow=Reinstall
+it_OlderTitle=Hai già una versione più nuova
+en_OlderTitle=You already have a newer version
+it_OlderNote=Sul PC c'è la %1, questo installer ha la %2. Vuoi tornare indietro?
+en_OlderNote=Your PC has %1, this installer has %2. Do you want to go back?
+it_OlderNow=Torna alla %1
+en_OlderNow=Go back to %1
+it_OlderDone=Ora hai la %1
+en_OlderDone=You now have %1
 it_LanguageCard=Lingua
 en_LanguageCard=Language
 it_FolderCard=Cartella
@@ -210,7 +218,8 @@ begin
     if ActiveLanguage = 'italian' then Lang := 'it' else Lang := 'en';
 end;
 
-// se è già installata una versione più nuova avvisa prima di tornare indietro
+// se è già installata una versione più nuova avvisa prima di tornare indietro: lo fa la prima schermata (vedi BuildOptions),
+// e solo nell'installazione silenziosa, dove le schermate non ci sono, una finestrella
 function InitializeSetup(): Boolean;
 var
   OldV, NewV: Int64;
@@ -221,8 +230,9 @@ begin
   HadStartup := RegValueExists(HKCU, RunKey, 'yourlittlefriend');
   Old := InstalledVersion();
   if (Old <> '') and StrToVersion(Old, OldV) and StrToVersion('{#AppVersion}', NewV) then
-    if ComparePackedVersion(OldV, NewV) > 0 then
-      Result := MsgBox(FmtMessage(M('DowngradeWarn'), [Old, '{#AppVersion}']), mbConfirmation, MB_YESNO) = IDYES;
+    Older := ComparePackedVersion(OldV, NewV) > 0;
+  if Older and WizardSilent then
+    Result := MsgBox(FmtMessage(M('DowngradeWarn'), [Old, '{#AppVersion}']), mbConfirmation, MB_YESNO) = IDYES;
 end;
 
 procedure InitializeWizard();

@@ -43,6 +43,7 @@ var
   ItButton, EnButton, FolderButton, StartSwitch, DesktopSwitch, InstallButton, CancelOptions, CancelProgress, OpenSwitch, DoneButton: Integer;
   Lang: String;                     // 'it' o 'en'
   OldVersion: String;
+  Older: Boolean;                   // questo installer è più vecchio della versione già installata
   StartOn, DesktopOn, OpenOn, NewLanguage: Boolean;
   FolderNote, PercentText: TLabel;
   BarFill, BarTip: TPanel;
@@ -401,6 +402,12 @@ begin
     Note := M('HelloNote');
     Action := M('InstallNow');
   end
+  else if Older then
+  begin
+    Title := M('OlderTitle');
+    Note := FmtMessage(M('OlderNote'), [Old, '{#AppVersion}']);
+    Action := FmtMessage(M('OlderNow'), ['{#AppVersion}']);
+  end
   else if Old = '{#AppVersion}' then
   begin
     Title := M('AgainTitle');
@@ -457,7 +464,7 @@ var
   Title: String;
   L: TLabel;
 begin
-  if Old = '' then
+  if (Old = '') or Older then
     Title := M('WorkingTitle')
   else
     Title := M('UpdatingTitle');
@@ -482,6 +489,8 @@ var
 begin
   if Old = '' then
     Done := Screen(150, M('DoneTitle'), M('DoneNote'), 25)
+  else if Older then
+    Done := Screen(150, FmtMessage(M('OlderDone'), ['{#AppVersion}']), M('UpdatedNote'), 25)
   else
     Done := Screen(150, FmtMessage(M('UpdatedTitle'), ['{#AppVersion}']), M('UpdatedNote'), 25);
   C := Card(Done.Box, 306, 56, 'scheda', #$E768, M('OpenNow'), '', L);
@@ -577,7 +586,10 @@ begin
   Tick := 0;
   LastFrame := -1;
   DrawMascot();
-  if Options.Box.Visible then
+  // tornando a una versione più vecchia Invio annulla: si va avanti solo scegliendolo
+  if Options.Box.Visible and Older then
+    WizardForm.ActiveControl := Hots[CancelOptions].Button
+  else if Options.Box.Visible then
     WizardForm.ActiveControl := Hots[InstallButton].Button
   else if Done.Box.Visible then
     WizardForm.ActiveControl := Hots[DoneButton].Button;
