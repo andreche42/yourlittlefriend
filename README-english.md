@@ -2,7 +2,7 @@
 ![Project Logo](https://i.postimg.cc/nLwcdMWd/210751.jpg)
 
 ![AGPLV3 License](https://img.shields.io/badge/License-AGPL_v3-blue.svg) ![Windows](https://img.shields.io/badge/Windows-11-59bdff?style=flat&logo=windows&logoColor=white) ![Windows](https://img.shields.io/badge/Windows-10-0078D6?style=flat&logo=windows&logoColor=white) ![C#](https://img.shields.io/badge/C%23-239120?style=flat&logo=unity&logoColor=purple) ![Ollama](https://img.shields.io/badge/ollama-%23000000.svg?style=for-the-badge&logo=ollama&logoColor=white)
-[![YourLittleFriend website](badge.svg)](https://andreche42.github.io/yourlittlefriend/) ![users](https://yourlittlefriend.INDIRIZZO.workers.dev/badge.svg?lang=en)
+[![YourLittleFriend website](badge.svg)](https://andreche42.github.io/yourlittlefriend/) ![users](https://counter.yourlittlefriend.workers.dev/badge.svg?lang=en)
 <a href="https://buildforpeople.dev/p/yourlittlefriend"><picture><source media="(prefers-color-scheme: dark)" srcset="https://buildforpeople.dev/badge/yourlittlefriend.svg"><img src="https://buildforpeople.dev/badge/yourlittlefriend.svg?theme=light" alt="Listed on BuildForPeople" width="190" height="36"></picture></a>
 
 YourLittleFriend is a little buddy in your pc's notch or in a bubble (windows). it opens when you hover over it with the mouse.
@@ -92,7 +92,7 @@ every pull request produces the installer as an artifact to try it out. to publi
 the tag may or may not have the "v" in front. if you create the release by hand from github, the build attaches the installer by itself (with the right version) without touching the title and notes. a tag with a hyphen (`-beta`) created by the build comes out as a **pre-release**. the version appears in the settings, under "info and updates".
 
 ## the people counter (for those who maintain the project)
-it lives in the `contatore` folder and runs for free on [cloudflare workers](https://developers.cloudflare.com/workers/). it only keeps the random codes of the people who said yes, and gives the number to the website (`/persone`) and to the badge (`/badge.svg`). to try it on your pc: `npx wrangler dev` inside that folder.
+it lives in the `counter` folder and runs for free on [cloudflare workers](https://developers.cloudflare.com/workers/). it only keeps the random codes of the people who said yes, and gives the number to the website (`/persone`) and to the badge (`/badge.svg`). to try it on your pc: `npx wrangler dev` inside that folder.
 
 ## ❤️‍🩹 Help us
 have any suggestions or tips? go wild! open an issue on this repo and tell us everything. we'll do our best to bring your ideas to life. if you can code (even using ai agents) open a pull request (PR)

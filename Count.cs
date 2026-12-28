@@ -4,11 +4,11 @@ using System.Net.Http.Json;
 
 namespace YourLittleFriend;
 
-// "contami": quante persone usano l'app, solo se dicono sì. al contatore (cartella contatore) va un codice
+// "contami": quante persone usano l'app, solo se dicono sì. al contatore (cartella counter) va un codice
 // inventato a caso e nient'altro. chi lo spegne viene tolto. se il contatore non risponde si riprova al prossimo avvio.
 public static class Count
 {
-    const string Url = "https://yourlittlefriend.INDIRIZZO.workers.dev/persone";
+    const string Url = "https://counter.yourlittlefriend.workers.dev/persone";
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
     static readonly SemaphoreSlim one = new(1);
 

@@ -1367,7 +1367,7 @@
     });
   })();
 
-  /* quante persone usano l'app: il numero arriva dal contatore (cartella contatore della repo)
+  /* quante persone usano l'app: il numero arriva dal contatore (cartella counter della repo)
      e si aggiorna da solo finché la pagina è in vista. se non risponde non si vede niente */
   var people = null;
   function showPeople() {
@@ -1378,7 +1378,7 @@
   }
   function loadPeople() {
     if (document.hidden) return;
-    fetch('https://yourlittlefriend.INDIRIZZO.workers.dev/persone').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    fetch('https://counter.yourlittlefriend.workers.dev/persone').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !Number.isInteger(d.persone)) return;
       people = d.persone;
       if (people > 0) showPeople(); else document.getElementById('people').hidden = true;

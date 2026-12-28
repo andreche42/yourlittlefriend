@@ -174,7 +174,7 @@ public partial class SettingsWindow : Window
         RowUpd.Text(Loc.L("Controlla da solo se ci sono aggiornamenti", "Check for updates on its own"), Loc.L("Qualche minuto dopo l'avvio", "A few minutes after start"));
         UpdCb.IsChecked = st.AutoUpdate;
         RowCount.Text(Loc.L($"Contami tra chi usa {Actions.AppName}", $"Count me among {Actions.AppName} users"),
-                      Loc.L("È anonimo: parte solo un codice a caso, niente su di te o sul PC. Se lo spegni vengo a toglierti dal conteggio.",
+                      Loc.L("È anonimo: parte solo un codice a caso, niente su di te o sul PC. Se lo spegni ti tolgo dal conteggio.",
                             "It's anonymous: only a random code is sent, nothing about you or your PC. If you turn it off, you're removed from the count."));
         CountCb.IsChecked = st.CountMe == true;
         RowUninstall.Text(Loc.L($"Disinstalla {Actions.AppName}", $"Uninstall {Actions.AppName}"), Loc.L("Ollama e i modelli scaricati restano sul PC", "Ollama and the downloaded models stay on your PC"));

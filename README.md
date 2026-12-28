@@ -3,7 +3,7 @@
 
 <a href="https://buildforpeople.dev/p/yourlittlefriend"><picture><source media="(prefers-color-scheme: dark)" srcset="https://buildforpeople.dev/badge/yourlittlefriend.svg"><img src="https://buildforpeople.dev/badge/yourlittlefriend.svg?theme=light" alt="Listed on BuildForPeople" width="190" height="36"></picture></a> ![AGPLV3 License](https://img.shields.io/badge/License-AGPL_v3-blue.svg) ![Windows](https://img.shields.io/badge/Windows-11-59bdff?style=flat&logo=windows&logoColor=white) ![Windows](https://img.shields.io/badge/Windows-10-0078D6?style=flat&logo=windows&logoColor=white)
  ![C#](https://img.shields.io/badge/C%23-239120?style=flat&logo=unity&logoColor=purple) ![Ollama](https://img.shields.io/badge/ollama-%23000000.svg?style=flat&logo=ollama&logoColor=white)
-[![YourLittleFriend website](badge.svg)](https://andreche42.github.io/yourlittlefriend/) ![utenti](https://yourlittlefriend.INDIRIZZO.workers.dev/badge.svg)
+[![YourLittleFriend website](badge.svg)](https://andreche42.github.io/yourlittlefriend/) ![utenti](https://counter.yourlittlefriend.workers.dev/badge.svg)
 
 YourLittleFriend è un piccolo amico nel notch del pc o in una bolla (windows). si apre quando ci passi sopra col mouse.
 
@@ -93,7 +93,7 @@ ogni pull request produce l'installer come artifact per provarlo. per pubblicare
 il tag può avere o no la "v" davanti. se crei la release a mano da github, la build allega da sola l'installer (con la versione giusta) senza toccare titolo e note. un tag con il trattino (`-beta`) creato dalla build esce come **pre-release**. la versione compare nelle impostazioni, in "info e aggiornamenti".
 
 ## il contatore delle persone (per chi mantiene il progetto)
-sta nella cartella `contatore` e gira gratis su [cloudflare workers](https://developers.cloudflare.com/workers/). tiene solo i codici casuali di chi ha detto sì e dà il numero al sito (`/persone`) e al badge (`/badge.svg`). per provarlo sul tuo pc: `npx wrangler dev` dentro quella cartella.
+sta nella cartella `counter` e gira gratis su [cloudflare workers](https://developers.cloudflare.com/workers/). tiene solo i codici casuali di chi ha detto sì e dà il numero al sito (`/persone`) e al badge (`/badge.svg`). per provarlo sul tuo pc: `npx wrangler dev` dentro quella cartella.
 
 ## ❤️‍🩹 Aiutaci
 hai suggerimenti o consigli? sbizzarrisciti! apri un issue su questa repo e dicci tutto. faremmo il possibile per portare le tue idee in vita. se sai programmare (anche usando agenti AI) apri una pull request (PR)
