@@ -99,9 +99,6 @@ paste an image and the local LLM will read the image for OCR or look at the imag
 ### windows timer
 when a windows timer is running the little guy shows it and lets you know when it goes off, on top of the windows sound.
 
-### redesigned installer
-the installer will have the same look as the app, instead of the classic windows screens.
-
 ---
 
 ## guide

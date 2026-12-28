@@ -7,11 +7,11 @@
 
 [Setup]
 AppId={{B7E0C1A2-5C3D-4E8F-9A1B-6D2F4C8E7A30}
-AppName=yourlittlefriend
+AppName=YourLittleFriend
 AppVersion={#AppVersion}
 AppPublisher=andreche42
 ; cartella predefinita: AppData\Roaming (si può cambiare nella procedura guidata)
-DefaultDirName={userappdata}\yourlittlefriend
+DefaultDirName={userappdata}\YourLittleFriend
 DisableProgramGroupPage=yes
 ; installazione per l'utente corrente, senza chiedere i permessi di amministratore
 PrivilegesRequired=lowest
@@ -20,13 +20,18 @@ OutputDir=..\dist
 OutputBaseFilename=YourLittleFriend-setup-{#AppVersion}
 Compression=lzma2
 SolidCompression=yes
-WizardStyle=modern
-; all'inizio chiede la lingua (italiano / english), proponendo quella usata l'ultima volta
-ShowLanguageDialog=yes
+; la grafica è quella dell'app: le schermate stanno in schermate.iss, qui i colori per le finestrelle di avviso e la disinstallazione
+WizardStyle=modern dark hidebevels
+WizardBackColor=#0F0F0F
+WizardSmallImageFile=grafica\omino-piccolo.png
+; la lingua (italiano / english) si sceglie nella prima schermata: parte da quella usata l'ultima volta, o da quella di windows
+ShowLanguageDialog=no
 UsePreviousLanguage=yes
-; aggiornamenti: stesso AppId = si installa sopra la versione vecchia, nella stessa cartella (la pagina della cartella
-; viene saltata), e impostazioni e portafile non si toccano. l'app aperta la chiude lo script qui sotto
-DisableDirPage=auto
+; aggiornamenti: stesso AppId = si installa sopra la versione vecchia, nella stessa cartella (la scheda della cartella
+; non compare), e impostazioni e portafile non si toccano. l'app aperta la chiude lo script qui sotto
+DisableDirPage=no
+DisableReadyPage=yes
+DirExistsWarning=no
 UsePreviousAppDir=yes
 UsePreviousTasks=no
 CloseApplications=no
@@ -35,43 +40,113 @@ SetupIconFile=..\icon.ico
 UninstallDisplayIcon={app}\YourLittleFriend.exe
 
 [Languages]
-Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
+; la prima è quella di riserva, per chi ha windows in un'altra lingua
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
 
 [CustomMessages]
-italian.StartupTask=Avvia yourlittlefriend all'avvio del PC
-english.StartupTask=Start yourlittlefriend when the PC starts
-italian.DowngradeWarn=Hai già installato una versione più recente (%1) di quella di questo installer (%2).%nVuoi installare comunque la versione più vecchia?
-english.DowngradeWarn=A newer version (%1) than this installer's (%2) is already installed.%nDo you want to install the older version anyway?
-italian.DesktopTask=Crea un'icona sul desktop
-italian.LaunchApp=Avvia yourlittlefriend
-english.DesktopTask=Create a desktop icon
-english.LaunchApp=Launch yourlittlefriend
+; ogni testo c'è nelle due lingue con il suo nome (it_ / en_), così la lingua si può cambiare mentre l'installer è aperto: li legge la funzione M
+it_WindowTitle=Installazione di YourLittleFriend
+en_WindowTitle=YourLittleFriend Setup
+it_Cancel=Annulla
+en_Cancel=Cancel
+it_WorkingNote=Ci vuole meno di un minuto
+en_WorkingNote=It takes less than a minute
+it_UndoingNote=Rimetto tutto com'era…
+en_UndoingNote=Putting everything back…
+it_ByeTitle=Ciao ciao!
+en_ByeTitle=Bye bye!
+it_ByeNote=Sto togliendo YourLittleFriend dal PC…
+en_ByeNote=Removing YourLittleFriend from your PC…
+it_StopTitle=Vuoi fermare l'installazione?
+en_StopTitle=Do you want to stop the installation?
+it_StopText=Puoi riaprire l'installer quando vuoi.
+en_StopText=You can open the installer again whenever you like.
+it_StopYes=Ferma
+en_StopYes=Stop
+it_StopNo=Continua
+en_StopNo=Keep going
+it_HelloTitle=Ciao! Ci installiamo?
+en_HelloTitle=Hi! Shall we install?
+it_HelloNote=YourLittleFriend {#AppVersion}, il piccolo amico che vive nel notch del tuo PC
+en_HelloNote=YourLittleFriend {#AppVersion}, the little friend living in your PC's notch
+it_InstallNow=Installa
+en_InstallNow=Install
+it_UpdateTitle=Aggiorniamo YourLittleFriend
+en_UpdateTitle=Let's update YourLittleFriend
+it_UpdateNote=Dalla versione %1 alla %2. Le tue impostazioni restano come sono
+en_UpdateNote=From version %1 to %2. Your settings stay as they are
+it_UpdateNow=Aggiorna
+en_UpdateNow=Update
+it_AgainTitle=YourLittleFriend c'è già
+en_AgainTitle=YourLittleFriend is already here
+it_AgainNote=La versione %1 è già installata. Le tue impostazioni restano come sono
+en_AgainNote=Version %1 is already installed. Your settings stay as they are
+it_AgainNow=Reinstalla
+en_AgainNow=Reinstall
+it_LanguageCard=Lingua
+en_LanguageCard=Language
+it_FolderCard=Cartella
+en_FolderCard=Folder
+it_ChangeFolder=Cambia
+en_ChangeFolder=Change
+it_StartupTask=Avvia YourLittleFriend all'avvio del PC
+en_StartupTask=Start YourLittleFriend when the PC starts
+it_DesktopTask=Crea un'icona sul desktop
+en_DesktopTask=Create a desktop icon
+it_WorkingTitle=Sto installando…
+en_WorkingTitle=Installing…
+it_UpdatingTitle=Sto aggiornando…
+en_UpdatingTitle=Updating…
+it_EatingFiles=La mascotte mette a posto i file
+en_EatingFiles=The mascot is putting the files in place
+it_DoneTitle=Tutto pronto!
+en_DoneTitle=All set!
+it_DoneNote=Mi trovi in alto, al centro dello schermo: passaci sopra il mouse e mi apro
+en_DoneNote=I'm at the top center of your screen: hover over me and I'll open
+it_UpdatedTitle=Aggiornato alla %1!
+en_UpdatedTitle=Updated to %1!
+it_UpdatedNote=Mi trovi dove mi avevi lasciato
+en_UpdatedNote=You'll find me where you left me
+it_OpenNow=Apri YourLittleFriend adesso
+en_OpenNow=Open YourLittleFriend now
+it_DoneNow=Fine
+en_DoneNow=Done
+it_SwitchOn=acceso
+en_SwitchOn=on
+it_SwitchOff=spento
+en_SwitchOff=off
+it_DowngradeWarn=Hai già installato una versione più recente (%1) di quella di questo installer (%2).%nVuoi installare comunque la versione più vecchia?
+en_DowngradeWarn=A newer version (%1) than this installer's (%2) is already installed.%nDo you want to install the older version anyway?
+en_LaunchApp=Launch YourLittleFriend
 
 [Tasks]
 ; la domanda "vuoi farlo avviare all'avvio del pc?" (si può cambiare anche dalle impostazioni dell'app)
-Name: "startup"; Description: "{cm:StartupTask}"
+Name: "startup"; Description: "{cm:en_StartupTask}"
 ; icona sul desktop (attiva di base; si può togliere la spunta)
-Name: "desktopicon"; Description: "{cm:DesktopTask}"
+Name: "desktopicon"; Description: "{cm:en_DesktopTask}"
 
 [Files]
-Source: "..\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; le immagini delle schermate: servono solo mentre gira l'installer, non finiscono nel PC. devono stare per prime e in un blocco a parte
+; (solidbreak qui sotto): altrimenti per leggerne una bisogna prima scompattare tutta l'app, e la finestra ci mette mezzo minuto ad aprirsi
+Source: "grafica\*.png"; Flags: dontcopy noencryption
+Source: "..\publish\*"; DestDir: "{app}"; Flags: solidbreak ignoreversion recursesubdirs createallsubdirs
+Source: "grafica\omino-piccolo.png"; DestDir: "{app}"; DestName: "unins000.png"; Flags: ignoreversion
 
 [Icons]
-Name: "{userprograms}\yourlittlefriend"; Filename: "{app}\YourLittleFriend.exe"
-Name: "{autodesktop}\yourlittlefriend"; Filename: "{app}\YourLittleFriend.exe"; Tasks: desktopicon; Check: KeepDesktopIcon
+Name: "{userprograms}\YourLittleFriend"; Filename: "{app}\YourLittleFriend.exe"
+Name: "{autodesktop}\YourLittleFriend"; Filename: "{app}\YourLittleFriend.exe"; Tasks: desktopicon; Check: KeepDesktopIcon
 
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "yourlittlefriend"; ValueData: """{app}\YourLittleFriend.exe"""; Flags: uninsdeletevalue; Tasks: startup; Check: KeepStartup
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "yourlittlefriend"; Flags: deletevalue; Tasks: not startup
 ; la lingua scelta qui viene usata dall'app al primo avvio
-Root: HKCU; Subkey: "Software\yourlittlefriend"; ValueType: string; ValueName: "Language"; ValueData: "it"; Languages: italian; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\yourlittlefriend"; ValueType: string; ValueName: "Language"; ValueData: "en"; Languages: english; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\yourlittlefriend"; ValueType: string; ValueName: "Language"; ValueData: "{code:ChosenLanguage}"; Flags: uninsdeletekey
 ; il nome con cui windows mostra le notifiche: lo scrive l'app, qui si toglie soltanto
 Root: HKCU; Subkey: "Software\Classes\AppUserModelId\andreche42.YourLittleFriend"; Flags: uninsdeletekey dontcreatekey
 
 [Run]
-Filename: "{app}\YourLittleFriend.exe"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\YourLittleFriend.exe"; Description: "{cm:en_LaunchApp}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 Type: files; Name: "{userappdata}\yourlittlefriend\settings.json"
@@ -89,6 +164,8 @@ const
 var
   TasksAdjusted: Boolean;
   HadStartup: Boolean;
+
+#include "schermate.iss"
 
 // versione già installata ('' se è la prima installazione)
 function InstalledVersion(): String;
@@ -117,7 +194,14 @@ end;
 // e l'icona sul desktop non ricompare a chi l'aveva tolta
 function KeepDesktopIcon(): Boolean;
 begin
-  Result := (not WizardSilent) or FileExists(ExpandConstant('{autodesktop}\yourlittlefriend.lnk'));
+  Result := (not WizardSilent) or FileExists(ExpandConstant('{autodesktop}\YourLittleFriend.lnk'));
+end;
+
+// la lingua scelta l'ultima volta, altrimenti quella di windows
+procedure ReadLanguage();
+begin
+  if not RegQueryStringValue(HKCU, 'Software\yourlittlefriend', 'Language', Lang) or ((Lang <> 'it') and (Lang <> 'en')) then
+    if ActiveLanguage = 'italian' then Lang := 'it' else Lang := 'en';
 end;
 
 // se è già installata una versione più nuova avvisa prima di tornare indietro
@@ -127,11 +211,72 @@ var
   Old: String;
 begin
   Result := True;
+  ReadLanguage();
   HadStartup := RegValueExists(HKCU, RunKey, 'yourlittlefriend');
   Old := InstalledVersion();
   if (Old <> '') and StrToVersion(Old, OldV) and StrToVersion('{#AppVersion}', NewV) then
     if ComparePackedVersion(OldV, NewV) > 0 then
-      Result := MsgBox(FmtMessage(CustomMessage('DowngradeWarn'), [Old, '{#AppVersion}']), mbConfirmation, MB_YESNO) = IDYES;
+      Result := MsgBox(FmtMessage(M('DowngradeWarn'), [Old, '{#AppVersion}']), mbConfirmation, MB_YESNO) = IDYES;
+end;
+
+procedure InitializeWizard();
+var
+  Old: String;
+begin
+  if WizardSilent then
+    Exit;
+  Old := InstalledVersion();
+  // in un aggiornamento gli interruttori rispecchiano com'è adesso (anche se l'hai cambiato dalle impostazioni dell'app)
+  BuildScreens(Old, (Old = '') or HadStartup, (Old = '') or FileExists(ExpandConstant('{autodesktop}\YourLittleFriend.lnk')));
+end;
+
+// le scelte si fanno tutte nella prima schermata: la pagina delle caselle si salta, riportandoci quello che è stato scelto
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  Result := False;
+  if Ui and (PageID = wpSelectTasks) then
+  begin
+    if StartOn then WizardSelectTasks('startup') else WizardSelectTasks('!startup');
+    if DesktopOn then WizardSelectTasks('desktopicon') else WizardSelectTasks('!desktopicon');
+    Result := True;
+  end;
+end;
+
+// prima di iniziare non c'è niente da perdere: si chiude senza chiedere conferma
+procedure CancelButtonClick(CurPageID: Integer; var Cancel, Confirm: Boolean);
+begin
+  if not Ui then
+    Exit;
+  Confirm := False;
+  if CurPageID = wpInstalling then
+    Cancel := AskStop();
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if Ui and (CurPageID = wpFinished) and (WizardForm.RunList.Items.Count > 0) then
+    WizardForm.RunList.Checked[0] := OpenOn;
+end;
+
+procedure CurInstallProgressChanged(CurProgress, MaxProgress: Integer);
+begin
+  ShowProgress(CurProgress, MaxProgress);
+end;
+
+// i collegamenti creati dalle versioni vecchie erano tutti minuscoli
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+  begin
+    RenameFile(ExpandConstant('{userprograms}\yourlittlefriend.lnk'), ExpandConstant('{userprograms}\YourLittleFriend.lnk'));
+    RenameFile(ExpandConstant('{autodesktop}\yourlittlefriend.lnk'), ExpandConstant('{autodesktop}\YourLittleFriend.lnk'));
+  end;
+end;
+
+procedure DeinitializeSetup();
+begin
+  StopScreens();
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -140,9 +285,10 @@ begin
   Result := '';
 end;
 
-// in un aggiornamento la casella dell'avvio automatico rispecchia com'è adesso (anche se l'hai cambiata dalle impostazioni dell'app)
+// installazione silenziosa di un aggiornamento: le caselle rispecchiano com'è adesso
 procedure CurPageChanged(CurPageID: Integer);
 begin
+  ShowScreen(CurPageID);
   if (CurPageID = wpSelectTasks) and (not TasksAdjusted) then
   begin
     TasksAdjusted := True;
@@ -152,7 +298,7 @@ begin
         WizardSelectTasks('startup')
       else
         WizardSelectTasks('!startup');
-      if FileExists(ExpandConstant('{autodesktop}\yourlittlefriend.lnk')) then
+      if FileExists(ExpandConstant('{autodesktop}\YourLittleFriend.lnk')) then
         WizardSelectTasks('desktopicon')
       else
         WizardSelectTasks('!desktopicon');
@@ -162,6 +308,12 @@ end;
 
 function InitializeUninstall(): Boolean;
 begin
+  ReadLanguage();
   CloseApp();
   Result := True;
+end;
+
+procedure InitializeUninstallProgressForm();
+begin
+  BuildGoodbye();
 end;
