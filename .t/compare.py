@@ -26,5 +26,7 @@ for f in sorted(glob.glob('r8/shots/*.png')):
     img.append(f'{os.path.basename(f)} media {m:.2f} pixel diversi {big:.2f}%')
 note('notice', 'uguali', '\n'.join(same)); note('notice', 'immagini', '\n'.join(img))
 for v in ('8', '10'):
+    for k in ('bloccate.txt',):
+        if os.path.exists(f'r{v}/{k}'): note('warning', f'{k} {v}', open(f'r{v}/{k}', encoding='utf8').read()[:3000])
     if os.path.exists(f'r{v}/crash.txt'): note('warning', f'errori {v}', open(f'r{v}/crash.txt', encoding='utf8').read()[:3000])
 if bad: note('error', 'diversi', '\n'.join(bad)); sys.exit(1)

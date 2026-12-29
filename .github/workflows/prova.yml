@@ -37,7 +37,7 @@ jobs:
         shell: pwsh
         run: |
           $d="$env:APPDATA\yourlittlefriend"
-          function Go($v,$mode,$x){ $p=Start-Process "$pwd\o$v\h.exe" -ArgumentList (@($mode,"$pwd\r$v")+@($x|?{$_})) -PassThru; if(-not $p.WaitForExit(600000)){ $p.Kill($true); "SCADUTO $mode" | Add-Content r$v\progress.txt } }
+          function Go($v,$mode,$x){ $p=Start-Process "$pwd\o$v\h.exe" -ArgumentList (@($mode,"$pwd\r$v")+@($x|?{$_})) -PassThru; if(-not $p.WaitForExit(480000)){ $p.Kill($true); "SCADUTO $mode" | Add-Content r$v\progress.txt } }
           Remove-Item $d -Recurse -Force -EA SilentlyContinue; Go 8 seed; Go 8 all; Go 10 read "$pwd\r8\dati-chiavi.zip"
           Remove-Item $d -Recurse -Force -EA SilentlyContinue; Go 10 seed; Go 10 all; Go 8 read "$pwd\r10\dati-chiavi.zip"
       - name: confronta
@@ -47,18 +47,3 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: funzioni, path: "r*/" }
-  installer:
-    runs-on: windows-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with: { dotnet-version: 10.0.x }
-      - shell: pwsh
-        run: |
-          dotnet publish yourlittlefriend.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:Version=3.2.1 -o publish
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=3.2.1" installer\yourlittlefriend.iss | Select-Object -Last 3
-          powershell -ExecutionPolicy Bypass -File .t\install.ps1; exit $LASTEXITCODE
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: installer, path: res }

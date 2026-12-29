@@ -31,7 +31,9 @@ static class Program
         AppDomain.CurrentDomain.FirstChanceException += (_, e) => { var m = e.Exception.Message.Split('\n')[0]; swallowed.Enqueue(e.Exception.GetType().Name + ": " + (m.Length > 160 ? m[..160] : m)); };
         AppDomain.CurrentDomain.UnhandledException += (_, e) => { File.AppendAllText("crash.txt", e.ExceptionObject + "\n"); };
         if (a[0] == "seed") { Seed(); return 0; }
+        mode = a[0];
         var app = new App();
+        new Thread(() => Watch(app)) { IsBackground = true }.Start();
         app.InitializeComponent();
         app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         app.DispatcherUnhandledException += (_, e) => { File.AppendAllText("crash.txt", "UI " + e.Exception + "\n"); e.Handled = true; };
@@ -40,7 +42,7 @@ static class Program
         {
             try { await (a[0] switch { "all" => Tests(), "read" => ReadBack(a[2]), "ollama" => OllamaTests(), _ => Task.CompletedTask }); }
             catch (Exception ex) { File.AppendAllText("crash.txt", "TESTS " + ex + "\n"); }
-            File.WriteAllText(a[0] + ".json", JsonSerializer.Serialize(results, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+            Flush();
             Environment.Exit(0);
         });
         Dispatcher.Run();
@@ -65,13 +67,29 @@ static class Program
 
     static async Task T(string name, Func<Task<string>> f, int sec = 45)
     {
-        swallowed.Clear();
+        swallowed.Clear(); current = name; since = Environment.TickCount64;
         var sw = Stopwatch.StartNew();
         string r; bool ok = true;
         try { var t = f(); if (await Task.WhenAny(t, Task.Delay(sec * 1000)) != t) { ok = false; r = "TIMEOUT"; } else r = await t; }
         catch (Exception ex) { ok = false; r = ex.GetType().Name + ": " + ex.Message; }
         results.Add(new { name, ok, result = r, ms = sw.ElapsedMilliseconds, swallowed = swallowed.GroupBy(x => x).Select(g => g.Key + (g.Count() > 1 ? " x" + g.Count() : "")).ToArray() });
+        current = null; Flush();
         File.AppendAllText("progress.txt", $"{name} ok={ok} {sw.ElapsedMilliseconds}ms {r}\n");
+    }
+    static string mode; static volatile string current; static long since;
+    static void Flush() => File.WriteAllText(mode + ".json", JsonSerializer.Serialize(results, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+    // una finestra di domanda rimasta aperta fermerebbe tutto: dopo 75 secondi si scrive cosa c'era e si chiude
+    static void Watch(Application app)
+    {
+        while (true)
+        {
+            Thread.Sleep(1000); if (current == null || Environment.TickCount64 - since < 75000) continue; since = Environment.TickCount64; var c = current;
+            app.Dispatcher.BeginInvoke(() =>
+            {
+                foreach (Window x in app.Windows.Cast<Window>().ToArray()) { if (x is MainWindow || !x.IsVisible) continue; File.AppendAllText("bloccate.txt", $"{c}: {x.GetType().Name} {x.Title} | {Texts(x)[..Math.Min(300, Texts(x).Length)]}\n"); }
+                Desk("bloccata-" + c); App.Quitting.ToString(); foreach (Window x in app.Windows.Cast<Window>().ToArray()) if (x is not MainWindow && x.IsVisible) try { if (x is SettingsWindow z) z.DialogResult = false; else x.Close(); } catch { }
+            });
+        }
     }
     static Task T(string name, Func<string> f) => T(name, () => Task.FromResult(f()));
     static Task Wait(int ms) => Task.Delay(ms);
@@ -344,7 +362,7 @@ static class Program
         });
         await T("impostazioni.salva", async () =>
         {
-            var s = new SettingsWindow(); _ = Application.Current.Dispatcher.BeginInvoke(async () => { await Wait(600); s.CityIn.Text = "Torino"; s.FWiki.IsChecked = false; s.BubbleSl.Value = 100; s.LensZoomSl.Value = 3.5; Press(s.BSave); });
+            var s = new SettingsWindow(); _ = Application.Current.Dispatcher.BeginInvoke(async () => { await Wait(600); s.CityIn.Text = "Torino"; s.FWiki.IsChecked = false; s.BubbleSl.Value = 100; s.LensZoomSl.Value = 3.5; Press(s.BSave); await Wait(12000); if (s.IsVisible) { File.AppendAllText("bloccate.txt", $"salva: attivo={s.BSave.IsEnabled} città=[{s.CityStatus.Text}]\n"); s.DialogResult = false; } });
             var r = s.ShowDialog(); var j = JsonNode.Parse(File.ReadAllText(Path.Combine(Data, "settings.json"))); st.WikiOn = true; await Wait(1); return $"{r} {j["City"]} {j["Lat"]} {j["WikiOn"]} {j["BubbleSize"]} {j["LensZoom"]}";
         });
         await T("temi", async () => { var o = ""; await Open(w); Call(w, "ShowTab", 0); foreach (var p in Theme.Presets) { st.Theme = p.Id; Theme.Apply(); await Wait(250); Shot(w.Root, "tema-" + p.Id); o += p.Id + " "; } st.Theme = "dark"; Theme.Apply(); return o; });
