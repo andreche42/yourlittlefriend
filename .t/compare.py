@@ -8,7 +8,7 @@ def norm(n, r):
 from PIL import Image, ImageChops, ImageStat
 def esc(s): return s.replace('%','%25').replace('\r','').replace('\n','%0A')
 def note(kind, title, text):
-    for i in range(0, max(len(text),1), 3500): print(f"::{kind} title={title} {i//3500+1}::{esc(text[i:i+3500])}")
+    for i in range(0, max(len(text),1), 3500): print(f"::{kind} title={title} {A}-{B} {i//3500+1}::{esc(text[i:i+3500])}")
 def load(p):
     try: return {r['name']: r for r in json.load(open(p, encoding='utf-8-sig'))}
     except Exception as e: return {'FILE': dict(name='FILE', ok=False, result=f'{p}: {e}', swallowed=[], ms=0)}

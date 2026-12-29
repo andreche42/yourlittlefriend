@@ -36,10 +36,10 @@ jobs:
       - name: prove
         shell: pwsh
         run: |
+          function Go($v,$mode,$x,$to){ if(-not $to){$to=$v};  $p=Start-Process "$pwd\o$v\h.exe" -ArgumentList (@($mode,"$pwd\r$to")+@($x|?{$_})) -PassThru; if(-not $p.WaitForExit(480000)){ $p.Kill($true); "SCADUTO $mode" | Add-Content r$to\progress.txt } }
           foreach($k in 1..8){ Go 10 geo; Go 8 geo }
           foreach($v in 8,10){ $g=(Get-Content r$v\geo.txt -Raw) -replace "`r",'' -replace "`n",'%0A'; "::notice title=geo ${v}::$g" }
           $d="$env:APPDATA\yourlittlefriend"
-          function Go($v,$mode,$x,$to){ if(-not $to){$to=$v};  $p=Start-Process "$pwd\o$v\h.exe" -ArgumentList (@($mode,"$pwd\r$to")+@($x|?{$_})) -PassThru; if(-not $p.WaitForExit(480000)){ $p.Kill($true); "SCADUTO $mode" | Add-Content r$to\progress.txt } }
           Remove-Item $d -Recurse -Force -EA SilentlyContinue; Go 8 seed; Go 8 all; Go 10 read "$pwd\r8\dati-chiavi.zip"
           Remove-Item $d -Recurse -Force -EA SilentlyContinue; Go 10 seed; Go 10 all; Go 8 read "$pwd\r10\dati-chiavi.zip"
           Remove-Item $d -Recurse -Force -EA SilentlyContinue; Go 8 seed '' 8b; Go 8 all '' 8b; Copy-Item r8\read.json r8b\read.json
