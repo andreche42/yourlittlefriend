@@ -1,0 +1,67 @@
+name: prova
+on:
+  push:
+    branches: [claude/project-thread-e6ftvc]
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+jobs:
+  prova:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: win10, os: windows-2022 }
+          - { nome: scala, os: windows-latest }
+          - { nome: voce, os: windows-latest }
+          - { nome: energia, os: windows-latest }
+    name: ${{ matrix.nome }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: audio
+        if: matrix.nome == 'win10' || matrix.nome == 'voce'
+        shell: pwsh
+        timeout-minutes: 10
+        run: |
+          git clone -q https://github.com/LABSN/sound-ci-helpers $env:RUNNER_TEMP/snd; git -C $env:RUNNER_TEMP/snd checkout -q 19599c3a177e6420c061a473b5aa63d1bc73c925
+          powershell -File $env:RUNNER_TEMP/snd/windows/setup_sound.ps1
+          $l = if('${{ matrix.nome }}' -eq 'voce'){ 'Language.Basic~~~it-IT~0.0.1.0','Language.Speech~~~it-IT~0.0.1.0','Language.TextToSpeech~~~it-IT~0.0.1.0' } else { ,'Language.Speech~~~en-US~0.0.1.0' }
+          $j = Start-Job { foreach($n in $using:l){ try { Add-WindowsCapability -Online -Name $n -EA Stop | Out-Null } catch { "$n $_" }; "$n $((Get-WindowsCapability -Online -Name $n).State)" } }; Wait-Job $j -Timeout 420 | Out-Null
+          "::notice title=pacchetti::$((Receive-Job $j) -join '%0A')"
+      - name: prepara
+        shell: bash
+        run: |
+          pip install -q pillow
+          for v in 8 10; do bash .t/prep.sh $v t$v; mkdir -p r$v; cp trofei/dj.png r$v/cover.png; done
+          for v in 8 10; do dotnet publish t$v/h/h.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o o$v > r$v/build.txt 2>&1 & done; wait
+          for v in 8 10; do tail -n 3 r$v/build.txt; done; ls o8/h.exe o10/h.exe
+      - name: prove
+        shell: pwsh
+        run: |
+          $d="$env:APPDATA\yourlittlefriend"; $n='${{ matrix.nome }}'
+          function Go($v,$mode,$x){ $p=Start-Process "$pwd\o$v\h.exe" -ArgumentList (@($mode,"$pwd\r$v")+@($x|?{$_ -ne $null})) -PassThru; if(-not $p.WaitForExit(480000)){ $p.Kill($true); "SCADUTO $mode" | Add-Content r$v\progress.txt } }
+          function Zero($v){ Remove-Item $d -Recurse -Force -EA SilentlyContinue; Go $v seed }
+          "::notice title=windows::$((Get-CimInstance Win32_OperatingSystem).Caption) $([Environment]::OSVersion.Version)"
+          if($n -eq 'win10'){ Zero 8; Go 8 all; Go 10 read "$pwd\r8\dati-chiavi.zip"; Zero 10; Go 10 all; Go 8 read "$pwd\r10\dati-chiavi.zip" }
+          if($n -eq 'scala'){ Go 10 schermo 2; "::notice title=schermo::$(gc r10\schermo.txt)"; $env:YLF_SCALA='1.5'; foreach($v in 8,10){ Zero $v; Go $v scala } }
+          if($n -eq 'voce'){ foreach($v in 8,10){ Zero $v; Go $v voceit } }
+          if($n -eq 'energia'){ foreach($v in 8,10){ Zero $v; Go $v batteria }; foreach($v in 10,8){ Go $v energia } }
+      - name: confronta
+        shell: bash
+        env: { PYTHONUTF8: 1 }
+        run: |
+          case ${{ matrix.nome }} in win10) m=all,read;; scala) m=scala;; voce) m=voceit;; energia) m=batteria,energia;; esac
+          python .t/compare.py r8 r10 $m
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "${{ matrix.nome }}", path: "r*/" }
