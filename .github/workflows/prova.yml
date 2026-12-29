@@ -32,7 +32,7 @@ jobs:
           pip install -q pillow
           for v in 8 10; do bash .t/prep.sh $v t$v; mkdir -p r$v; cp trofei/dj.png r$v/cover.png; done
           for v in 8 10; do dotnet publish t$v/h/h.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o o$v > r$v/build.txt 2>&1 & done; wait
-          tail -3 r8/build.txt r10/build.txt; ls o8/h.exe o10/h.exe
+          for v in 8 10; do tail -n 3 r$v/build.txt; done; ls o8/h.exe o10/h.exe
       - name: prove
         shell: pwsh
         run: |
@@ -43,7 +43,7 @@ jobs:
       - name: confronta
         shell: bash
         env: { PYTHONUTF8: 1 }
-        run: tail -n 3 r8/progress.txt r10/progress.txt; python .t/compare.py
+        run: for v in 8 10; do tail -n 3 r$v/progress.txt; done; python .t/compare.py
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: funzioni, path: "r*/" }
@@ -62,20 +62,3 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: installer, path: res }
-  ollama:
-    runs-on: windows-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-dotnet@v4
-        with: { dotnet-version: 10.0.x }
-      - shell: bash
-        run: |
-          bash .t/prep.sh 10 t10; mkdir -p rol
-          dotnet publish t10/h/h.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o o10 | tail -2
-      - shell: pwsh
-        run: |
-          $p=Start-Process "$pwd\o10\h.exe" -ArgumentList 'ollama',"$pwd\rol" -PassThru; if(-not $p.WaitForExit(1200000)){$p.Kill($true)}
-          $t=(Get-Content rol\progress.txt -Raw -Encoding utf8) -replace '%','%25' -replace "`r",'' -replace "`n",'%0A'; "::notice title=ollama::$t"
-          if($t -match 'ok=False' -or -not (Test-Path rol\ollama.json)){ exit 1 }

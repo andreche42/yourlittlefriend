@@ -6,7 +6,7 @@ Add-Type 'using System;using System.Runtime.InteropServices;public class U{[DllI
 function Shot($n){ $s=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $b=New-Object Drawing.Bitmap $s.Width,$s.Height; [Drawing.Graphics]::FromImage($b).CopyFromScreen(0,0,0,0,$b.Size); $b.Save("$out\$n.png"); $b }
 $data="$env:APPDATA\yourlittlefriend"; $exe="$env:APPDATA\YourLittleFriend\YourLittleFriend.exe"
 function Usa($n){
-  $sw=[Diagnostics.Stopwatch]::StartNew(); $p=Start-Process $exe -PassThru; while((-not $p.MainWindowHandle -or $p.MainWindowHandle -eq 0) -and $sw.Elapsed.TotalSeconds -lt 40){sleep -m 50; $p.Refresh()}; $t=$sw.ElapsedMilliseconds
+  $sw=[Diagnostics.Stopwatch]::StartNew(); $p=Start-Process $exe -PassThru; $a=Shot 'x'; $m=[int]([Windows.Forms.Screen]::PrimaryScreen.Bounds.Width/2); while($sw.Elapsed.TotalSeconds -lt 40){sleep -m 50; $q=New-Object Drawing.Bitmap 1,1; [Drawing.Graphics]::FromImage($q).CopyFromScreen($m+90,8,0,0,$q.Size); if($q.GetPixel(0,0) -ne $a.GetPixel($m+90,8)){break}}; $t=$sw.ElapsedMilliseconds
   sleep 20; $p.Refresh(); $c=$p.TotalProcessorTime.TotalMilliseconds; sleep 15; $p.Refresh(); $cpu=($p.TotalProcessorTime.TotalMilliseconds-$c)/150
   $ram=(Get-CimInstance Win32_PerfFormattedData_PerfProc_Process -Filter "IDProcess=$($p.Id)").WorkingSetPrivate/1MB
   L ("{0}: finestra dopo {1} ms, RAM {2:n1} MB, CPU {3:n2}% di un core, viva={4}, versione {5}" -f $n,$t,$ram,$cpu,(-not $p.HasExited),$p.MainModule.FileVersionInfo.ProductVersion); return $p }
@@ -23,6 +23,8 @@ ni -it d $data -Force | Out-Null
 '[{"Kind":"text","Value":"nota da tenere","At":"2026-12-28T10:00:00+01:00"}]' | Set-Content "$data\holder.json" -Encoding ascii
 '{"Won":{"hello":"2026-12-20T10:00:00+01:00","dj":"2026-12-21T10:00:00"},"Count":{"chatty":3},"Seen":{"wiki":["Roma"]},"LastDay":"2026-12-28"}' | Set-Content "$data\trophies.json" -Encoding ascii
 '[{"Text":"tra anni","At":"2031-01-01T10:00:00+01:00"}]' | Set-Content "$data\reminders.json" -Encoding ascii
+New-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -Name yourlittlefriend -Value "`"$exe`"" -Force | Out-Null
+$lnk=(New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('Desktop'))\YourLittleFriend.lnk"); $lnk.TargetPath=$exe; $lnk.Save()
 $p=Usa 'vecchia'; Hover 'vecchia'
 $p2=Start-Process $exe -PassThru; sleep 6; L "seconda copia si chiude da sola: $($p2.HasExited)"
 # lo stesso comando che usa l'app quando si aggiorna da sola, con l'app aperta
@@ -46,6 +48,7 @@ $t=$tx.Trim() -replace '%','%25' -replace "`r",'' -replace "`n",'%0A'; Write-Hos
 $e=@()
 if($tx -notmatch 'nota da tenere' -or $tx -notmatch 'tra anni' -or $tx -notmatch 'impostazioni: Prova Roma'){$e+='dati persi'}
 if($tx -notmatch 'aperta=1 vecchia chiusa=True versione 3\.2\.1'){$e+='aggiornamento non riuscito'}
+if($tx -notmatch 'avvio automatico: "' -or $tx -notmatch 'icona: True'){$e+='avvio automatico o icona persi'}
 if($tx -match 'viva=False'){$e+='app chiusa da sola'}
 if($tx -notmatch 'registrati da windows: 0'){$e+='errori di windows'}
 if($tx -notmatch 'disinstalla: 0 exe resta=False'){$e+='disinstallazione'}
