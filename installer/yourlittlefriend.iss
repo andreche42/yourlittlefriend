@@ -1,5 +1,5 @@
 ; installer di yourlittlefriend (Inno Setup 6). si compila con:
-;   dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+;   dotnet publish app -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
 ;   ISCC /DAppVersion=3.2.0 installer\yourlittlefriend.iss
 #ifndef AppVersion
   #define AppVersion "3.2.0"
@@ -38,7 +38,7 @@ UsePreviousAppDir=yes
 UsePreviousTasks=no
 CloseApplications=no
 SetupMutex=yourlittlefriend-setup
-SetupIconFile=..\icon.ico
+SetupIconFile=..\app\icon.ico
 UninstallDisplayIcon={app}\YourLittleFriend.exe
 
 [Languages]

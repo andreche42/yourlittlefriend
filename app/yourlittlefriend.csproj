@@ -15,7 +15,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="icon.ico" />
-    <Resource Include="trofei\*.png" />
+    <Resource Include="trophies\*.png" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />

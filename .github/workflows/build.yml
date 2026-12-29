@@ -28,14 +28,14 @@ jobs:
         shell: pwsh
         run: |
           if ($env:GITHUB_REF -like 'refs/tags/*') { $v = $env:GITHUB_REF_NAME.TrimStart('v') }
-          else { $v = (Select-Xml -Path yourlittlefriend.csproj -XPath '//Version').Node.InnerText }
+          else { $v = (Select-Xml -Path app/yourlittlefriend.csproj -XPath '//Version').Node.InnerText }
           "version=$v" >> $env:GITHUB_OUTPUT
           "Versione: $v"
 
       - name: Compila (self-contained, un solo exe)
         shell: pwsh
         run: >
-          dotnet publish yourlittlefriend.csproj -c Release -r win-x64 --self-contained true
+          dotnet publish app/yourlittlefriend.csproj -c Release -r win-x64 --self-contained true
           -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none
           -p:Version=${{ steps.ver.outputs.version }} -o publish
 

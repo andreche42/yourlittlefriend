@@ -9,7 +9,7 @@ namespace YourLittleFriend;
 
 public enum TrophyGroup { Chat, Tools, Style, Moments, Secret }
 
-// l'immagine è trofei/<Id>.png. Goal: quante volte serve. Gear: accessorio per la mascotte (vedi Gear.cs), se c'è
+// l'immagine è trophies/<Id>.png. Goal: quante volte serve. Gear: accessorio per la mascotte (vedi Gear.cs), se c'è
 public record Trophy(string Id, TrophyGroup Group, string It, string En, string DescIt, string DescEn, int Goal = 1, string Gear = "")
 {
     public string Name => Loc.L(It, En);
@@ -130,7 +130,7 @@ public static class Trophies
     }
 
     // ---- immagini ----
-    static Uri Pic(string name) => new($"pack://application:,,,/YourLittleFriend;component/trofei/{name}.png");
+    static Uri Pic(string name) => new($"pack://application:,,,/YourLittleFriend;component/trophies/{name}.png");
 
     // l'immagine del trofeo: a colori se ce l'hai, grigia se no. dei segreti si vede solo un punto di domanda
     public static FrameworkElement Badge(Trophy t, double size, bool won)
