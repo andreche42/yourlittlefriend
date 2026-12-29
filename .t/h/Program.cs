@@ -420,16 +420,14 @@ static class Program
     // la ricerca della città, a connessione nuova, con gli errori per esteso
     static async Task GeoTest()
     {
-        var r = await Geo.Find("Milano"); var o = r == null ? "FALLITA" : "ok";
-        foreach (var url in new[] { "https://geocoding-api.open-meteo.com/v1/search?name=Milano&count=1&language=it", "https://api.open-meteo.com/v1/forecast?latitude=41&longitude=12&current=temperature_2m" })
-            try { using var c = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) }; using var x = await c.GetAsync(url); o += $" {(int)x.StatusCode}"; } catch (Exception ex) { o += " ERR " + ex.GetBaseException().Message; }
-        try
+        var o = "";
+        for (int i = 0; i < 4; i++)
         {
-            using var t = new System.Net.Sockets.TcpClient(); await t.ConnectAsync("geocoding-api.open-meteo.com", 443); o += " ip " + t.Client.RemoteEndPoint;
-            using var ssl = new System.Net.Security.SslStream(t.GetStream()); await ssl.AuthenticateAsClientAsync("geocoding-api.open-meteo.com"); o += " " + ssl.SslProtocol + " " + ssl.NegotiatedCipherSuite;
+            if (i == 0) o += await Geo.Find("Milano") == null ? "F" : ".";
+            else try { using var c = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) }; o += (await c.GetStringAsync("https://geocoding-api.open-meteo.com/v1/search?name=Milano&count=1&language=it")).Contains("Milano") ? "." : "?"; } catch (Exception ex) { o += ex.GetBaseException() is OperationCanceledException ? "T" : "R"; }
+            await Wait(300);
         }
-        catch (Exception ex) { o += " TLS " + ex.GetBaseException().Message; }
-        File.AppendAllText("geo.txt", o + "\n");
+        File.AppendAllText("geo.txt", o + " ");
     }
 
     static async Task OllamaTests()

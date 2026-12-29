@@ -4,12 +4,27 @@ on:
     branches: [claude/project-thread-e6ftvc]
 permissions:
   contents: read
-  actions: read
 jobs:
-  confronta:
-    runs-on: ubuntu-latest
+  citta:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy: { matrix: { n: [1, 2, 3] } }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: funzioni, path: dati, run-id: 52518975085, github-token: "${{ github.token }}" }
-      - run: pip install -q pillow; cd dati; ls; echo "== stessa versione due volte (rumore di fondo)"; python ../.t/compare.py r8 r8b || true; echo "== 8 contro 10"; python ../.t/compare.py r8 r10
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - shell: bash
+        run: |
+          for v in 8 10; do bash .t/prep.sh $v t$v; mkdir -p r$v; done
+          for v in 8 10; do dotnet publish t$v/h/h.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o o$v > r$v/build.txt 2>&1 & done; wait; ls o8/h.exe o10/h.exe
+      - shell: pwsh
+        run: |
+          $c=''
+          foreach($k in 1..12){ foreach($v in 10,8){ $p=Start-Process "$pwd\o$v\h.exe" -ArgumentList 'geo',"$pwd\r$v" -PassThru; if(-not $p.WaitForExit(90000)){$p.Kill()} }
+            foreach($j in 1..4){ curl.exe -s -m 10 -o NUL "https://geocoding-api.open-meteo.com/v1/search?name=Milano&count=1&language=it"; $c+= $(if($LASTEXITCODE){'R'}else{'.'}); sleep -m 300 }; $c+=' ' }
+          "::notice title=citta::8:  $(gc r8\geo.txt -Raw)%0A10: $(gc r10\geo.txt -Raw)%0Acurl: $c"
+          exit 0
