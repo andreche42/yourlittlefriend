@@ -40,7 +40,7 @@ static class Program
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(app.Dispatcher));
         app.Dispatcher.InvokeAsync(async () =>
         {
-            try { await (a[0] switch { "all" => Tests(), "read" => ReadBack(a[2]), "ollama" => OllamaTests(), "geo" => GeoTest(), _ => Task.CompletedTask }); }
+            try { await (a[0] switch { "all" => Tests(), "read" => ReadBack(a[2]), "ollama" => OllamaTests(), "geo" => GeoTest(), "salva" => Salva(), _ => Task.CompletedTask }); }
             catch (Exception ex) { File.AppendAllText("crash.txt", "TESTS " + ex + "\n"); }
             Flush();
             Environment.Exit(0);
@@ -428,6 +428,23 @@ static class Program
             await Wait(300);
         }
         File.AppendAllText("geo.txt", o + " ");
+    }
+
+    static async Task Salva()
+    {
+        Theme.Apply(); var st = Settings.Current;
+        await T("impostazioni.salva", async () =>
+        {
+            var s = new SettingsWindow(); int tries = 0;
+            _ = Application.Current.Dispatcher.BeginInvoke(async () =>
+            {
+                await Wait(600); s.NameIn.Text = "Nuovo è"; s.CityIn.Text = "Torino"; s.FWiki.IsChecked = false; s.RBubble.IsChecked = true; s.BubbleSl.Value = 100; s.LensZoomSl.Value = 3.5; s.AutoStart.IsChecked = true;
+                while (s.IsVisible && tries < 15) { tries++; Press(s.BSave); await Until(() => !s.IsVisible || s.BSave.IsEnabled, 12000); await Wait(500); }
+                if (s.IsVisible) s.DialogResult = false;
+            });
+            var r = s.ShowDialog(); await Wait(1); var j = JsonNode.Parse(File.ReadAllText(Path.Combine(Data, "settings.json"))); var on = Startup.Enabled; Startup.Set(false);
+            return $"{r} {j["Name"]} {j["City"]} {j["Lat"]} {j["WikiOn"]} {j["Style"]} {j["BubbleSize"]} {j["LensZoom"]} avvio={on}";
+        }, 70);
     }
 
     static async Task OllamaTests()
