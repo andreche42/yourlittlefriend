@@ -14,7 +14,7 @@ def load(p):
     except Exception as e: return {'FILE': dict(name='FILE', ok=False, result=f'{p}: {e}', swallowed=[], ms=0)}
 bad = []; same = []
 for mode in ('all', 'read'):
-    a, b = load(fA + '/{mode}.json'), load(f'{B}/{mode}.json')
+    a, b = load(f'{A}/{mode}.json'), load(f'{B}/{mode}.json')
     for n in dict.fromkeys(list(a) + list(b)):
         x, y = a.get(n), b.get(n)
         if n == 'ambiente': same.append(f"{n}: {x and x['result']} / {y and y['result']}"); continue

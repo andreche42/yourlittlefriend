@@ -4,49 +4,12 @@ on:
     branches: [claude/project-thread-e6ftvc]
 permissions:
   contents: read
-env:
-  DOTNET_CLI_TELEMETRY_OPTOUT: 1
-  DOTNET_NOLOGO: 1
+  actions: read
 jobs:
-  funzioni:
-    runs-on: windows-latest
-    timeout-minutes: 40
+  confronta:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: |
-            8.0.x
-            10.0.x
-      - name: audio e voce
-        shell: pwsh
-        timeout-minutes: 8
-        run: |
-          git clone -q https://github.com/LABSN/sound-ci-helpers $env:RUNNER_TEMP/snd; git -C $env:RUNNER_TEMP/snd checkout -q 19599c3a177e6420c061a473b5aa63d1bc73c925
-          powershell -File $env:RUNNER_TEMP/snd/windows/setup_sound.ps1
-          $j = Start-Job { Add-WindowsCapability -Online -Name 'Language.Speech~~~en-US~0.0.1.0' }; Wait-Job $j -Timeout 240 | Out-Null; Receive-Job $j
-      - name: prepara
-        shell: bash
-        run: |
-          pip install -q pillow
-          for v in 8 10; do bash .t/prep.sh $v t$v; mkdir -p r$v; cp trofei/dj.png r$v/cover.png; done; cp -r r8 r8b
-          for v in 8 10; do dotnet publish t$v/h/h.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o o$v > r$v/build.txt 2>&1 & done; wait
-          for v in 8 10; do tail -n 3 r$v/build.txt; done; ls o8/h.exe o10/h.exe
-      - name: prove
-        shell: pwsh
-        run: |
-          function Go($v,$mode,$x,$to){ if(-not $to){$to=$v};  $p=Start-Process "$pwd\o$v\h.exe" -ArgumentList (@($mode,"$pwd\r$to")+@($x|?{$_})) -PassThru; if(-not $p.WaitForExit(480000)){ $p.Kill($true); "SCADUTO $mode" | Add-Content r$to\progress.txt } }
-          foreach($k in 1..8){ Go 10 geo; Go 8 geo }
-          foreach($v in 8,10){ $g=(Get-Content r$v\geo.txt -Raw) -replace "`r",'' -replace "`n",'%0A'; "::notice title=geo ${v}::$g" }
-          $d="$env:APPDATA\yourlittlefriend"
-          Remove-Item $d -Recurse -Force -EA SilentlyContinue; Go 8 seed; Go 8 all; Go 10 read "$pwd\r8\dati-chiavi.zip"
-          Remove-Item $d -Recurse -Force -EA SilentlyContinue; Go 10 seed; Go 10 all; Go 8 read "$pwd\r10\dati-chiavi.zip"
-          Remove-Item $d -Recurse -Force -EA SilentlyContinue; Go 8 seed '' 8b; Go 8 all '' 8b; Copy-Item r8\read.json r8b\read.json
-      - name: confronta
-        shell: bash
-        env: { PYTHONUTF8: 1 }
-        run: for v in 8 10; do tail -n 3 r$v/progress.txt; done; python .t/compare.py r8 r8b || true; echo ----; python .t/compare.py r8 r10
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: funzioni, path: "r*/" }
+      - uses: actions/download-artifact@v4
+        with: { name: funzioni, path: dati, run-id: 52518975085, github-token: "${{ github.token }}" }
+      - run: pip install -q pillow; cd dati; ls; echo "== stessa versione due volte (rumore di fondo)"; python ../.t/compare.py r8 r8b || true; echo "== 8 contro 10"; python ../.t/compare.py r8 r10
