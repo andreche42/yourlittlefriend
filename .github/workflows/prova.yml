@@ -30,20 +30,23 @@ jobs:
         shell: bash
         run: |
           pip install -q pillow
-          for v in 8 10; do bash .t/prep.sh $v t$v; mkdir -p r$v; cp trofei/dj.png r$v/cover.png; done
+          for v in 8 10; do bash .t/prep.sh $v t$v; mkdir -p r$v; cp trofei/dj.png r$v/cover.png; done; cp -r r8 r8b
           for v in 8 10; do dotnet publish t$v/h/h.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o o$v > r$v/build.txt 2>&1 & done; wait
           for v in 8 10; do tail -n 3 r$v/build.txt; done; ls o8/h.exe o10/h.exe
       - name: prove
         shell: pwsh
         run: |
+          foreach($k in 1..8){ Go 10 geo; Go 8 geo }
+          foreach($v in 8,10){ $g=(Get-Content r$v\geo.txt -Raw) -replace "`r",'' -replace "`n",'%0A'; "::notice title=geo ${v}::$g" }
           $d="$env:APPDATA\yourlittlefriend"
-          function Go($v,$mode,$x){ $p=Start-Process "$pwd\o$v\h.exe" -ArgumentList (@($mode,"$pwd\r$v")+@($x|?{$_})) -PassThru; if(-not $p.WaitForExit(480000)){ $p.Kill($true); "SCADUTO $mode" | Add-Content r$v\progress.txt } }
+          function Go($v,$mode,$x,$to){ if(-not $to){$to=$v};  $p=Start-Process "$pwd\o$v\h.exe" -ArgumentList (@($mode,"$pwd\r$to")+@($x|?{$_})) -PassThru; if(-not $p.WaitForExit(480000)){ $p.Kill($true); "SCADUTO $mode" | Add-Content r$to\progress.txt } }
           Remove-Item $d -Recurse -Force -EA SilentlyContinue; Go 8 seed; Go 8 all; Go 10 read "$pwd\r8\dati-chiavi.zip"
           Remove-Item $d -Recurse -Force -EA SilentlyContinue; Go 10 seed; Go 10 all; Go 8 read "$pwd\r10\dati-chiavi.zip"
+          Remove-Item $d -Recurse -Force -EA SilentlyContinue; Go 8 seed '' 8b; Go 8 all '' 8b; Copy-Item r8\read.json r8b\read.json
       - name: confronta
         shell: bash
         env: { PYTHONUTF8: 1 }
-        run: for v in 8 10; do tail -n 3 r$v/progress.txt; done; python .t/compare.py
+        run: for v in 8 10; do tail -n 3 r$v/progress.txt; done; python .t/compare.py r8 r8b || true; echo ----; python .t/compare.py r8 r10
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: funzioni, path: "r*/" }

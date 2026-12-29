@@ -40,7 +40,7 @@ static class Program
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(app.Dispatcher));
         app.Dispatcher.InvokeAsync(async () =>
         {
-            try { await (a[0] switch { "all" => Tests(), "read" => ReadBack(a[2]), "ollama" => OllamaTests(), _ => Task.CompletedTask }); }
+            try { await (a[0] switch { "all" => Tests(), "read" => ReadBack(a[2]), "ollama" => OllamaTests(), "geo" => GeoTest(), _ => Task.CompletedTask }); }
             catch (Exception ex) { File.AppendAllText("crash.txt", "TESTS " + ex + "\n"); }
             Flush();
             Environment.Exit(0);
@@ -245,7 +245,7 @@ static class Program
         });
         await T("chiedi.su.immagine", async () =>
         {
-            Fake.Log.Clear(); Call(w, "SetFile", Path.GetFullPath("cover.png")); w.FileIn.Text = "cos'è?"; await Click(w.FileIn); Win.Key(13); await Until(() => Fake.Log.Count >= 1 && Get<int>(w, "busy") == 0, 8000); await Wait(700); Shot(w.Root, "file");
+            Fake.Log.Clear(); Call(w, "SetFile", Path.GetFullPath("cover.png")); await Wait(700); w.FileIn.Text = "cos'è?"; await Click(w.FileIn); Win.Key(13); await Until(() => Fake.Log.Count >= 1 && Get<int>(w, "busy") == 0, 8000); await Wait(700); Shot(w.Root, "file");
             return Texts(w.Bubble) + "|" + string.Join(";", Fake.Log);
         });
 
@@ -415,6 +415,21 @@ static class Program
             var t = JsonSerializer.Deserialize<TrophyState>(File.ReadAllText(Path.Combine(Data, "trophies.json")));
             return $"{s.Name}|{s.City}|{s.DeepLKey}|immagini {n}|portafile {h.Count}|esistono {h.Where(i => i.Kind == "file").All(i => File.Exists(i.Value))}|trofei {t.Won.Count}|copia {File.Exists(DataFile.BackupPath)}";
         });
+    }
+
+    // la ricerca della città, a connessione nuova, con gli errori per esteso
+    static async Task GeoTest()
+    {
+        var r = await Geo.Find("Milano"); var o = r == null ? "FALLITA" : "ok";
+        foreach (var url in new[] { "https://geocoding-api.open-meteo.com/v1/search?name=Milano&count=1&language=it", "https://api.open-meteo.com/v1/forecast?latitude=41&longitude=12&current=temperature_2m" })
+            try { using var c = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) }; using var x = await c.GetAsync(url); o += $" {(int)x.StatusCode}"; } catch (Exception ex) { o += " ERR " + ex.GetBaseException().Message; }
+        try
+        {
+            using var t = new System.Net.Sockets.TcpClient(); await t.ConnectAsync("geocoding-api.open-meteo.com", 443); o += " ip " + t.Client.RemoteEndPoint;
+            using var ssl = new System.Net.Security.SslStream(t.GetStream()); await ssl.AuthenticateAsClientAsync("geocoding-api.open-meteo.com"); o += " " + ssl.SslProtocol + " " + ssl.NegotiatedCipherSuite;
+        }
+        catch (Exception ex) { o += " TLS " + ex.GetBaseException().Message; }
+        File.AppendAllText("geo.txt", o + "\n");
     }
 
     static async Task OllamaTests()
