@@ -1,0 +1,81 @@
+name: prova
+on:
+  push:
+    branches: [claude/project-thread-e6ftvc]
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+jobs:
+  funzioni:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: audio e voce
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          git clone -q https://github.com/LABSN/sound-ci-helpers $env:RUNNER_TEMP/snd; git -C $env:RUNNER_TEMP/snd checkout -q 19599c3a177e6420c061a473b5aa63d1bc73c925
+          powershell -File $env:RUNNER_TEMP/snd/windows/setup_sound.ps1
+          $j = Start-Job { Add-WindowsCapability -Online -Name 'Language.Speech~~~en-US~0.0.1.0' }; Wait-Job $j -Timeout 240 | Out-Null; Receive-Job $j
+      - name: prepara
+        shell: bash
+        run: |
+          pip install -q pillow
+          for v in 8 10; do bash .t/prep.sh $v t$v; mkdir -p r$v; cp trofei/dj.png r$v/cover.png; done
+          for v in 8 10; do dotnet publish t$v/h/h.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o o$v > r$v/build.txt 2>&1 & done; wait
+          tail -3 r8/build.txt r10/build.txt; ls o8/h.exe o10/h.exe
+      - name: prove
+        shell: pwsh
+        run: |
+          $d="$env:APPDATA\yourlittlefriend"
+          function Go($v,$mode,$x){ $p=Start-Process "$pwd\o$v\h.exe" -ArgumentList (@($mode,"$pwd\r$v")+@($x|?{$_})) -PassThru; if(-not $p.WaitForExit(600000)){ $p.Kill($true); "SCADUTO $mode" | Add-Content r$v\progress.txt } }
+          Remove-Item $d -Recurse -Force -EA SilentlyContinue; Go 8 seed; Go 8 all; Go 10 read "$pwd\r8\dati-chiavi.zip"
+          Remove-Item $d -Recurse -Force -EA SilentlyContinue; Go 10 seed; Go 10 all; Go 8 read "$pwd\r10\dati-chiavi.zip"
+      - name: confronta
+        shell: bash
+        env: { PYTHONUTF8: 1 }
+        run: tail -n 3 r8/progress.txt r10/progress.txt; python .t/compare.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: funzioni, path: "r*/" }
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - shell: pwsh
+        run: |
+          dotnet publish yourlittlefriend.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:Version=3.2.1 -o publish
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=3.2.1" installer\yourlittlefriend.iss | Select-Object -Last 3
+          powershell -ExecutionPolicy Bypass -File .t\install.ps1; exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: installer, path: res }
+  ollama:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - shell: bash
+        run: |
+          bash .t/prep.sh 10 t10; mkdir -p rol
+          dotnet publish t10/h/h.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o o10 | tail -2
+      - shell: pwsh
+        run: |
+          $p=Start-Process "$pwd\o10\h.exe" -ArgumentList 'ollama',"$pwd\rol" -PassThru; if(-not $p.WaitForExit(1200000)){$p.Kill($true)}
+          $t=(Get-Content rol\progress.txt -Raw -Encoding utf8) -replace '%','%25' -replace "`r",'' -replace "`n",'%0A'; "::notice title=ollama::$t"
+          if($t -match 'ok=False' -or -not (Test-Path rol\ollama.json)){ exit 1 }
